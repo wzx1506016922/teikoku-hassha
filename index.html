@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090A0D" />
+  <meta name="description" content="《定刻発車》— 末班车站台动作拆迁轻肉鸽 Demo。极简 3+1 键位、人肉乱斗球、当身绝闪、15 词条三流派构筑、6 站 3 大双阶段 Boss，纯原生零依赖即开即玩。" />
+  <meta property="og:title" content="定刻発車 — 准点发车 · 末班车站台格斗轻肉鸽" />
+  <meta property="og:description" content="拿整座日本末班车站当武器库！三段连推、当身弹反绝闪、15 词条三流派、6 站 3 Boss，点击即玩。" />
+  <title>定刻発車 — 准点发车 · 末班车站台格斗</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <main class="stage-shell">
+    <div class="canvas-frame">
+      <canvas id="game-canvas" width="960" height="640" aria-label="定刻発車 游戏画布"></canvas>
+
+      <button
+        id="contrast-toggle"
+        class="devlog-toggle contrast-toggle"
+        type="button"
+        title="切换护眼/对比度模式（标准 / 柔纸 / 暗夜，快捷键 V）"
+      >
+        <span class="devlog-badge">EYE · V</span>
+        <span id="contrast-label" class="devlog-label">标准</span>
+      </button>
+
+      <button
+        id="devlog-toggle"
+        class="devlog-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="devlog-drawer"
+        title="展开/收起 站务日志（设计拆解，快捷键 N）"
+      >
+        <span class="devlog-badge">LOG · N</span>
+        <span class="devlog-label">日志</span>
+      </button>
+
+      <aside id="devlog-drawer" class="devlog-drawer" aria-hidden="true">
+        <header class="devlog-head">
+          <div>
+            <div class="devlog-kicker">DESIGN NOTES // 王照鑫</div>
+            <h2>站务日志 · 策划设计拆解</h2>
+          </div>
+          <button id="devlog-close" class="devlog-close" type="button" aria-label="关闭日志">✕</button>
+        </header>
+        <div class="devlog-body">
+          <section class="devlog-card">
+            <h3>01｜极简 3+1 键位、人肉乱斗球与绝闪瞬步</h3>
+            <p>
+              左键（轻推三段 / 满蓄重推）、右键（当身弹反 / 拎起甩飞）、Space（滑步取消）与 E/Q（超载发车）压进极简按键。满蓄重推/弹反/瞬步把敌人高速撞成<b>漫画乱斗球（×2~×4）</b>一发灌门直接 200% 发车；弹反近战或远程弹幕后在收圈拍点按左键，触发<b>「绝闪 · 瞬步押込」</b>背后绝杀。内置独立<b>「新人研修」</b>无失败教学关。
+            </p>
+          </section>
+          <section class="devlog-card">
+            <h3>02｜15 词条（3×5）纯机制构筑与跨流派联动</h3>
+            <p>
+              拒绝“攻击 +10%”数值堆砌，15 张词条拆为<b>铁道推手流 / 执勤当身流 / 拆迁账单流</b>（每派 5 张支撑 6 站 5 选纯色成型），同时打通跨流派化学反应：<b>白手套气浪 × 重炮推筐</b>（隔空轰飞整排炮弹筐）、<b>铁道铁肩撞 × 随手拎筐</b>（霸体冲撞破盾 + 高速手雷筐）、<b>零延误反射 × 特急换乘</b>（弹反刷滑步接穿甲追打）。
+            </p>
+          </section>
+          <section class="devlog-card">
+            <h3>03｜5 种站台敌兵、3 大双阶段 Boss 与 6 种异象</h3>
+            <p>
+              设计 5 种差异化站台敌兵（低头党 / 冲门党 / 双肩包转圈党 / 行李举盾客 / <b>远程 9% 扔罐党</b>）与 <b>6 站 3 大 Boss</b>（暴雨巨伞剑豪 / 末班醉酒课长 / 黄金周返乡巨汉），均具<b>出招霸体防屈死与半血二阶段变招</b>。配合 <b>18s 活体发车时刻表</b>、6 种双向站台异象与 <b>12 秒疾驰车厢急刹战</b>。
+            </p>
+          </section>
+          <section class="devlog-card">
+            <h3>04｜实测数据调优：三流派曲线与防滚雪球</h3>
+            <p>
+              基于 3 流派 6 站全流程实测计时与连击数据迭代平衡：针对拆迁流后期指数级失控，将<b>拆迁过载</b>从无限计时改为<b>消耗型爆破附魔（爆×N）</b>并切断“残骸↔啤酒筐”无限互点；针对当身流弱势与 Boss 空卡问题，打通<b>弹幕弹反远程绝闪、二连绝闪</b>与 Boss 战<b>反震加压</b>爆发。
+            </p>
+          </section>
+          <section class="devlog-card">
+            <h3>05｜统一扳机社漫画视觉、零资产 BGM 与全端适配</h3>
+            <p>
+              统一为<b>扳机社硬边漫画 × 普罗米亚彩页爆发</b>（11 张矢量插画 + 5 套动态《湘南深夜早报》头版 PNG 导出），配备 <b>5 模式动态 Web Audio 合成 BGM</b> 与<b>三档护眼对比度（V）</b>。全项目 ~700KB 纯原生 ES Modules 零外部依赖，支持 2x Retina 与手机默认全屏横屏游玩。
+            </p>
+          </section>
+          <div class="devlog-foot">
+            打开日志时战斗自动暂停 · 按 <b>N</b> 或点击右上角随时收起继续
+          </div>
+        </div>
+      </aside>
+
+      <div id="pause-overlay" class="pause-overlay" aria-hidden="true">
+        <div class="pause-card">
+          <div class="pause-kicker">23:59 // PAUSED</div>
+          <h2>站台执勤暂停</h2>
+          <p>末班车不会等人——随时切回继续压哨发车！</p>
+          <div class="pause-actions">
+            <button id="pause-btn-resume" class="pause-btn pause-btn-main" type="button">▶ 继续执勤 [ESC]</button>
+            <button id="pause-btn-restart" class="pause-btn pause-btn-sub" type="button">↻ 重开本局 [R]</button>
+            <button id="pause-btn-title" class="pause-btn pause-btn-danger" type="button">⌂ 返回标题 [Q]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adaptive Mobile Touch Control Deck (Landscape-first ergonomic handheld deck) -->
+    <section id="touch-deck" class="touch-deck" aria-label="手机触屏操控台">
+      <div class="touch-util-bar" aria-label="手机快捷操作">
+        <button id="touch-btn-fs" class="tutil-btn tutil-fs" type="button">⛶ 全屏</button>
+        <button id="touch-btn-mute" class="tutil-btn" type="button">🔊 声音</button>
+        <button id="touch-btn-restart" class="tutil-btn" type="button">↻ 重开</button>
+        <button id="touch-btn-title" class="tutil-btn" type="button">⌂ 标题</button>
+      </div>
+      <div class="touch-controls-row">
+        <div id="touch-stick-zone" class="touch-stick-zone">
+          <div class="stick-hint">左手拖动移动 / 瞄准</div>
+          <div id="touch-stick-base" class="touch-stick-base">
+            <div id="touch-stick-knob" class="touch-stick-knob"></div>
+          </div>
+        </div>
+
+        <div class="touch-actions">
+          <button id="touch-btn-ult" class="tbtn tbtn-ult" type="button">
+            <span class="tbtn-k">発車</span>
+            <span class="tbtn-s">大招</span>
+          </button>
+          <button id="touch-btn-dash" class="tbtn tbtn-dash" type="button">
+            <span class="tbtn-k">C</span>
+            <span class="tbtn-s">滑步</span>
+          </button>
+          <button id="touch-btn-parry" class="tbtn tbtn-parry" type="button">
+            <span class="tbtn-k">B</span>
+            <span class="tbtn-s">弹反/拎</span>
+          </button>
+          <button id="touch-btn-attack" class="tbtn tbtn-attack" type="button">
+            <span class="tbtn-k">A</span>
+            <span class="tbtn-s">轻推/蓄力</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portrait Mobile -> Landscape Guidance Overlay (default landscape for full wide action!) -->
+    <div id="rotate-overlay" class="rotate-overlay" aria-label="横屏游玩引导">
+      <div class="rotate-card">
+        <div class="rotate-badge">23:59 // LANDSCAPE MODE</div>
+        <div class="rotate-phone" aria-hidden="true">
+          <div class="rotate-phone-screen">定刻発車</div>
+        </div>
+        <h2>请横握手机 · 全屏畅玩</h2>
+        <p>本作采用宽幅横屏站台动作视野，横握体验最爽、按钮不挡怪！</p>
+        <button id="btn-force-landscape" class="rotate-btn-main" type="button">📲 一键全屏横屏</button>
+        <button id="btn-allow-portrait" class="rotate-btn-sub" type="button">暂不横屏，先竖屏预览</button>
+      </div>
+    </div>
+
+    <!-- WeChat / Mobile Long-Press Newspaper PNG Save Modal -->
+    <div id="png-modal" class="png-modal" aria-hidden="true">
+      <div class="png-modal-card">
+        <div class="png-modal-head">
+          <span>📸 长按下方图片即可保存到相册 / 转发</span>
+          <button id="png-modal-close" class="devlog-close" type="button" aria-label="关闭预览">✕</button>
+        </div>
+        <img id="png-modal-img" class="png-modal-img" alt="湘南深夜早报头版" />
+      </div>
+    </div>
+
+    <footer class="hud-bar" aria-label="操作说明">
+      <span><b>WASD</b> 移动</span>
+      <span><b>左键</b> 轻推/蓄力重推</span>
+      <span><b>右键</b> 弹反/拎起甩飞</span>
+      <span><b>Space</b> 滑步</span>
+      <span><b>E/Q</b> 超载发车</span>
+      <span class="sep">/</span>
+      <span><b>V</b> 护眼对比度</span>
+      <span><b>N</b> 日志</span>
+      <span><b>B</b> BGM</span>
+      <span><b>M</b> 静音</span>
+      <span><b>R</b> 重开</span>
+      <span><b>ESC</b> 暂停</span>
+      <span class="sep">/</span>
+      <span>沙盒 <b>1~9/K/J</b> 刷怪与3Boss <b>0</b> 异象 <b>T</b> 车厢战 <b>U</b> 满气</span>
+    </footer>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

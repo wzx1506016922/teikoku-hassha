@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+  <defs>
+    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="3" cy="3" r="1.8" fill="#0B0E14" fill-opacity="0.18"/>
+    </pattern>
+  </defs>
+
+  <!-- WEEKLY JUMP ALL-OUT HYBRID HERO COVER (ONE UNIFIED EXPLOSIVE ACTION SHOT — ZERO POWERPOINT GRID!) -->
+  <rect width="600" height="420" fill="#0B0E14"/>
+  <!-- Stark Asymmetric Diagonal White Manga Burst Behind Hero -->
+  <polygon points="0,340 490,0 600,0 600,190 210,420 0,420" fill="#F5F0E2"/>
+  <polygon points="0,340 490,0 600,0 600,190 210,420 0,420" fill="url(#ht)"/>
+
+  <!-- TRICOLOR PROMARE ENERGY SLASH RIBBONS INTERSECTING BEHIND HERO (Yellow Push + Cyan Parry + Crimson Demo!) -->
+  <polygon points="0,260 600,12 600,56 0,304" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+  <polygon points="0,304 600,56 600,92 0,340" fill="#00D1FF" stroke="#0B0E14" stroke-width="5"/>
+  <polygon points="0,340 600,92 600,130 0,378" fill="#FF2E63" stroke="#0B0E14" stroke-width="5"/>
+
+  <!-- Radial Black Jump Speedlines bursting from center -->
+  <g fill="#0B0E14" fill-opacity="0.18">
+    <polygon points="300,210 0,0 68,0"/>
+    <polygon points="300,210 210,0 265,0"/>
+    <polygon points="300,210 530,0 600,0"/>
+    <polygon points="300,210 600,240 600,310"/>
+    <polygon points="300,210 420,420 510,420"/>
+    <polygon points="300,210 0,375 0,420"/>
+  </g>
+
+  <!-- LOWER-LEFT: Exploding Beer Crate Launching Hero Forward (Demolition Element!) -->
+  <g transform="translate(94, 344) rotate(-22)">
+    <polygon points="0,-78 18,-34 68,-48 32,-10 78,16 28,24 52,70 6,32 -22,72 -20,20 -68,26 -28,-6 -58,-48 -10,-26"
+             fill="#FFD21E" stroke="#0B0E14" stroke-width="5.5"/>
+    <rect x="-40" y="-28" width="80" height="56" fill="#FFD21E" stroke="#0B0E14" stroke-width="6.5"/>
+    <rect x="-26" y="-16" width="16" height="32" fill="#0B0E14"/>
+    <rect x="10" y="-16" width="16" height="32" fill="#0B0E14"/>
+  </g>
+  <!-- Flying soda can & ¥ bill kicked up by launch -->
+  <rect x="34" y="210" width="24" height="14" rx="3" fill="#00D1FF" stroke="#0B0E14" stroke-width="4" transform="rotate(-35 46 217)"/>
+  <g transform="translate(524, 356) rotate(14)">
+    <rect x="-32" y="-16" width="64" height="32" fill="#FFFFFF" stroke="#0B0E14" stroke-width="5"/>
+    <text x="0" y="8" text-anchor="middle" font-family="Impact, sans-serif" font-weight="900" font-size="22" fill="#FF2E63">¥</text>
+  </g>
+
+  <!-- UPPER-LEFT: Jagged Black Flash Parry Lightning Snapping Behind Back Hand (Parry Element!) -->
+  <g fill="none" stroke-linejoin="miter">
+    <polyline points="26,28 118,98 98,128 196,178" stroke="#0B0E14" stroke-width="20"/>
+    <polyline points="26,28 118,98 98,128 196,178" stroke="#FF2E63" stroke-width="9"/>
+    <polyline points="26,28 118,98 98,128 196,178" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+  <!-- Blazing Cyan Parry Ring behind left hand -->
+  <circle cx="144" cy="144" r="46" fill="none" stroke="#00D1FF" stroke-width="8"/>
+  <polygon points="144,88 150,138 200,144 150,150 144,200 138,150 88,144 138,138" fill="#FFFFFF"/>
+
+  <!-- CENTERPIECE HERO: FULL-POWER DYNAMIC LEAPING TRIGGER STATION ATTENDANT! -->
+  <g transform="translate(302, 224)">
+    <!-- Dramatic Billowing Split Pitch-Black Coat Sweeping Backwards -->
+    <path d="M-148,144 L-88,28 L-48,-16 L64,-12 L106,158 L-24,186 L-56,112 L-112,188 Z"
+          fill="#0B0E14" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Razor pure-white Trigger coat highlights -->
+    <path d="M-112,132 L-46,42 M26,38 L66,144" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <!-- Electric cyan necktie whipping sideways -->
+    <polygon points="-8,24 22,20 48,118 -4,122" fill="#00D1FF" stroke="#0B0E14" stroke-width="4.5"/>
+
+    <!-- Back Left White-Gloved Hand Snapping Parry Pose -->
+    <g transform="translate(-142, -62) rotate(-32)">
+      <path d="M-18,34 L-26,-16 C-26,-32 -10,-34 -6,-18 L-2,-44 C2,-56 16,-54 18,-38 L22,-42 C28,-52 40,-46 38,-30 L46,-26 C54,-30 62,-20 52,-6 L34,38 Z"
+            fill="#FFFFFF" stroke="#0B0E14" stroke-width="7" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Sharp Angular Trigger Head + Fierce Gritted Battle Grin + Blazing Cyan Eyes! -->
+    <path d="M-60,-76 L72,-88 L64,4 L6,38 L-52,10 Z" fill="#F5F0E2" stroke="#0B0E14" stroke-width="7"/>
+    <path d="M-76,-104 L90,-120 L80,-44 L-66,-32 Z" fill="#0B0E14"/>
+    <!-- Blazing Twin Cyan Eyes -->
+    <polygon points="-38,-62 2,-68 -4,-48 -32,-48" fill="#00D1FF"/>
+    <polygon points="18,-68 58,-74 52,-52 22,-52" fill="#00D1FF"/>
+    <polygon points="-20,-62 -6,-64 -8,-52 -20,-52" fill="#FFFFFF"/>
+    <polygon points="34,-68 48,-70 46,-56 34,-56" fill="#FFFFFF"/>
+    <!-- Gritted White Battle Teeth -->
+    <polygon points="-24,-10 44,-18 38,10 -16,12" fill="#FFFFFF" stroke="#0B0E14" stroke-width="5"/>
+    <line x1="-20" y1="0" x2="40" y2="-4" stroke="#0B0E14" stroke-width="3"/>
+
+    <!-- Iconic Chunky White Peaked Station Cap -->
+    <path d="M-110,-116 L-82,-184 L82,-198 L106,-126 L80,-100 L-92,-84 Z"
+          fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="-98,-110 90,-128 86,-108 -94,-90" fill="#0B0E14"/>
+    <polygon points="-94,-94 86,-112 84,-98 -92,-80" fill="#FFD21E" stroke="#0B0E14" stroke-width="3"/>
+    <polygon points="-14,-170 22,-174 18,-138 -10,-134" fill="#FFD21E" stroke="#0B0E14" stroke-width="4.5"/>
+    <path d="M-88,-88 L112,-110 L128,-82 L-38,-64 Z" fill="#0B0E14"/>
+    <line x1="-6" y1="-88" x2="90" y2="-98" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- RIGHT FOREGROUND: GIANT FORESHORTENED WHITE PUSHER GLOVE BLASTING STRAIGHT OUT OF THE FRAME (Bulldoze Element!) -->
+    <g transform="translate(154, 24) rotate(8)">
+      <!-- Blazing Yellow Push Shockwave Ring around Punch -->
+      <polygon points="48,-88 68,-34 126,-48 86,-4 134,26 78,34 102,88 52,44 22,90 26,32 -24,38 20,-4 -14,-54 34,-28"
+               fill="#FFD21E" stroke="#0B0E14" stroke-width="5.5"/>
+      <!-- Sleeve -->
+      <path d="M-108,-24 L-16,-36 L-6,46 L-108,62 Z" fill="#0B0E14"/>
+      <!-- Oversized White Cloth Pusher Glove -->
+      <path d="M-24,-52 L24,-62 C32,-88 52,-96 64,-84 C72,-74 66,-54 54,-38 L98,-52 C114,-54 122,-40 112,-24 L74,-8 L112,-16 C126,-14 128,2 114,14 L70,28 L102,26 C114,30 112,46 96,54 L12,68 C-14,70 -26,56 -28,32 Z"
+            fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+      <line x1="-8" y1="-44" x2="-2" y2="58" stroke="#0B0E14" stroke-width="5"/>
+    </g>
+  </g>
+</svg>

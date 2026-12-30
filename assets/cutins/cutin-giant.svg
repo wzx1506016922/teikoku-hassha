@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <defs>
+    <pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="2.5" cy="2.5" r="1.9" fill="#0B0E14" fill-opacity="0.28"/>
+    </pattern>
+  </defs>
+  <!-- Blazing Crimson-Black Finale Boss Backdrop -->
+  <rect width="480" height="360" fill="#0B0E14"/>
+  <polygon points="0,0 480,0 480,260 0,320" fill="#FF2E63"/>
+  <polygon points="0,0 480,0 480,260 0,320" fill="url(#ht)"/>
+
+  <!-- TOWERING GOLDEN-WEEK LUGGAGE MOUNTAIN BEHIND GIANT'S SHOULDERS! -->
+  <g transform="translate(240, 120)">
+    <!-- Protruding Golf Bag / Ski Poles -->
+    <polygon points="-132,34 -186,-106 -144,-118 -92,22" fill="#181B22" stroke="#0B0E14" stroke-width="6"/>
+    <rect x="-188" y="-116" width="46" height="18" fill="#FFD21E" stroke="#0B0E14" stroke-width="4" transform="rotate(-16 -165 -107)"/>
+    <!-- Giant Overloaded Hardshell Trunk -->
+    <rect x="-168" y="-82" width="336" height="134" fill="#232733" stroke="#0B0E14" stroke-width="8"/>
+    <rect x="-148" y="-64" width="60" height="36" fill="#FF2E63" stroke="#0B0E14" stroke-width="4"/>
+    <text x="-118" y="-38" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#FFFFFF">危</text>
+    <!-- Lopsided Yellow Japanese Omiyage Bag perched on top-right! -->
+    <g transform="translate(118, -82) rotate(12)">
+      <rect x="-46" y="-40" width="92" height="72" fill="#FFD21E" stroke="#0B0E14" stroke-width="6"/>
+      <text x="0" y="6" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="26" fill="#0B0E14">土産</text>
+    </g>
+  </g>
+
+  <!-- BAKI / JJK MASSIVE MUSCULAR SHOULDERS + ALOHA SHIRT + YELLOW X-STRAPS! -->
+  <g transform="translate(240, 290)">
+    <path d="M-230,90 L-184,-84 L184,-84 L230,90 Z" fill="#F5F0E2" stroke="#0B0E14" stroke-width="8"/>
+    <!-- Open Aloha shirt white tank chest -->
+    <polygon points="-64,-84 64,-84 44,90 -44,90" fill="#FFFFFF" stroke="#0B0E14" stroke-width="6"/>
+    <!-- Thick Safety-Yellow Ratchet X-Straps across chest -->
+    <g stroke="#0B0E14" stroke-width="22">
+      <line x1="-156" y1="-80" x2="124" y2="84"/>
+      <line x1="156" y1="-80" x2="-124" y2="84"/>
+    </g>
+    <g stroke="#FFD21E" stroke-width="11">
+      <line x1="-156" y1="-80" x2="124" y2="84"/>
+      <line x1="156" y1="-80" x2="-124" y2="84"/>
+    </g>
+    <!-- Chrome Center Buckle -->
+    <rect x="-26" y="-22" width="52" height="44" fill="#FFFFFF" stroke="#0B0E14" stroke-width="6"/>
+    <rect x="-12" y="-10" width="24" height="20" fill="#FF2E63"/>
+  </g>
+
+  <!-- Iconic Electric-Cyan Inflatable U-Shaped Travel Neck Pillow! -->
+  <ellipse cx="240" cy="216" rx="84" ry="26" fill="#00D1FF" stroke="#0B0E14" stroke-width="7"/>
+  <path d="M186,214 Q240,232 294,214" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- ROARING BAKI-STYLE GIANT HEAD + CRACKED TOURIST SUNGLASSES + ANGER VEINS! -->
+  <g transform="translate(240, 148)">
+    <path d="M-74,-52 L74,-52 L82,26 L44,64 L-44,64 L-82,26 Z" fill="#F5F0E2" stroke="#0B0E14" stroke-width="8"/>
+    <!-- Thick spiky buzz-pompadour hair -->
+    <path d="M-80,-24 L-76,-84 L-26,-98 L28,-96 L78,-78 L80,-24 L42,-44 L-42,-44 Z" fill="#0B0E14"/>
+    <!-- Heavy Tourist Sunglasses with Electric-Cyan Cracks! -->
+    <rect x="-66" y="-26" width="58" height="30" fill="#0B0E14" stroke="#FFFFFF" stroke-width="3"/>
+    <rect x="8" y="-26" width="58" height="30" fill="#0B0E14" stroke="#FFFFFF" stroke-width="3"/>
+    <rect x="-10" y="-18" width="20" height="10" fill="#0B0E14"/>
+    <polyline points="24,-24 38,-10 30,2" fill="none" stroke="#00D1FF" stroke-width="4"/>
+    <line x1="-54" y1="-20" x2="-30" y2="-2" stroke="#FFFFFF" stroke-width="4.5"/>
+    <!-- Roaring Gritted Battle Teeth -->
+    <rect x="-44" y="20" width="88" height="28" fill="#FFFFFF" stroke="#0B0E14" stroke-width="6"/>
+    <line x1="-44" y1="34" x2="44" y2="34" stroke="#0B0E14" stroke-width="4"/>
+    <line x1="-22" y1="20" x2="-22" y2="48" stroke="#0B0E14" stroke-width="4"/>
+    <line x1="0" y1="20" x2="0" y2="48" stroke="#0B0E14" stroke-width="4"/>
+    <line x1="22" y1="20" x2="22" y2="48" stroke="#0B0E14" stroke-width="4"/>
+    <!-- Crimson Temple Anger Vein -->
+    <path d="M52,-68 L44,-58 L52,-48 M70,-68 L78,-58 L70,-48" fill="none" stroke="#FF2E63" stroke-width="5"/>
+  </g>
+</svg>

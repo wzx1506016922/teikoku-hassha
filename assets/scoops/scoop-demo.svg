@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+  <defs>
+    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="3" cy="3" r="1.8" fill="#0B0E14" fill-opacity="0.20"/>
+    </pattern>
+  </defs>
+
+  <!-- "COOL GUYS DON'T LOOK AT EXPLOSIONS" — TRIGGER / P5 DEMOLITION BILL POSTER! -->
+  <rect width="600" height="420" fill="#0B0E14"/>
+  <!-- Stark off-white diagonal blast backdrop -->
+  <polygon points="0,0 440,0 290,420 0,420" fill="#F5F0E2"/>
+  <polygon points="0,0 440,0 290,420 0,420" fill="url(#ht)"/>
+
+  <!-- MASSIVE PROMARE ANGULAR EXPLOSION PLUME BLASTING BEHIND LEFT SHOULDER (sharp Trigger triangles, ZERO round clouds!) -->
+  <g transform="translate(178, 224)">
+    <!-- Outer Signal Crimson Jagged Blast Crown -->
+    <polygon points="0,-210 38,-112 132,-168 92,-76 198,-84 114,-8 192,68 90,62 128,158 34,94 -12,188 -42,88 -148,142 -96,42 -184,12 -102,-42 -164,-138 -62,-92"
+             fill="#FF2E63" stroke="#0B0E14" stroke-width="7" stroke-linejoin="miter"/>
+    <!-- Inner Safety-Yellow Angular Blast Core -->
+    <polygon points="0,-148 26,-78 96,-116 64,-52 142,-56 78,-4 134,48 62,42 88,112 22,64 -10,130 -30,60 -106,96 -66,28 -128,8 -70,-28 -114,-96 -42,-64"
+             fill="#FFD21E" stroke="#0B0E14" stroke-width="5.5"/>
+    <!-- Pure White Trigger Diamond Flash Center -->
+    <polygon points="0,-82 28,-22 86,0 28,24 0,84 -28,24 -86,0 -28,-22" fill="#FFFFFF"/>
+  </g>
+
+  <!-- FLYING PLATFORM WRECKAGE LAUNCHED SKYWARD BY THE BLAST! -->
+  <!-- Toppled Vending Machine flying upper-left -->
+  <g transform="translate(96, 134) rotate(-28)">
+    <rect x="-54" y="-36" width="108" height="72" fill="#E6ECF2" stroke="#0B0E14" stroke-width="7"/>
+    <rect x="-44" y="-26" width="54" height="46" fill="#00D1FF" stroke="#0B0E14" stroke-width="4.5"/>
+    <path d="M-44,-26 L10,20 M10,-26 L-44,20" stroke="#0B0E14" stroke-width="3.5"/>
+    <rect x="18" y="-22" width="26" height="12" fill="#FF2E63" stroke="#0B0E14" stroke-width="3"/>
+    <rect x="18" y="-2" width="26" height="24" fill="#0B0E14"/>
+  </g>
+  <!-- Shattered Yellow Beer Crate blasting lower-left -->
+  <g transform="translate(84, 326) rotate(24)">
+    <rect x="-44" y="-32" width="88" height="64" fill="#FFD21E" stroke="#0B0E14" stroke-width="7"/>
+    <rect x="-30" y="-18" width="18" height="36" fill="#0B0E14"/>
+    <rect x="12" y="-18" width="18" height="36" fill="#0B0E14"/>
+  </g>
+  <!-- Flying Crushed Soda Cans & Concrete Shards -->
+  <g stroke="#0B0E14" stroke-width="4">
+    <rect x="208" y="42" width="28" height="16" rx="3" fill="#00D1FF" transform="rotate(-38 222 50)"/>
+    <rect x="184" y="346" width="26" height="15" rx="3" fill="#FF2E63" transform="rotate(26 197 353)"/>
+    <polygon points="44,234 74,218 68,248" fill="#0B0E14"/>
+    <polygon points="246,112 274,98 262,126" fill="#0B0E14"/>
+  </g>
+
+  <!-- RIGHT FOREGROUND HERO (HUGE, EXPRESSIVE, EXACT cutin-ult MODEL!): Calmly Walking Away From the Million-Yen Blast! -->
+  <g transform="translate(422, 232)">
+    <!-- Dramatic Billowing Pitch-Black Railway Coat Sweeping Left Into the Explosion Wind! -->
+    <path d="M-196,136 L-102,42 L-64,-6 L112,-14 L182,192 L-138,192 Z" fill="#0B0E14" stroke="#FFFFFF" stroke-width="5"/>
+    <!-- Razor pure-white Trigger coat fold highlights -->
+    <path d="M-158,128 L-68,52 M-88,164 L-12,86 M74,56 L124,174" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <!-- Electric cyan necktie + gold buttons -->
+    <polygon points="-14,34 16,34 24,188 -22,188" fill="#00D1FF" stroke="#0B0E14" stroke-width="4"/>
+    <circle cx="-38" cy="86" r="6" fill="#FFD21E"/>
+    <circle cx="44" cy="86" r="6" fill="#FFD21E"/>
+
+    <!-- Sharp Angular Trigger Face: Cool Cocky Smirk & Blazing Cyan Eye Glint Under Tilted Cap! -->
+    <path d="M-66,-68 L74,-78 L66,18 L4,54 L-58,22 Z" fill="#F5F0E2" stroke="#0B0E14" stroke-width="7"/>
+    <!-- Pitch-black diagonal brim shadow across eyes -->
+    <path d="M-84,-98 L94,-114 L84,-34 L-76,-22 Z" fill="#0B0E14"/>
+    <!-- Fierce Electric-Cyan Eye Glint + Sharp White Starburst -->
+    <polygon points="-44,-54 -2,-60 -8,-40 -38,-40" fill="#00D1FF"/>
+    <polygon points="16,-60 60,-66 52,-44 20,-44" fill="#00D1FF"/>
+    <polygon points="-22,-88 -18,-50 18,-48 -18,-44 -22,-8 -26,-44 -62,-48 -26,-50" fill="#FFFFFF"/>
+    <!-- Confident Unbothered Smirk -->
+    <path d="M-22,16 Q8,26 38,8" fill="none" stroke="#0B0E14" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Iconic Chunky White Peaked Station Cap -->
+    <path d="M-118,-110 L-88,-184 L86,-198 L112,-120 L84,-92 L-100,-74 Z"
+          fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="-106,-102 96,-122 90,-102 -102,-82" fill="#0B0E14"/>
+    <polygon points="-102,-86 90,-106 88,-92 -100,-72" fill="#FFD21E" stroke="#0B0E14" stroke-width="3"/>
+    <polygon points="-16,-168 22,-172 18,-134 -12,-130" fill="#FFD21E" stroke="#0B0E14" stroke-width="4.5"/>
+    <path d="M-96,-80 L118,-102 L134,-74 L-44,-54 Z" fill="#0B0E14"/>
+    <line x1="-10" y1="-78" x2="96" y2="-90" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- FOREGROUND GIANT WHITE-GLOVED HAND HOLDING UP A RED-STAMPED ¥ BILL RECEIPT! -->
+    <g transform="translate(-94, 86) rotate(-14)">
+      <!-- Fluttering Oversized Repair Bill Receipt Paper -->
+      <rect x="-56" y="-82" width="108" height="72" fill="#FFFFFF" stroke="#0B0E14" stroke-width="6"/>
+      <rect x="-56" y="-82" width="108" height="18" fill="#FF2E63"/>
+      <text x="-2" y="-32" text-anchor="middle" font-family="Impact, sans-serif" font-weight="900" font-size="38" fill="#0B0E14">¥¥¥</text>
+      <!-- Chunky White Pusher Glove Pinching the Bottom of the Bill -->
+      <path d="M-42,-16 L34,-20 C52,-18 58,2 44,18 L24,52 L-36,56 C-54,48 -58,12 -42,-16 Z"
+            fill="#FFFFFF" stroke="#0B0E14" stroke-width="7" stroke-linejoin="round"/>
+      <line x1="-34" y1="36" x2="26" y2="34" stroke="#0B0E14" stroke-width="4.5"/>
+    </g>
+  </g>
+
+  <!-- Fluttering Foreground ¥ Banknotes -->
+  <g transform="translate(274, 356) rotate(-18)">
+    <rect x="-36" y="-18" width="72" height="36" fill="#FFFFFF" stroke="#0B0E14" stroke-width="5"/>
+    <text x="0" y="9" text-anchor="middle" font-family="Impact, sans-serif" font-weight="900" font-size="24" fill="#FF2E63">¥</text>
+  </g>
+  <g transform="translate(284, 62) rotate(16)">
+    <rect x="-34" y="-17" width="68" height="34" fill="#FFFFFF" stroke="#0B0E14" stroke-width="5"/>
+    <text x="0" y="8" text-anchor="middle" font-family="Impact, sans-serif" font-weight="900" font-size="22" fill="#0B0E14">¥</text>
+  </g>
+</svg>

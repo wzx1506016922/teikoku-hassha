@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360">
+  <defs>
+    <pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="2.5" cy="2.5" r="1.8" fill="#0B0E14" fill-opacity="0.28"/>
+    </pattern>
+  </defs>
+  <!-- High-energy Persona 5 / Trigger Crimson-Black Speed Backdrop -->
+  <rect width="520" height="360" fill="#0B0E14"/>
+  <polygon points="0,0 520,0 520,175 0,245" fill="#FF2E63"/>
+  <polygon points="0,0 520,0 520,175 0,245" fill="url(#ht)"/>
+  <!-- Sharp Trigger Cyan & Yellow Geometric Shards exploding behind -->
+  <polygon points="260,180 520,15 520,70" fill="#00D1FF"/>
+  <polygon points="260,180 520,130 520,175" fill="#FFD21E"/>
+  <polygon points="260,180 0,30 0,88" fill="#FFD21E"/>
+  <polygon points="260,180 0,290 0,340" fill="#00D1FF"/>
+
+  <!-- Hero Bust: Pitch-Black Uniform Coat w/ Razor White Trigger Cuts -->
+  <path d="M-20,360 L64,205 L168,185 L290,210 L352,360 Z" fill="#0B0E14" stroke="#F5F0E2" stroke-width="5"/>
+  <polygon points="154,225 198,225 212,360 144,360" fill="#00D1FF" stroke="#0B0E14" stroke-width="4"/>
+  <path d="M84,244 L144,218 M234,232 L286,338" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Fierce Angular Anime Face under Heavy Pitch-Black Cap Brim Shadow -->
+  <path d="M108,130 L272,112 L254,208 L184,252 L120,218 Z" fill="#F5F0E2" stroke="#0B0E14" stroke-width="7"/>
+  <!-- Deep P5 Brim Shadow cutting diagonally across upper face -->
+  <path d="M86,96 L300,72 L286,162 L96,178 Z" fill="#0B0E14"/>
+
+  <!-- Iconic Chunky White Peaked Railway Station Cap -->
+  <path d="M44,74 L84,-6 L284,-24 L314,62 L284,96 L64,116 Z" fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="58,82 296,58 290,82 62,106" fill="#0B0E14"/>
+  <polygon points="62,98 292,74 288,90 64,114" fill="#FFD21E" stroke="#0B0E14" stroke-width="3"/>
+  <polygon points="160,12 204,8 198,52 164,56" fill="#FFD21E" stroke="#0B0E14" stroke-width="4.5"/>
+  <!-- Glossy Black Visor -->
+  <path d="M72,104 L318,76 L342,110 L132,134 Z" fill="#0B0E14"/>
+  <line x1="176" y1="104" x2="296" y2="90" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- BLAZING TWIN ELECTRIC-CYAN ANIME EYES + RAZOR STARBURST GLINT! -->
+  <polygon points="118,144 176,134 166,160 124,160" fill="#00D1FF"/>
+  <polygon points="204,132 266,122 254,152 208,152" fill="#00D1FF"/>
+  <polygon points="140,144 158,141 154,154 140,154" fill="#FFFFFF"/>
+  <polygon points="228,132 246,129 242,144 228,144" fill="#FFFFFF"/>
+  <!-- Tall 4-point Trigger eye flash -->
+  <polygon points="236,74 242,132 308,136 242,142 236,204 230,142 164,136 230,132" fill="#FFFFFF" stroke="#00D1FF" stroke-width="2.5"/>
+  <!-- Fierce Trigger Battle Grin (gritted white teeth!) -->
+  <polygon points="144,202 222,192 214,222 154,224" fill="#FFFFFF" stroke="#0B0E14" stroke-width="5"/>
+  <line x1="148" y1="212" x2="218" y2="206" stroke="#0B0E14" stroke-width="3"/>
+  <line x1="174" y1="198" x2="174" y2="222" stroke="#0B0E14" stroke-width="3"/>
+  <line x1="196" y1="196" x2="196" y2="220" stroke="#0B0E14" stroke-width="3"/>
+
+  <!-- RIGHT FOREGROUND: Glowing Red Departure Push-Bell + Giant Foreshortened White Glove Slamming It! -->
+  <g transform="translate(414, 258)">
+    <circle cx="0" cy="0" r="66" fill="#0B0E14" stroke="#FFD21E" stroke-width="6"/>
+    <circle cx="0" cy="0" r="46" fill="#FF2E63" stroke="#FFFFFF" stroke-width="5"/>
+    <circle cx="-12" cy="-14" r="11" fill="#FFFFFF" fill-opacity="0.7"/>
+  </g>
+  <g transform="translate(362, 232) rotate(14)">
+    <path d="M-24,-64 L26,-78 C36,-96 56,-94 60,-70 L94,-78 C110,-78 116,-60 104,-46 L68,-32 L106,-34 C120,-30 120,-12 104,-2 L62,10 L92,16 C104,22 100,40 84,46 L-12,62 C-34,62 -46,44 -42,16 Z"
+          fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+    <line x1="-18" y1="-54" x2="-12" y2="52" stroke="#0B0E14" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "name": "定刻発車 — 准点发车",
+  "short_name": "定刻発車",
+  "description": "末班车站台动作拆迁轻肉鸽 Demo",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090A0D",
+  "theme_color": "#090A0D"
+}
