@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>定刻発車 — 个人游戏作品集</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #f2f0ea;
+      --ink: #22211e;
+      --muted: #66635b;
+      --border: #e4e1d8;
+      --accent: #8a4326;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-title {
+      font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .site-title:hover { text-decoration: none; }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+
+    .hero {
+      padding: 52px 0 40px;
+    }
+    .meta-tag {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+      font-size: 32px;
+      line-height: 1.35;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+    .lead {
+      font-size: 16.5px;
+      color: #3a3833;
+      margin: 0 0 28px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #3d3b36;
+      text-decoration: none;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid #c9c5b9;
+    }
+    .btn-secondary:hover {
+      background: var(--surface);
+      text-decoration: none;
+    }
+
+    figure { margin: 0; }
+    .hero-media {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #090a0d;
+    }
+    figcaption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    section {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+    h2 {
+      font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    .section-desc {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin: 0 0 24px;
+    }
+
+    .loop-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) {
+      .loop-list { grid-template-columns: 1fr; }
+    }
+    .loop-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px 18px;
+    }
+    .loop-num {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .loop-card h3 {
+      font-size: 15.5px;
+      margin: 0 0 6px;
+    }
+    .loop-card p {
+      font-size: 13.5px;
+      color: #4a4842;
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 24px;
+    }
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+    .shot-item.full {
+      grid-column: 1 / -1;
+    }
+    .shot-item img {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      background: #090a0d;
+    }
+    .shot-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .shot-desc {
+      font-size: 13.5px;
+      color: #4a4842;
+      margin: 0;
+    }
+
+    .art-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    @media (max-width: 680px) {
+      .art-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .art-mini {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px;
+    }
+    .art-mini img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+      margin-bottom: 8px;
+      background: #090a0d;
+    }
+    .art-mini-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 2px;
+    }
+    .art-mini-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .note-box {
+      background: var(--surface);
+      padding: 18px 22px;
+      border-radius: 4px;
+      font-size: 14.5px;
+      color: #42403a;
+    }
+    .note-box p { margin: 0 0 8px; }
+    .note-box p:last-child { margin: 0; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <a href="index.html" class="site-title">定刻発車</a>
+      <div class="nav-links">
+        <a href="../index.html">开始试玩</a>
+        <a href="case.html">设计笔记</a>
+        <a href="https://wzx1506016922.github.io/">总作品集</a>
+        <a href="https://github.com/wzx1506016922/teikoku-hassha" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="meta-tag">个人玩法原型 · 实时动作 3C / 站台拆迁轻肉鸽 · 2026.12</div>
+      <h1>定刻発車（准点发车）</h1>
+      <p class="lead">
+        「在日生活观察三部曲」第 3 作，用来补齐《命价》和《猫と管理人》之后最缺的实时 3C 动作手感、战斗反馈与肉鸽机制构筑。舞台放在日本 23:59 的末班车站台，把轻重连推、当身弹反、滑步取消、人肉乱斗球和关门处决压进极简 3+1 键位，拿整座车站当可破坏武器库。
+      </p>
+      <div class="actions">
+        <a href="../index.html" class="btn btn-primary">打开网页直接试玩 →</a>
+        <a href="case.html" class="btn btn-secondary">阅读设计笔记</a>
+      </div>
+
+      <figure>
+        <img src="assets/run-bulldoze.jpg" alt="定刻発車 6站全线通关早报实机截图" class="hero-media" />
+        <figcaption>主线 6 站通关结算《湘南深夜早报》实机截图：会根据构筑流派、塞门发车数、弹反绝闪次数和推定设施赔偿费动态生成 5 套不同头版（支持一键保存 PNG）。</figcaption>
+      </figure>
+    </div>
+
+    <section id="gameplay">
+      <h2>核心玩法循环</h2>
+      <p class="section-desc">主线共 6 站（含 3 位双阶段 Boss），另设 60 秒「晚点危机」速玩模式与独立「新人研修」无失败教学关。</p>
+
+      <div class="loop-list">
+        <div class="loop-card">
+          <div class="loop-num">01 / 极简 3+1 与乱斗球</div>
+          <h3>打飞、揉球、塞进门</h3>
+          <p>左键轻推三段 / 长按重推、右键当身弹反、Space 滑步取消。高速击飞能把乘客揉成 ×2~×4「人肉乱斗球」，一发灌进右侧车门直接 200% 发车。</p>
+        </div>
+        <div class="loop-card">
+          <div class="loop-num">02 / 活体时刻表与车厢战</div>
+          <h3>压哨发车与 6 种异象</h3>
+          <p>右侧电车按 18 秒时刻表停靠，最后 5 秒压哨发车触发彩页爆发；每站附带 6 种双向站台异象，站间无缝切入 12 秒疾驰车厢急刹突围战。</p>
+        </div>
+        <div class="loop-card">
+          <div class="loop-num">03 / 15 词条三流派</div>
+          <h3>无纯数值机制构筑</h3>
+          <p>推手、当身、拆迁 3 流派各 5 张纯机制卡，支持 6 站 5 选纯色成型，也打通了气浪轰炮筐、铁肩撞拎筐、弹幕远程绝闪等跨流派联动。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="builds">
+      <h2>三流派 6 站实测结算对比</h2>
+      <p class="section-desc">以下均为游戏内实测 6 站通关后的真实早报结算截图，也是后期平衡迭代的直接数据依据。</p>
+
+      <div class="gallery-grid">
+        <article class="shot-item">
+          <img src="assets/run-bulldoze.jpg" alt="铁道推手流 89.8s 实机结算" />
+          <div class="shot-title">铁道推手流（89.8s · 45 塞门 · ×4 巨球）</div>
+          <p class="shot-desc">靠「铁道铁肩撞 + 特急换乘 + 连环滚球手」高频揉球灌门，手感最直爽、曲线最平滑的基准流派。</p>
+        </article>
+
+        <article class="shot-item">
+          <img src="assets/run-parry.jpg" alt="执勤当身流 112.3s 实机结算" />
+          <div class="shot-title">执勤当身流（112.3s · 37 弹反 + 39 绝闪）</div>
+          <p class="shot-desc">操作上限最高的见切流派，后期补足了弹幕弹反远程锁定绝闪、二连绝闪与 Boss 战反震爆破联动。</p>
+        </article>
+
+        <article class="shot-item full">
+          <img src="assets/run-demo.jpg" alt="拆迁账单流 77.1s 实机结算" />
+          <div class="shot-title">拆迁账单流（77.1s · 248 连击 · ¥7,768,800 赔偿账单）</div>
+          <p class="shot-desc">以站台啤酒筐、贩卖机和玻璃闸机为核心连锁；实测发现后期“左脚踩右脚”碾压后，定向收束了残骸反向引爆筐与同帧弹片叠加，保留单卡爆破爽感。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="art">
+      <h2>统一硬边漫画矢量视觉</h2>
+      <p class="section-desc">迭代中期舍弃了和局内割裂的写实 AI 生图，全部重绘为与局内 5 层纸片手办完全一致的扳机社硬边漫画矢量风格（全项目仅约 700KB，零外部依赖）。</p>
+
+      <div class="art-strip">
+        <div class="art-mini">
+          <img src="../assets/cutins/cutin-ult.svg" alt="超载发车大招特写" />
+          <div class="art-mini-title">超载发车特写</div>
+          <p class="art-mini-desc">满气拍下发车铃，电车强行关门横扫清场。</p>
+        </div>
+        <div class="art-mini">
+          <img src="../assets/cutins/cutin-umbrella.svg" alt="Boss 1 暴雨巨伞剑豪" />
+          <div class="art-mini-title">Boss 1 · 巨伞剑豪</div>
+          <p class="art-mini-desc">正面伞盾反斩、半血二段闪斩与双波水刃。</p>
+        </div>
+        <div class="art-mini">
+          <img src="../assets/cutins/cutin-chief.svg" alt="Boss 2 末班醉酒课长" />
+          <div class="art-mini-title">Boss 2 · 醉酒课长</div>
+          <p class="art-mini-desc">回旋公文包前后夹击、半血酒疯四连与召小弟。</p>
+        </div>
+        <div class="art-mini">
+          <img src="../assets/cutins/cutin-giant.svg" alt="Boss 3 黄金周返乡巨汉" />
+          <div class="art-mini-title">Boss 3 · 返乡巨汉</div>
+          <p class="art-mini-desc">重装破甲推门、半血缩圈与 3 轨失控手推车。</p>
+        </div>
+      </div>
+
+      <div class="art-strip">
+        <div class="art-mini">
+          <img src="../assets/scoops/scoop-bulldoze.svg" alt="乱斗灌门篇头版插图" />
+          <div class="art-mini-title">头版 · 乱斗灌门篇</div>
+          <p class="art-mini-desc">推手流通关专属漫画头版。</p>
+        </div>
+        <div class="art-mini">
+          <img src="../assets/scoops/scoop-parry.svg" alt="当身绝闪篇头版插图" />
+          <div class="art-mini-title">头版 · 当身绝闪篇</div>
+          <p class="art-mini-desc">弹反流通关专属漫画头版。</p>
+        </div>
+        <div class="art-mini">
+          <img src="../assets/scoops/scoop-demo.svg" alt="拆迁废墟篇头版插图" />
+          <div class="art-mini-title">头版 · 拆迁废墟篇</div>
+          <p class="art-mini-desc">拆迁流高账单专属漫画头版。</p>
+        </div>
+        <div class="art-mini">
+          <img src="../assets/scoops/scoop-hybrid.svg" alt="全能混搭篇头版插图" />
+          <div class="art-mini-title">头版 · 全能混搭篇</div>
+          <p class="art-mini-desc">多流派混搭通关专属头版。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="note-box">
+        <p><strong>关于开发方式：</strong>项目的世界观定调、3C 手感基准、15 词条机制设计、Boss 拆解、手机横屏布局与多轮实测平衡迭代均由我主导；前端模块代码、Web Audio 合成器与矢量插画借助 AI 工具辅助落地。</p>
+        <p>如果你想看这个项目是怎么从早期回合制方案推倒重来、怎么排查词条重叠和“左脚踩右脚”数值失控的，可以点这里看 <a href="case.html">设计笔记 →</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>王照鑫 · 个人游戏作品集（2026）</div>
+    <div>
+      <a href="case.html">设计笔记</a> ·
+      <a href="https://wzx1506016922.github.io/">总作品集</a> ·
+      <a href="https://github.com/wzx1506016922/teikoku-hassha" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="mailto:1506016922@qq.com">1506016922@qq.com</a>
+    </div>
+  </footer>
+
+</body>
+</html>

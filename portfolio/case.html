@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设计笔记 · 定刻発車</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #f2f0ea;
+      --ink: #22211e;
+      --muted: #66635b;
+      --border: #e4e1d8;
+      --accent: #8a4326;
+      --accent-soft: #f5ebe6;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.8;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav a { color: var(--muted); }
+    .nav a:hover { color: var(--ink); }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+    }
+    .nav-right {
+      display: flex;
+      gap: 20px;
+    }
+
+    article {
+      padding: 44px 0 64px;
+    }
+
+    .post-meta {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+      font-size: 30px;
+      line-height: 1.35;
+      margin: 0 0 24px;
+    }
+    h2 {
+      font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+      font-size: 21px;
+      margin: 48px 0 16px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: 72px;
+    }
+    h3 {
+      font-size: 16.5px;
+      margin: 28px 0 8px;
+      color: var(--ink);
+    }
+    p {
+      margin: 0 0 16px;
+      color: #33312d;
+    }
+    ul {
+      padding-left: 20px;
+      margin: 0 0 18px;
+      color: #33312d;
+    }
+    li { margin-bottom: 8px; }
+
+    .info-box {
+      background: var(--surface);
+      border-left: 3px solid var(--ink);
+      padding: 16px 20px;
+      margin: 20px 0 24px;
+      font-size: 14.5px;
+      color: #42403a;
+    }
+    .info-box p { margin: 0 0 6px; }
+    .info-box p:last-child { margin: 0; }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin: 0 0 32px;
+      font-size: 13.5px;
+      background: #fff;
+    }
+    .toc-label {
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .toc a { color: var(--ink); }
+    .toc a:hover { color: var(--accent); }
+
+    figure {
+      margin: 28px 0;
+    }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #090a0d;
+    }
+    figcaption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 28px;
+      font-size: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .timeline-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+      margin: 24px 0 28px;
+    }
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .timeline-title {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .timeline-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .timeline-bar {
+      display: flex;
+      gap: 4px;
+      height: 36px;
+      margin-bottom: 12px;
+    }
+    .t-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      border-radius: 3px;
+      background: var(--surface);
+      color: #42403a;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 4px;
+      border: 1px solid var(--border);
+    }
+    .t-seg.boss {
+      background: var(--ink);
+      color: #faf9f6;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+    .timeline-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    @media (max-width: 560px) {
+      .timeline-legend { grid-template-columns: 1fr; }
+      .t-seg { font-size: 10px; }
+    }
+    .timeline-legend strong { color: var(--ink); }
+
+    .callout {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+      margin: 20px 0 24px;
+      font-size: 14.5px;
+      color: #3d2419;
+    }
+
+    .cta-bar {
+      margin-top: 48px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 10px 20px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 4px;
+      font-size: 14.5px;
+    }
+    .btn-primary:hover {
+      background: #3d3b36;
+      text-decoration: none;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 48px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <div class="nav-left">
+        <img src="../favicon.svg" alt="" class="nav-icon" />
+        <a href="index.html">← 返回展示页</a>
+      </div>
+      <div class="nav-right">
+        <a href="../index.html">进入试玩</a>
+        <a href="https://wzx1506016922.github.io/">总作品集</a>
+        <a href="https://github.com/wzx1506016922/teikoku-hassha" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article>
+      <div class="post-meta">开发与设计笔记 · 2026.12</div>
+      <h1>《定刻発車》：把日本末班车站台做成实时 3C 动作肉鸽</h1>
+
+      <div class="info-box">
+        <p><strong>项目性质：</strong>个人动作轻肉鸽原型（纯原生 HTML/CSS/ES Modules，约 700KB 零依赖，PC 与手机横屏即开即玩）</p>
+        <p><strong>分工说明：</strong>玩法定位、3C 手感基准、15 词条机制、敌兵与 Boss 拆解、美术方向取舍以及全部实测平衡调优均由我主导；前端模块代码与矢量插画借助 AI 工具辅助落地。</p>
+      </div>
+
+      <nav class="toc" aria-label="目录">
+        <span class="toc-label">目录</span>
+        <a href="#origin">1. 为什么做这款游戏</a>
+        <a href="#combat">2. 3C 手感与差异化机制</a>
+        <a href="#builds">3. 15 词条与三流派结构</a>
+        <a href="#iterations">4. 实测数据与四次核心返工</a>
+        <a href="#ux">5. 引导、视觉与跨端细节</a>
+        <a href="#limits">6. 目前的不足</a>
+      </nav>
+
+      <h2 id="origin">一、为什么做这款游戏：补齐作品集的实时 3C 短板</h2>
+      <p>
+        前面两款原型里，《命价》偏资源循环和数值平衡，《猫と管理人》偏听觉交互和关卡节奏。回看整个作品集，我发现自己缺一款能直接体现<strong>实时 3C 手感、打击反馈、机制耦合与轻肉鸽构筑</strong>的作品。
+      </p>
+      <p>
+        立项最早试过一个偏传统的 6×6 回合制站台战棋思路，但很快推翻了——既然要补实时动作短板，就不该缩回自己已经会做的回合制里。最后决定直接切到横屏俯视角实时动作，并延续前两作的“在日生活观察”主线：把平时坐末班车时见过的低头刷手机党、压线冲门党、不摘双肩包党、大件行李占道客和醉醺醺扔酒罐客，全部做成站台上的敌人与可破坏场景。
+      </p>
+
+      <h2 id="combat">二、极简 3+1 键位，以及怎么避免做成“又一个土豆兄弟”</h2>
+      <p>
+        动作游戏上网页端和手机端，最容易踩的坑是按键太多没人学得动。所以我把全部操作压进 3 个常驻键 + 1 个满气大招：左键（轻推三段 / 长按蓄力重推）、右键（当身弹反 / 拎起）、Space（滑步取消）、E/Q（超载发车）。早期版本曾经加过一个独立的聚气键，试玩后发现左手按位移同时根本顾不过来，直接砍掉了。
+      </p>
+      <p>
+        为了和市面上常见的割草肉鸽做出明显区分，我没有拼数值堆怪，而是围绕“末班车站台”立了三条规则：
+      </p>
+      <ul>
+        <li><strong>人肉乱斗球 + 右侧活体车门：</strong>满蓄重推、完美弹反或绝闪可以把高速飞出的乘客揉成 ×2~×4 漫画巨球，一发推进右侧车门无视残血直接触发「押込完了」夹杀，塞满 4 人即刻 200% 强行发车。</li>
+        <li><strong>绝闪 · 瞬步押込：</strong>弹反成功后目标身上会出现收圈提示，在黄金拍点按左键并手动甩鼠，主角直接闪现到背后再轰飞一次。它把原本偏被动的“弹反”接成了高收益的主动反攻。</li>
+        <li><strong>18 秒活体时刻表 + 12 秒疾驰车厢急刹战：</strong>电车不是静态背景，而是有停靠倒计时的活体机关；最后 5 秒压哨发车会触发普罗米亚式彩页爆发，站间还会无缝切入一段 12 秒的疾驰车厢急刹突围战。</li>
+      </ul>
+
+      <div class="timeline-card">
+        <div class="timeline-header">
+          <span class="timeline-title">主线 6 站节奏编排（约 1.5–2 分钟单局）</span>
+          <span class="timeline-sub">常态加量清场 ↔ 双阶段 Boss 检验（共 5 次三选一构筑）</span>
+        </div>
+        <div class="timeline-bar" aria-label="6站结构">
+          <div class="t-seg" style="flex: 1;">ST-01 热身</div>
+          <div class="t-seg boss" style="flex: 1.15;">ST-02 巨伞Boss</div>
+          <div class="t-seg" style="flex: 1;">ST-03 高峰</div>
+          <div class="t-seg boss" style="flex: 1.15;">ST-04 课长Boss</div>
+          <div class="t-seg" style="flex: 1;">ST-05 前哨</div>
+          <div class="t-seg boss" style="flex: 1.3;">ST-06 巨汉终战</div>
+        </div>
+        <div class="timeline-legend">
+          <div><strong>常态站（1 / 3 / 5）：</strong>9 → 13 → 15 只混编敌兵，主打揉球、连锁与爽刷</div>
+          <div><strong>Boss 站（2 / 4 / 6）：</strong>保留伴生小兵与 3 位差异化双阶段 Boss，检验构筑成型度</div>
+        </div>
+      </div>
+
+      <h2 id="builds">三、15 张纯机制词条与三流派分工</h2>
+      <p>
+        一开始词条池只有 12 张（3 流派 × 4 张），主线拉长到 6 站 5 选后，纯色流派打到最后一选必被迫混选。后来扩充到 15 张（3×5），并且坚持<strong>不做“攻击 +10%”这类纯数值卡</strong>，每张卡都改机制或加联动：
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>流派</th>
+            <th>核心定位与心流</th>
+            <th>5 张机制卡与代表联动</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>铁道推手流</strong></td>
+            <td>高频直爽推土机，上手即爽</td>
+            <td>特急换乘 / 白手套气浪 / 急速蓄力 / 铁道铁肩撞 / 连环滚球手（轻3、气浪、铁肩撞全可起手揉大球）</td>
+          </tr>
+          <tr>
+            <td><strong>执勤当身流</strong></td>
+            <td>高风险高回报，操作上限最高</td>
+            <td>零延误反射 / 铁道白手套 / 反震加压 / 紧急发车铃 / 连环绝闪（弹幕远程锁绝闪 + 二连绝闪）</td>
+          </tr>
+          <tr>
+            <td><strong>拆迁账单流</strong></td>
+            <td>场面连锁烟花与残骸布局</td>
+            <td>随手拎筐 / 重炮推筐 / 飞罐风暴 / 连环索赔 / 拆迁过载（造残骸 → 卷弹幕 → 残骸震爆 → 爆破附魔掌）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        除了纯色流派，也刻意接通了几条跨流派化学反应，比如<strong>「白手套气浪 × 重炮推筐」</strong>可以隔空把一整排啤酒筐当炮弹轰进怪堆，<strong>「零延误反射 × 特急换乘」</strong>能打出“弹反刷滑步 → 贴脸破盾追打”的节奏循环，<strong>「铁道铁肩撞 × 随手拎筐」</strong>同时给拎筐投掷提速 +25%。
+      </p>
+
+      <h2 id="iterations">四、实测数据与四次核心返工</h2>
+      <p>
+        这个原型很多真正关键的改动，都是自己把三条流派从头到尾打完、对着结算截图找毛病逼出来的。下面是一轮 6 站全流程实测的典型数据对比：
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>实测流派</th>
+            <th>6 站耗时</th>
+            <th>塞门 / 发车</th>
+            <th>弹反 / 绝闪</th>
+            <th>最高连击</th>
+            <th>受击次数</th>
+            <th>暴露出的问题</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>铁道推手流</td>
+            <td>89.8s</td>
+            <td>45 人 / 3 列</td>
+            <td>11 / 7</td>
+            <td>114（×4 球）</td>
+            <td>15</td>
+            <td>曲线健康；但右键抓投在暴杀流里基本用不上</td>
+          </tr>
+          <tr>
+            <td>执勤当身流</td>
+            <td>112.3s</td>
+            <td>41 人 / 3 列</td>
+            <td>37 / 39</td>
+            <td>88（×4 球）</td>
+            <td>18</td>
+            <td>操作量最大却最慢，Boss 战两张卡吃不到收益</td>
+          </tr>
+          <tr>
+            <td>拆迁账单流</td>
+            <td>77.1s</td>
+            <td>20 人 / 0 列</td>
+            <td>10 / 2</td>
+            <td>248（×3 球）</td>
+            <td>8</td>
+            <td>后期连锁“左脚踩右脚”，第 6 站直接碾压</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1. 放弃精细 AI 写实插画，重绘 11 张统一硬边矢量图</h3>
+      <p>
+        中期尝试过用 AI 生成高精度漫画头版和大招特写，哪怕加了网点后处理，放进黑白硬边几何的局内画面里依然割裂感很强，AI 味太重。最后干脆删掉全部写实生成图，按同一套描边粗细和四色规范（纯黑 / 柔纸 / 警示黄 / 信号红 / 新干线青）重绘了全部 11 张 SVG 插画，既彻底统一了风格，又把全项目体积压到了约 700KB。
+      </p>
+
+      <h3>2. 删掉重叠和鸡肋词条，重做推手与当身第 5 卡</h3>
+      <p>
+        试玩中发现推手流原本的「单手拎大汉」很鸡肋——小怪血量本来就低，打得正爽时根本没人停下来按右键抱人慢跑。直接把它重做成了<strong>「铁道铁肩撞」</strong>（滑步变霸体破盾冲撞），整套推手节奏一下连贯了。同时排查代码时发现「连环绝闪」和「零延误反射」都在刷新滑步 CD、功能严重重叠，于是把「连环绝闪」改成了真正名副其实的<strong>二连绝闪</strong>。
+      </p>
+
+      <h3>3. 解决拆迁流“左脚踩右脚”，同时不把单卡砍残</h3>
+      <p>
+        拆迁流最早是两极分化：前期刮痧，拿到「拆迁过载」（原本是 3.5 秒无限刷新爆破附魔）后直接变成站桩按左键清屏。第一版改成“2 发消耗型爆破附魔 + 残骸连爆”后，又因为「残骸引爆 → 反向点爆新啤酒筐 → 产生新残骸」形成了左脚踩右脚循环；随后一度一口气砍了 6 个参数，反而把单卡手感砍钝了。最后收束到只保留<strong>两条精准护栏</strong>：切断残骸反向引爆啤酒筐、给同帧弹片加 0.35s 内置冷却，其余单卡强度全部回调，既保住了前期单卡爽感，也按住了后期失控。
+      </p>
+
+      <h3>4. 补足远程敌兵、反击流机制断档与 Boss 霸体</h3>
+      <p>
+        反击流慢并不是数值低，而是两处机制断档：一是场上缺少远程怪，没近战出招时只能干等；二是单挑 Boss 时「反震加压」几乎是废卡。我没有硬抬百分比，而是加入了第 5 种敌兵<strong>远程「醉醺醺扔罐党」</strong>，打通了<strong>弹幕弹反 → 远程锁定绝闪</strong>，并让「反震加压」在绝闪命中 Boss 时直接引爆追加破甲气浪。同时修复了 Boss 被普通轻推无限打断击飞的漏洞，补齐了出招霸体、防卡门脱身与 3 位 Boss 全员半血二阶段变招。
+      </p>
+
+      <figure>
+        <img src="assets/run-parry.jpg" alt="执勤当身流 37次弹反 39次绝闪 实测早报" />
+        <figcaption>调优后的执勤当身流实测早报：虽然通关节奏仍比推手流稍慢，但操作上限与见切爽感已经拉满。</figcaption>
+      </figure>
+
+      <div class="callout">
+        <strong>关于平衡目标的一点体会：</strong><br />
+        三个流派其实不该调成完全一样的速度和打法。推手流主打直爽推进，拆迁流主打场面连锁，当身流稍慢一点但打完让玩家有“我是高玩”的成就感——只要三种心流各自立住、没有明显废卡和单边碾压，差异本身就是肉鸽的乐趣。
+      </div>
+
+      <h2 id="ux">五、引导、护眼与手机横屏适配细节</h2>
+      <ul>
+        <li><strong>独立「新人研修」引导关：</strong>不靠大段弹窗文字教玩法，而是做了一个 4 步零失败实战训练场，依次上手三段轻推+滑步取消、蓄力重推塞门、当身弹反+绝闪拍点，最后自由连招灌门毕业。</li>
+        <li><strong>三档护眼对比度（快捷键 V）：</strong>高对比度黑白漫画打久了眼睛容易累，实装了标准 / 柔纸 / 暗夜三档一键切换并记忆在本地，同时柔和化闪白和反色帧强度。</li>
+        <li><strong>移动端默认横屏 + 微信存图：</strong>在 OnePlus 11 上实测发现竖屏视野太窄、触控多指容易互相打断，改成默认全屏横屏引导、按 pointerId 隔离摇杆与按键，并根据实操手感对调了弹反与滑步按钮位置；针对微信内置浏览器拦截下载的问题，早报保存自动切为长按图片存相册弹窗。</li>
+        <li><strong>上线隔离调试键：</strong>将刷怪、无敌、碰撞框与满气调试键全部锁进沙盒训练场，常规模式加了 ESC 漫画暂停浮层，防止游玩中途误触直接退回标题。</li>
+      </ul>
+
+      <h2 id="limits">六、目前的不足与下一步设想</h2>
+      <ul>
+        <li><strong>纯合成 BGM 质感上限：</strong>目前 5 套动态 BGM 全部由 Web Audio API 实时合成，零加载且能随切 Boss、进车厢、彩页爆发无缝变奏，但音色厚度仍不如真人编曲的器乐无缝循环。</li>
+        <li><strong>局内教学与词条图鉴：</strong>目前词条只能在站间抽卡时查看，如果继续扩充到更多关卡，适合在暂停菜单里加一页当前构筑与联动图鉴，方便玩家规划路线。</li>
+        <li><strong>高难度挑战模式：</strong>现有 6 站主线和 60 秒试炼主要面向 3–5 分钟快速体验，后续可以加“双异象叠加”或“无回血终电噩梦”作为通关后的进阶挑战。</li>
+      </ul>
+
+      <div class="cta-bar">
+        <a href="../index.html" class="btn-primary">打开网页直接试玩 →</a>
+        <a href="index.html">返回展示页</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="wrap">
+    <div>王照鑫 · 2026</div>
+    <div>
+      <a href="index.html">展示页</a> ·
+      <a href="https://wzx1506016922.github.io/">总作品集</a> ·
+      <a href="https://github.com/wzx1506016922/teikoku-hassha" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+</body>
+</html>
