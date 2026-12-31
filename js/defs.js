@@ -103,6 +103,22 @@ export const ENEMY_DEFS = Object.freeze({
     bodyColor: '#3D273B',
     accentColor: '#FF2E63',
   },
+  megaphone_caller: {
+    kind: 'megaphone_caller',
+    label: '大喇叭催车党',
+    hp: T.MEGAPHONE_CALLER_HP,
+    r: T.MEGAPHONE_CALLER_RADIUS,
+    speed: T.MEGAPHONE_CALLER_SPEED,
+    windupSec: T.MEGAPHONE_WINDUP_SEC,
+    dashSpeed: 0,
+    dashSec: 0.14,
+    wallStunSec: 0,
+    recoverySec: T.MEGAPHONE_RECOVERY_SEC,
+    cooldownSec: T.MEGAPHONE_COOLDOWN_SEC,
+    triggerDist: T.MEGAPHONE_TRIGGER_DIST,
+    bodyColor: '#2B2F3A',
+    accentColor: '#FFD21E',
+  },
   boss_umbrella_ronin: {
     kind: 'boss_umbrella_ronin',
     label: '暴雨 · 透明巨伞剑豪',
@@ -192,26 +208,26 @@ export const STATION_ANOMALIES = Object.freeze([
   {
     id: 'rain_slick',
     icon: '⛈',
-    name: '暴雨湿滑 · 冰壶站台',
-    short: '⛈ 暴雨湿滑',
+    name: '暴雨落雷 · 冰壶站台',
+    short: '⛈ 暴雨落雷',
     color: '#00D1FF',
-    desc: '积水使击飞摩擦减半，敌人与啤酒筐满场冰壶滑行反弹；敌人冲刺惯性更长，间歇闪雷！',
+    desc: '积水滑铲距离 +28%、敌人满场冰壶反弹；每 3.8s 劈下真实落雷——把怪推进雷圈直接 3 伤破盾炸筐！',
   },
   {
     id: 'express_wind',
     icon: '🚄',
-    name: '特急频过 · 强风气压',
+    name: '特急频过 · 强风侧吸',
     short: '🚄 特急频过',
     color: '#FFD21E',
-    desc: '每 12 秒漆黑特急列车贴轨疾驰，强侧风拉扯全场敌我——顺风重推打出超远贯通！',
+    desc: '每 6.5s 漆黑特急呼啸过站并产生强右侧吸风——借风势顺风击飞 ×1.45 直接把整排怪吹进车门！',
   },
   {
     id: 'faulty_doors',
     icon: '🚧',
-    name: '车门检修 · 活门轮换',
+    name: '车门检修 · 台球折返',
     short: '🚧 车门检修',
     color: '#FF7A00',
-    desc: '随机 1 扇车门贴封条变高弹壁咚墙（每次发车轮换），但活门塞人充能翻倍（2人即 200% 发车）！',
+    desc: '1 扇车门封条变高弹碰碰墙（撞上额外 2 伤并斜弹向旁边活门），且活门塞人充能翻倍（2 人发车）！',
   },
   {
     id: 'beer_delivery',
@@ -219,15 +235,15 @@ export const STATION_ANOMALIES = Object.freeze([
     name: '居酒屋进货 · 爆破狂欢',
     short: '🍺 居酒屋进货',
     color: '#FFD21E',
-    desc: '站台啤酒筐数量与空投翻倍，但敌人移速 +15% 更黏人——满地连锁雷区，一脚清场！',
+    desc: '进站猛塞 3 只额外啤酒筐且每 4.5s 持续空投，但敌人移速 +15% 更黏人——满地连锁雷区一脚清场！',
   },
   {
     id: 'blackout_surge',
     icon: '⚡',
-    name: '深夜电压波动 · 高压弹反',
-    short: '⚡ 电压波动',
+    name: '跳闸停电 · 高压弹反',
+    short: '⚡ 跳闸停电',
     color: '#FF2E63',
-    desc: '敌人前摇加快 15%，但弹反判定窗加宽、每次弹反与瞬步额外 +25% 大招与 2.2s 彩页爆发！',
+    desc: '站台周期性跳闸停电仅留手电光圈与刺眼红光前摇——停电中弹反 1 次瞬间通电并劈出全屏震晕电网！',
   },
   {
     id: 'overtime_rush',
@@ -235,7 +251,7 @@ export const STATION_ANOMALIES = Object.freeze([
     name: '终电加班潮 · 压哨狂飙',
     short: '💼 加班压哨',
     color: '#FF2E63',
-    desc: '停站倒计时缩至 14 秒、压哨铃声更早响起；最后 5 秒压哨发车彩页爆发拉长至 9 秒且 +¥120,000！',
+    desc: '11s 紧迫时刻表 + 全场敌兵加速 +22% 狂躁冲锋；压哨发车铃期间每次上车额外 +¥80,000 并续长彩页爆发！',
   },
 ]);
 
@@ -356,6 +372,40 @@ export const PERK_BY_ID = Object.freeze(
   Object.fromEntries(PERKS.map((pk) => [pk.id, pk]))
 );
 
+// Explicit cross-archetype & core mechanical synergies surfaced in the Pause Build Inspector!
+export const CROSS_SYNERGIES = Object.freeze([
+  {
+    req: ['palm_wave', 'double_fizz'],
+    name: '气浪炮筐连发',
+    desc: '白手套气浪隔空扫到啤酒筐时，直接将整排筐当炮弹轰入怪堆！',
+  },
+  {
+    req: ['iron_collar', 'restock_drop'],
+    name: '单手高速手雷筐',
+    desc: '铁道铁肩撞为拎起的啤酒筐提供 +25% 投掷速度，且冲撞沿途直接轰爆筐！',
+  },
+  {
+    req: ['iron_collar', 'brawl_magnet'],
+    name: '霸体滚球推土机',
+    desc: '滑步铁肩撞沿途铲飞的敌人可直接起手揉成「人肉乱斗球」一发灌门！',
+  },
+  {
+    req: ['zero_delay', 'express_transfer'],
+    name: '零延误穿甲追打',
+    desc: '当身弹反瞬间刷新滑步 CD，接滑步直接触发 0.45s 穿甲破盾强推！',
+  },
+  {
+    req: ['shunpo_chain', 'parry_blast'],
+    name: '雷切连环爆破',
+    desc: '二连绝闪命中自动挂上反震加压爆破，对 Boss 额外追加破甲冲击波！',
+  },
+  {
+    req: ['can_barrage', 'debris_chain'],
+    name: '残骸风暴循环',
+    desc: '满地残骸既可被轻3/重推/滑步卷射弹幕，又会在壁咚或拆毁时自动震爆清场！',
+  },
+]);
+
 // 6-station balanced rapid-express mainline (Breather -> Boss 1 -> Breather -> Boss 2 -> Breather -> Finale Boss 3!)
 export const STATIONS = Object.freeze([
   {
@@ -383,6 +433,7 @@ export const STATIONS = Object.freeze([
       { kind: 'crate', x: 515, y: 235 },
       { kind: 'crate', x: 675, y: 485 },
       { kind: 'glass', x: 590, y: 335 },
+      { kind: 'extinguisher', x: 350, y: 445 },
     ],
     waves: [
       ['phone_walker', 'backpack_spinner', 'can_tosser', 'door_rusher'],
@@ -394,18 +445,19 @@ export const STATIONS = Object.freeze([
     index: 3,
     code: 'ST-03',
     name: '第3站 · 藤泽高峰',
-    subtitle: '双词条爽刷验证 — 聚怪揉出 ×4 满员巨球一口气灌爆车门！',
+    subtitle: '双词条爽刷验证 — 优先秒杀后排大喇叭，揉出 ×4 满员巨球灌爆车门！',
     props: [
       { kind: 'vending', x: 375, y: 245 },
       { kind: 'crate', x: 530, y: 280 },
       { kind: 'crate', x: 665, y: 465 },
       { kind: 'glass', x: 615, y: 345 },
+      { kind: 'extinguisher', x: 390, y: 475 },
     ],
     waves: [
       ['phone_walker', 'phone_walker', 'backpack_spinner', 'door_rusher', 'luggage_blocker', 'can_tosser'],
-      ['door_rusher', 'door_rusher', 'backpack_spinner', 'phone_walker', 'phone_walker', 'luggage_blocker', 'can_tosser'],
+      ['door_rusher', 'door_rusher', 'backpack_spinner', 'phone_walker', 'luggage_blocker', 'can_tosser', 'megaphone_caller'],
     ],
-    restockProps: [{ kind: 'crate' }, { kind: 'crate' }],
+    restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }],
   },
   {
     index: 4,
@@ -417,6 +469,7 @@ export const STATIONS = Object.freeze([
       { kind: 'crate', x: 545, y: 335 },
       { kind: 'crate', x: 670, y: 470 },
       { kind: 'glass', x: 635, y: 255 },
+      { kind: 'extinguisher', x: 345, y: 470 },
     ],
     waves: [
       ['luggage_blocker', 'phone_walker', 'can_tosser', 'door_rusher'],
@@ -428,25 +481,26 @@ export const STATIONS = Object.freeze([
     index: 5,
     code: 'ST-05',
     name: '第5站 · 品川前哨',
-    subtitle: '成型流派拆迁狂欢 — 全兵种高压混战（过站自动补给 +2 HP！）',
+    subtitle: '成型流派拆迁狂欢 — 全 6 兵种高压混战（过站自动补给 +2 HP！）',
     props: [
       { kind: 'vending', x: 365, y: 220 },
       { kind: 'vending', x: 365, y: 480 },
       { kind: 'crate', x: 550, y: 345 },
       { kind: 'crate', x: 685, y: 265 },
       { kind: 'glass', x: 625, y: 445 },
+      { kind: 'extinguisher', x: 465, y: 235 },
     ],
     waves: [
-      ['door_rusher', 'door_rusher', 'luggage_blocker', 'backpack_spinner', 'phone_walker', 'phone_walker', 'can_tosser'],
-      ['luggage_blocker', 'backpack_spinner', 'door_rusher', 'door_rusher', 'phone_walker', 'phone_walker', 'can_tosser', 'can_tosser'],
+      ['door_rusher', 'door_rusher', 'luggage_blocker', 'backpack_spinner', 'phone_walker', 'can_tosser', 'megaphone_caller'],
+      ['luggage_blocker', 'backpack_spinner', 'door_rusher', 'door_rusher', 'phone_walker', 'can_tosser', 'can_tosser', 'megaphone_caller'],
     ],
-    restockProps: [{ kind: 'crate' }, { kind: 'crate' }, { kind: 'glass' }],
+    restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }, { kind: 'glass' }],
   },
   {
     index: 6,
     code: 'ST-06',
     name: '第6站 · 东京终电',
-    subtitle: '终极 Boss《失控 · 黄金周重装行李巨兽》— 破甲后狠推进右侧车门夹击！',
+    subtitle: '终极 Boss《暴走 · 黄金周返乡巨汉》— 东京红砖终电战，破甲狠推进右侧车门！',
     isBossStation: true,
     props: [
       { kind: 'vending', x: 375, y: 220 },
@@ -454,17 +508,165 @@ export const STATIONS = Object.freeze([
       { kind: 'crate', x: 540, y: 255 },
       { kind: 'crate', x: 540, y: 445 },
       { kind: 'glass', x: 645, y: 350 },
+      { kind: 'extinguisher', x: 460, y: 350 },
     ],
     waves: [['boss_luggage_tower', 'phone_walker', 'door_rusher', 'can_tosser']],
     restockProps: [{ kind: 'crate' }, { kind: 'vending' }, { kind: 'glass' }],
   },
 ]);
 
+// Hard Mode (Base A: 终电噩梦) + 8 Optional B Pacts (4 常规加压 + 4 绝望神罚 EX!)
+export const HARD_PACTS = Object.freeze([
+  {
+    id: 'thin_uniform',
+    code: 'B-01',
+    tier: 'std',
+    name: '薄制服 · 零容错',
+    billBonus: 0.3,
+    short: '血上限 4（配双伤5）· 6门回血',
+    desc: '站务员血量上限降至 4 HP（与双倍承伤同选时保底 5 HP），塞门回血门槛 5→6 人。',
+  },
+  {
+    id: 'heavy_armor',
+    code: 'B-02',
+    tier: 'std',
+    name: '重装通勤 · 铁壁',
+    billBonus: 0.25,
+    short: '全 Boss 护甲 +2',
+    desc: '三大 Boss 初始及二阶段护甲 +2，强制依赖重推、灭火器与场景破防。',
+  },
+  {
+    id: 'tight_schedule',
+    code: 'B-03',
+    tier: 'std',
+    name: '鬼畜时刻表 · 极速发车',
+    billBonus: 0.25,
+    short: '停靠 -3s · 晚点刷大喇叭',
+    desc: '停靠窗口缩 3.0s；每次晚点空驶立刻增援 1 名「大喇叭催车党」压场！',
+  },
+  {
+    id: 'chaos_dispatch',
+    code: 'B-04',
+    tier: 'std',
+    name: '全员暴走 · 大喇叭编队',
+    billBonus: 0.3,
+    short: '每站+大喇叭 · 怪速+15%',
+    desc: '每站首波必额外空投大喇叭催车党，小怪移速 +15%、音波 Buff 延至 6s！',
+  },
+  {
+    id: 'no_heal',
+    code: 'B-05',
+    tier: 'ex',
+    name: '无医保执勤 · 全源禁疗',
+    billBonus: 0.4,
+    short: '全局禁疗 · 零延误转金身+气',
+    desc: '【神罚】塞门/车厢/第6站回血全失效；「零延误反射」回血改为 1.2s 金身无敌 + 22% 大招充能！',
+  },
+  {
+    id: 'double_dmg',
+    code: 'B-06',
+    tier: 'ex',
+    name: '深夜重伤 · 双倍承伤',
+    billBonus: 0.4,
+    short: '所有受击 -2 HP（配薄制服5血）',
+    desc: '【神罚】所有敌人/Boss/落雷/推车伤害翻倍（-2 HP）；配薄制服时血上限保底 5 HP（容错 2 次、留 1 血翻盘）！',
+  },
+  {
+    id: 'narrow_window',
+    code: 'B-07',
+    tier: 'ex',
+    name: '刀尖当身 · 极限帧',
+    billBonus: 0.35,
+    short: '弹反 -35% · 滑步CD +35%',
+    desc: '【神罚】当身弹反判定缩减 35%、滑步无敌 -30% 且 CD +35%、绝闪窗口收紧 25%！',
+  },
+  {
+    id: 'boss_enraged',
+    code: 'B-08',
+    tier: 'ex',
+    name: '全员二阶段 · 暴走Boss',
+    billBonus: 0.35,
+    short: '3 Boss 进场即狂暴',
+    desc: '【神罚】三大 Boss 进场满血直接开启二阶段狂暴招式（双波水刃 / 4连醉拳 / 窄站台3轨推车）！',
+  },
+]);
+
+export const HARD_PACT_BY_ID = Object.freeze(
+  Object.fromEntries(HARD_PACTS.map((p) => [p.id, p]))
+);
+
+export function getDifficultyMeta(hardMode, hardPacts) {
+  if (!hardMode) {
+    return {
+      enabled: false,
+      level: 0,
+      pactCount: 0,
+      totalPacts: HARD_PACTS.length,
+      billMult: 1.0,
+      badge: '通常班次',
+      shortBadge: '通常',
+      stamp: '准点',
+      activeIds: [],
+    };
+  }
+  const activeIds = [];
+  let bonus = 0;
+  for (let i = 0; i < HARD_PACTS.length; i++) {
+    const p = HARD_PACTS[i];
+    if (hardPacts && hardPacts.has(p.id)) {
+      activeIds.push(p.id);
+      bonus += p.billBonus;
+    }
+  }
+  const pactCount = activeIds.length;
+  const level = 1 + pactCount;
+  const billMult = Number((1.35 + bonus).toFixed(2));
+  const isGod = pactCount >= HARD_PACTS.length;
+  const isHell = pactCount >= 4;
+  return {
+    enabled: true,
+    level,
+    pactCount,
+    totalPacts: HARD_PACTS.length,
+    billMult,
+    badge: isGod
+      ? '终电神罚 · EX'
+      : isHell
+      ? `终电炼狱 ★${pactCount}`
+      : pactCount === 0
+      ? '终电噩梦 (基础A)'
+      : `终电噩梦 ★${pactCount}`,
+    shortBadge: isGod
+      ? '神罚EX'
+      : isHell
+      ? `炼狱★${pactCount}`
+      : pactCount === 0
+      ? '噩梦'
+      : `噩梦★${pactCount}`,
+    stamp: isGod ? '神罚制霸' : isHell ? '炼狱制霸' : '噩梦完封',
+    activeIds,
+  };
+}
+
 export function evaluateAchievements(state) {
   const badges = [];
   const totalKo = state.doorKoCount + state.floorKoCount;
   const doorRate = totalKo > 0 ? state.doorKoCount / totalKo : 0;
 
+  if (state.victory && state.hardMode && state.mode !== 'sandbox' && state.mode !== 'tutorial') {
+    const dm = getDifficultyMeta(state.hardMode, state.hardPacts);
+    badges.push({
+      id: 'hard_clear',
+      title:
+        dm.pactCount >= HARD_PACTS.length
+          ? '终电神罚 EX'
+          : dm.pactCount >= 4
+          ? `终电炼狱 ★${dm.pactCount}`
+          : `噩梦制霸 Lv.${dm.level}`,
+      desc: `开启「${dm.badge}」高难协议成功准点完结！`,
+      color: dm.pactCount >= HARD_PACTS.length ? '#FFD21E' : '#FF2E63',
+    });
+  }
   if (state.victory && totalKo > 0 && state.floorKoCount === 0) {
     badges.push({ id: 'all_door', title: '全员塞门', desc: '100% 敌人全部塞进电车门通关！', color: '#00D1FF' });
   }

@@ -522,6 +522,7 @@ export function consumeSimEvents(vfx, events, audio, state) {
           if (ev.kind === 'door_rusher') spawnSpeechBubble(vfx, '让开!!', ev.x, ev.y - 54, COLORS.magenta);
           else if (ev.kind === 'luggage_blocker') spawnSpeechBubble(vfx, '别挤!!', ev.x, ev.y - 58, '#090A0D');
           else if (ev.kind === 'can_tosser') spawnSpeechBubble(vfx, '喝一杯啊!!', ev.x, ev.y - 56, COLORS.magenta);
+          else if (ev.kind === 'megaphone_caller') spawnSpeechBubble(vfx, '快上车!! 挤进去!!', ev.x, ev.y - 60, COLORS.yellow);
           else if (ev.kind === 'boss_umbrella_ronin') spawnSpeechBubble(vfx, '暴雨居合!!', ev.x, ev.y - 76, COLORS.cyan);
           else if (ev.kind === 'boss_drunk_chief') spawnSpeechBubble(vfx, '再来一杯!!', ev.x, ev.y - 76, COLORS.magenta);
           else if (ev.kind === 'boss_luggage_tower') spawnSpeechBubble(vfx, '别挡路!!', ev.x, ev.y - 106, COLORS.magenta);
@@ -1031,6 +1032,53 @@ export function consumeSimEvents(vfx, events, audio, state) {
         break;
       }
 
+      case 'lightning_strike': {
+        audio.playCrateExplode();
+        triggerShake(vfx, 9, 0, 1);
+        vfx.flashColor = COLORS.cyan;
+        vfx.flashAlpha = 0.26;
+        spawnBlackFlash(vfx, ev.x, ev.y - 16, COLORS.cyan, 6, ev.r + 36);
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 14,
+          maxR: ev.r + 18,
+          color: COLORS.cyan,
+          lineWidth: 7,
+          life: 0.24,
+          maxLife: 0.24,
+        });
+        spawnSparks(vfx, ev.x, ev.y, 18, COLORS.cyan, 0, -1, Math.PI * 2, 180, 440);
+        spawnComicText(vfx, '⚡ 落雷!!', ev.x, ev.y - 36, COLORS.cyan, 1.3);
+        break;
+      }
+
+      case 'blackout_start': {
+        audio.playBossPhase2();
+        spawnComicText(vfx, '⚡ 站台跳闸 · 弹反通电!!', T.WORLD_W * 0.48, 178, COLORS.yellow, 1.15);
+        break;
+      }
+
+      case 'blackout_restore': {
+        audio.playShunpoStrike();
+        triggerShake(vfx, 10, 1, 0);
+        vfx.flashColor = COLORS.yellow;
+        vfx.flashAlpha = 0.3;
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 22,
+          maxR: 220,
+          color: COLORS.cyan,
+          lineWidth: 8,
+          life: 0.3,
+          maxLife: 0.3,
+        });
+        spawnSparks(vfx, ev.x, ev.y, 24, COLORS.yellow, 0, 0, Math.PI * 2, 220, 520);
+        spawnComicText(vfx, '⚡ 弹反通电!!', ev.x, ev.y - 46, COLORS.yellow, 1.4);
+        break;
+      }
+
       case 'faulty_door_bounce': {
         spawnComicText(vfx, '点検中 · 弹回!', ev.x - 54, ev.y - 12, COLORS.yellow, 0.95);
         break;
@@ -1253,6 +1301,70 @@ export function consumeSimEvents(vfx, events, audio, state) {
       case 'can_toss': {
         audio.playDash();
         spawnSparks(vfx, ev.x, ev.y - 16, 6, COLORS.magenta, ev.dirX, ev.dirY, 0.9, 140, 290);
+        break;
+      }
+
+      case 'megaphone_rally': {
+        audio.playBossPhase2();
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 18,
+          maxR: ev.radius || 245,
+          color: COLORS.yellow,
+          lineWidth: 6,
+          life: 0.34,
+          maxLife: 0.34,
+        });
+        spawnComicText(vfx, '📣 全员加速!!', ev.x, ev.y - 46, COLORS.yellow, 1.15);
+        break;
+      }
+
+      case 'megaphone_pop': {
+        audio.playGlassShatter();
+        triggerShake(vfx, 7, 1, 0);
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 16,
+          maxR: 170,
+          color: COLORS.cyan,
+          lineWidth: 7,
+          life: 0.28,
+          maxLife: 0.28,
+        });
+        spawnSparks(vfx, ev.x, ev.y - 14, 16, COLORS.yellow, 0, 0, Math.PI * 2, 160, 420);
+        spawnComicText(vfx, '📣 啸叫震晕!!', ev.x, ev.y - 40, COLORS.cyan, 1.25);
+        break;
+      }
+
+      case 'extinguisher_launch': {
+        audio.playCrateExplode();
+        triggerShake(vfx, 7, ev.dirX, ev.dirY);
+        spawnDustPuffs(vfx, ev.x, ev.y, -ev.dirX, -ev.dirY, 8, '#FFFFFF');
+        spawnComicText(vfx, 'シューッ!! 喷射!!', ev.x, ev.y - 34, '#FFFFFF', 1.2);
+        break;
+      }
+
+      case 'extinguisher_puff': {
+        spawnDustPuffs(vfx, ev.x, ev.y, ev.dirX || 0, ev.dirY || 0, 4, '#FAF8F2');
+        break;
+      }
+
+      case 'zero_delay_overdrive': {
+        audio.playDraftPick();
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 14,
+          maxR: 96,
+          color: COLORS.yellow,
+          lineWidth: 6,
+          life: 0.34,
+          maxLife: 0.34,
+        });
+        spawnSparks(vfx, ev.x, ev.y - 18, 12, COLORS.yellow, 0, -1, Math.PI, 120, 290);
+        spawnComicText(vfx, '金身过载 1.2s +22%气!!', ev.x, ev.y - 54, COLORS.yellow, 1.15);
         break;
       }
 

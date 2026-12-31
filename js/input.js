@@ -33,6 +33,13 @@ export function createInput(canvas, onFirstGesture) {
   let stickOriginY = 0;
   let attackPointerId = null;
   let mouseAttackHeld = false;
+  let kbAttackHeld = false;
+  let touchDeckEl = null;
+
+  function isTouchDeckVisible() {
+    if (!touchDeckEl) return false;
+    return window.getComputedStyle(touchDeckEl).display !== 'none';
+  }
 
   function notifyGesture() {
     if (!gestureUnlocked) {
@@ -68,23 +75,37 @@ export function createInput(canvas, onFirstGesture) {
   function onPointerMove(e) {
     if (e.pointerType === 'touch') return;
     updatePointer(e);
+    // Guard against laptop touchpads dropping pointerup while dragging/tapping!
+    if (mouseAttackHeld && e.buttons === 0) {
+      mouseAttackHeld = false;
+      if (attackHeld && attackPointerId === null && !kbAttackHeld) {
+        const wallHoldSec = Math.max(0, (performance.now() - attackDownMs) / 1000);
+        attackHeld = false;
+        attackReleasedEvents.push({ wallHoldSec });
+      }
+    }
   }
 
   function onPointerDown(e) {
     notifyGesture();
     updatePointer(e);
 
-    // On touch devices, canvas taps ONLY click UI (Title portals / Draft cards / Result buttons)
-    // so multi-touch thumbsticks & A-button charge never collide with canvas taps!
-    if (e.pointerType === 'touch') {
+    // On mobile phones where the touch deck is visible, canvas taps ONLY click UI
+    // (on desktop 2-in-1 touchscreen laptops, allow normal attacks!).
+    if (e.pointerType === 'touch' && isTouchDeckVisible()) {
       e.preventDefault();
       uiClicks.push({ x: pointerX, y: pointerY });
       return;
     }
 
-    if (e.button === 0) {
+    if (e.button === 0 || e.pointerType === 'touch') {
       e.preventDefault();
       uiClicks.push({ x: pointerX, y: pointerY });
+      // Recover if a prior mouseAttackHeld ever leaked across focus loss
+      if (mouseAttackHeld && performance.now() - attackDownMs > 2800) {
+        mouseAttackHeld = false;
+        attackHeld = false;
+      }
       if (!attackHeld) {
         attackHeld = true;
         mouseAttackHeld = true;
@@ -99,10 +120,10 @@ export function createInput(canvas, onFirstGesture) {
 
   function onPointerUp(e) {
     // Only release mouse-initiated attacks here (touch A-button releases via its own pointerId!)
-    if (e.pointerType !== 'touch' && e.button === 0 && mouseAttackHeld) {
+    if ((e.pointerType !== 'touch' || !isTouchDeckVisible()) && (e.button === 0 || e.pointerType === 'touch') && mouseAttackHeld) {
       updatePointer(e);
       mouseAttackHeld = false;
-      if (attackHeld && attackPointerId === null) {
+      if (attackHeld && attackPointerId === null && !kbAttackHeld) {
         const wallHoldSec = Math.max(0, (performance.now() - attackDownMs) / 1000);
         attackHeld = false;
         attackReleasedEvents.push({ wallHoldSec });
@@ -114,69 +135,122 @@ export function createInput(canvas, onFirstGesture) {
     clearTransient();
   }
 
+  function resolveKeyCode(e) {
+    if (e.code && e.code !== 'Unidentified') return e.code;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'w') return 'KeyW';
+    if (k === 'a') return 'KeyA';
+    if (k === 's') return 'KeyS';
+    if (k === 'd') return 'KeyD';
+    if (k === 'j') return 'KeyJ';
+    if (k === 'k') return 'KeyK';
+    if (k === 'l') return 'KeyL';
+    if (k === 'e') return 'KeyE';
+    if (k === 'q') return 'KeyQ';
+    if (k === 'r') return 'KeyR';
+    if (k === ' ') return 'Space';
+    return '';
+  }
+
   function onKeyDown(e) {
     notifyGesture();
+    const code = resolveKeyCode(e);
+    if (!code) return;
 
+    // Prevent browser scroll AND stop Chinese/Japanese IME from hijacking WASD/JKL on laptops!
     if (
-      e.code === 'Space' ||
-      e.code === 'ArrowUp' ||
-      e.code === 'ArrowDown' ||
-      e.code === 'ArrowLeft' ||
-      e.code === 'ArrowRight'
+      code === 'Space' ||
+      code === 'ArrowUp' ||
+      code === 'ArrowDown' ||
+      code === 'ArrowLeft' ||
+      code === 'ArrowRight' ||
+      code === 'KeyW' ||
+      code === 'KeyA' ||
+      code === 'KeyS' ||
+      code === 'KeyD' ||
+      code === 'KeyJ' ||
+      code === 'KeyK' ||
+      code === 'KeyL' ||
+      code === 'KeyE' ||
+      code === 'KeyQ'
     ) {
       e.preventDefault();
     }
 
     if (e.repeat) return;
 
-    keys.add(e.code);
-    uiKeys.push(e.code);
+    keys.add(code);
+    uiKeys.push(code);
 
-    if (e.code === 'Space') {
+    if (code === 'Space' || code === 'KeyL') {
       dashPressed = true;
-    } else if (e.code === 'KeyE' || e.code === 'KeyQ') {
+    } else if (code === 'KeyJ') {
+      // Pure-keyboard primary attack (holdable for Charged Heavy!) — lifesaver on laptop touchpads!
+      if (!attackHeld) {
+        attackHeld = true;
+        kbAttackHeld = true;
+        attackDownMs = performance.now();
+        attackPressedCount += 1;
+      }
+    } else if (code === 'KeyK') {
+      // Pure-keyboard Parry / Grab!
+      parryPressed = true;
+    } else if (code === 'KeyE' || code === 'KeyQ') {
       ultPressed = true;
-    } else if (e.code === 'KeyR') {
+    } else if (code === 'KeyR') {
       debugActions.push('restart');
-    } else if (e.code === 'KeyP') {
+    } else if (code === 'KeyP') {
       debugActions.push('toggle_debug');
-    } else if (e.code === 'Digit1') {
+    } else if (code === 'Digit1') {
       debugActions.push('spawn_phone');
-    } else if (e.code === 'Digit2') {
+    } else if (code === 'Digit2') {
       debugActions.push('spawn_rusher');
-    } else if (e.code === 'Digit3') {
+    } else if (code === 'Digit3') {
       debugActions.push('spawn_crate');
-    } else if (e.code === 'Digit4') {
+    } else if (code === 'Digit4') {
       debugActions.push('spawn_spinner');
-    } else if (e.code === 'Digit5') {
+    } else if (code === 'Digit5') {
       debugActions.push('spawn_blocker');
-    } else if (e.code === 'Digit6') {
+    } else if (code === 'Digit6') {
       debugActions.push('spawn_vending');
-    } else if (e.code === 'Digit7') {
+    } else if (code === 'Digit7') {
       debugActions.push('spawn_glass');
-    } else if (e.code === 'Digit8') {
+    } else if (code === 'Digit8') {
       debugActions.push('spawn_boss');
-    } else if (e.code === 'Digit9') {
+    } else if (code === 'Digit9') {
       debugActions.push('spawn_midboss');
-    } else if (e.code === 'KeyK' || e.code === 'Minus') {
+    } else if (code === 'Minus') {
       debugActions.push('spawn_umbrella');
-    } else if (e.code === 'KeyJ' || e.code === 'Equal') {
+    } else if (code === 'Equal') {
       debugActions.push('spawn_tosser');
-    } else if (e.code === 'Digit0') {
+    } else if (code === 'BracketLeft') {
+      debugActions.push('spawn_megaphone');
+    } else if (code === 'BracketRight') {
+      debugActions.push('spawn_extinguisher');
+    } else if (code === 'Digit0') {
       debugActions.push('cycle_anomaly');
-    } else if (e.code === 'KeyT') {
+    } else if (code === 'KeyT') {
       debugActions.push('test_train_car');
-    } else if (e.code === 'KeyU') {
+    } else if (code === 'KeyU') {
       debugActions.push('fill_ult');
-    } else if (e.code === 'KeyG') {
+    } else if (code === 'KeyG') {
       debugActions.push('toggle_god');
-    } else if (e.code === 'KeyM') {
+    } else if (code === 'KeyM') {
       debugActions.push('toggle_mute');
     }
   }
 
   function onKeyUp(e) {
-    keys.delete(e.code);
+    const code = resolveKeyCode(e);
+    if (code) keys.delete(code);
+    if (code === 'KeyJ' && kbAttackHeld) {
+      kbAttackHeld = false;
+      if (attackHeld && !mouseAttackHeld && attackPointerId === null) {
+        const wallHoldSec = Math.max(0, (performance.now() - attackDownMs) / 1000);
+        attackHeld = false;
+        attackReleasedEvents.push({ wallHoldSec });
+      }
+    }
   }
 
   function clearTransient() {
@@ -192,10 +266,12 @@ export function createInput(canvas, onFirstGesture) {
     stickPointerId = null;
     attackPointerId = null;
     mouseAttackHeld = false;
+    kbAttackHeld = false;
   }
 
   function bindTouchDeck(els) {
     if (!els) return;
+    touchDeckEl = document.getElementById('touch-deck');
     const { stickZone, stickBase, stickKnob, btnAttack, btnParry, btnDash, btnUlt } = els;
     const maxR = 44;
 
@@ -394,6 +470,7 @@ export function createInput(canvas, onFirstGesture) {
     resetBuffers() {
       attackHeld = false;
       mouseAttackHeld = false;
+      kbAttackHeld = false;
       attackPointerId = null;
       attackPressedCount = 0;
       attackReleasedEvents = [];

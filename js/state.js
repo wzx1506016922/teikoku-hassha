@@ -34,7 +34,15 @@ export function hasPerk(state, perkId) {
   return state.perks.has(perkId);
 }
 
-function createPlayer() {
+export function isHardMode(state) {
+  return Boolean(state && state.hardMode && state.mode !== 'tutorial' && state.mode !== 'sandbox');
+}
+
+export function hasHardPact(state, pactId) {
+  return Boolean(isHardMode(state) && state.hardPacts && state.hardPacts.has(pactId));
+}
+
+function createPlayer(maxHp = T.PLAYER_HP) {
   return {
     id: 1,
     x: 220,
@@ -44,8 +52,8 @@ function createPlayer() {
     z: 0,
     vz: 0,
     r: T.PLAYER_RADIUS,
-    hp: T.PLAYER_HP,
-    maxHp: T.PLAYER_HP,
+    hp: maxHp,
+    maxHp,
     aimX: 1,
     aimY: 0,
 
@@ -110,6 +118,11 @@ export function createInitialState() {
     gameOver: false,
     godMode: false,
 
+    // Hard Mode (Base A: 终电噩梦) + Optional B Pacts (追加残業条约) persisted across runs
+    hardMode: false,
+    hardPacts: new Set(),
+    finalBillApplied: false,
+
     // Mainline 5-station, 12s Braking Train Car & 60s Blitz progression
     stageType: 'platform', // 'platform' | 'train_car'
     trainCarTimer: 0,
@@ -142,6 +155,7 @@ export function createInitialState() {
     crates: [],
     vendingMachines: [],
     glassGates: [],
+    extinguishers: [], // rocket fire extinguishers (消火器)
     floorZones: [], // permanent physical zones: 'foam' | 'cans' | 'glass'
     projectiles: [], // flying soda cans / glass shards
 
@@ -209,8 +223,11 @@ export function createInitialState() {
     anomalyId: null, // active STATION_ANOMALIES id or null
     nextAnomalyId: null, // pre-rolled anomaly previewed in Draft!
     faultyBayIndex: -1, // 0 | 1 | 2 when anomalyId === 'faulty_doors'
-    lightningTimer: 4.5,
-    beerDeliveryTimer: 6.5,
+    lightningTimer: 2.8,
+    lightningStrikes: [], // real telegraphed platform lightning bolts in rain_slick!
+    blackoutTimer: 0, // active 2.2s blackout spotlight window in blackout_surge!
+    blackoutCooldown: 3.6,
+    beerDeliveryTimer: 4.5,
     colorRushTimer: 0, // 6.5s~9.0s Promare Neon Color Clash over B&W Manga page!
     tutorial: null, // Interactive zero-fail onboarding drill state
   };
@@ -223,10 +240,15 @@ function clearArenaEntities(state, keepPlayerPos = false) {
   const prevUlt = state.player.ultCharge;
   const prevX = state.player.x;
   const prevY = state.player.y;
+  const maxHp = hasHardPact(state, 'thin_uniform')
+    ? hasHardPact(state, 'double_dmg')
+      ? 5
+      : 4
+    : T.PLAYER_HP;
 
-  state.player = createPlayer();
+  state.player = createPlayer(maxHp);
   if (keepPlayerPos) {
-    state.player.hp = prevHp;
+    state.player.hp = Math.min(maxHp, prevHp);
     state.player.ultCharge = prevUlt;
     state.player.x = prevX;
     state.player.y = prevY;
@@ -236,6 +258,7 @@ function clearArenaEntities(state, keepPlayerPos = false) {
   state.crates = [];
   state.vendingMachines = [];
   state.glassGates = [];
+  state.extinguishers = [];
   state.floorZones = [];
   state.projectiles = [];
   state.bossHazardLeftX = T.WALL_PAD;
@@ -243,6 +266,8 @@ function clearArenaEntities(state, keepPlayerPos = false) {
   state.bossPhase2BannerTimer = 0;
   state.bossPhase2BannerText = '';
   state.hazardLanes = [];
+  state.lightningStrikes = [];
+  state.blackoutTimer = 0;
   state.ultSweep = null;
   state.ultGainLockTimer = 0;
   state.pendingExplosions = [];
@@ -262,6 +287,7 @@ export function startRun(state, mode = 'mainline') {
   state.victory = false;
   state.gameOver = false;
   state.godMode = keepGod;
+  state.finalBillApplied = false;
 
   state.stageType = 'platform';
   state.trainCarTimer = 0;
@@ -313,8 +339,11 @@ export function startRun(state, mode = 'mainline') {
   state.anomalyId = null;
   state.nextAnomalyId = null;
   state.faultyBayIndex = -1;
-  state.lightningTimer = 4.5;
-  state.beerDeliveryTimer = 6.5;
+  state.lightningTimer = 2.8;
+  state.lightningStrikes = [];
+  state.blackoutTimer = 0;
+  state.blackoutCooldown = 3.6;
+  state.beerDeliveryTimer = 4.5;
   state.colorRushTimer = 0;
   state.tutorial = null;
 
@@ -392,18 +421,27 @@ function pickRandomAnomalyId(excludeId = null) {
 }
 
 export function applyAnomalyToStation(state, anomalyId, spawnBonusProps = true) {
+  const hard = isHardMode(state);
   state.anomalyId = anomalyId || null;
-  state.trainDwellMax =
+  let dwell =
     state.anomalyId === 'overtime_rush' ? T.TRAIN_DWELL_OVERTIME_SEC : T.TRAIN_DWELL_SEC;
+  if (hasHardPact(state, 'tight_schedule')) {
+    dwell = Math.max(8, dwell - 3.0);
+  }
+  state.trainDwellMax = dwell;
   state.trainDwellTimer = state.trainDwellMax;
   state.bellWarnTriggered = false;
   state.expressState = 'none';
   state.expressTimer = 0;
-  state.expressCooldown = state.anomalyId === 'express_wind' ? 6.5 : T.EXPRESS_ANOMALY_INTERVAL_SEC;
+  state.expressCooldown =
+    (state.anomalyId === 'express_wind' ? 3.0 : T.EXPRESS_ANOMALY_INTERVAL_SEC) * (hard ? 0.8 : 1.0);
   state.faultyBayIndex =
     state.anomalyId === 'faulty_doors' ? Math.floor(Math.random() * 3) : -1;
-  state.lightningTimer = 4.2;
-  state.beerDeliveryTimer = 5.5;
+  state.lightningTimer = 2.8 * (hard ? 0.78 : 1.0);
+  state.lightningStrikes = [];
+  state.blackoutTimer = 0;
+  state.blackoutCooldown = 3.4 * (hard ? 0.82 : 1.0);
+  state.beerDeliveryTimer = 4.5;
 
   if (spawnBonusProps && state.anomalyId === 'beer_delivery') {
     spawnCrate(state, 390, 220);
@@ -478,11 +516,11 @@ export function loadStation(state, stationIdx) {
   state.colorRushTimer = 0;
 
   clearArenaEntities(state, false);
-  state.player.hp = prevHp;
+  state.player.hp = Math.min(state.player.maxHp, prevHp);
   state.player.ultCharge = prevUlt;
 
-  // Pre-finale breather heal entering Station 5
-  if (stationIdx === STATIONS.length - 1) {
+  // Pre-finale breather heal entering Station 6 (disabled under B-05 no_heal!)
+  if (stationIdx === STATIONS.length - 1 && !hasHardPact(state, 'no_heal')) {
     state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
   }
 
@@ -492,15 +530,18 @@ export function loadStation(state, stationIdx) {
     if (pr.kind === 'crate') spawnCrate(state, pr.x, pr.y);
     else if (pr.kind === 'vending') spawnVendingMachine(state, pr.x, pr.y);
     else if (pr.kind === 'glass') spawnGlassGate(state, pr.x, pr.y);
+    else if (pr.kind === 'extinguisher') spawnExtinguisher(state, pr.x, pr.y);
   }
   // Perk: 随手拎筐 guarantees +1 fresh beer crate right at station start so early Demo never starves!
   if (hasPerk(state, 'restock_drop')) {
     spawnCrate(state, 420, 345);
   }
 
-  // Station 1 starts clean (teaches baseline timetable), Stations 2..5 activate pre-rolled random anomaly!
+  // Normal Station 1 starts clean; Hard Mode (Base A) activates platform anomalies from Station 1!
   const chosenAnomaly =
-    stationIdx === 0 ? null : state.nextAnomalyId || pickRandomAnomalyId(state.anomalyId);
+    stationIdx === 0 && !isHardMode(state)
+      ? null
+      : state.nextAnomalyId || pickRandomAnomalyId(state.anomalyId);
   state.nextAnomalyId = null;
   applyAnomalyToStation(state, chosenAnomaly, true);
 
@@ -508,11 +549,36 @@ export function loadStation(state, stationIdx) {
   state.screen = 'playing';
 }
 
-export function queueWaveDrops(state, enemyKinds) {
+export function queueWaveDrops(state, enemyKinds, skipHardEscalation = false) {
+  let finalKinds = enemyKinds;
+  if (!skipHardEscalation && isHardMode(state) && state.mode === 'mainline' && state.stageType === 'platform') {
+    const list = enemyKinds.slice();
+    const hasBoss = list.some(
+      (k) => k === 'boss_luggage_tower' || k === 'boss_drunk_chief' || k === 'boss_umbrella_ronin'
+    );
+    // Base A: Elite mix escalation (earlier ranged can_tosser & megaphone_caller, +1 threat without HP bloat!)
+    if (state.stationIndex === 0) {
+      list.push(state.waveIndex === 0 ? 'can_tosser' : 'door_rusher');
+    } else if (!hasBoss) {
+      if (!list.includes('megaphone_caller') && list.length >= 4) {
+        list.push('megaphone_caller');
+      } else {
+        list.push(state.waveIndex === 0 ? 'can_tosser' : 'door_rusher');
+      }
+    } else {
+      list.push('can_tosser');
+    }
+    // Pact B-04 (chaos_dispatch): Guaranteed extra Megaphone Caller on Wave 0 of every station!
+    if (hasHardPact(state, 'chaos_dispatch') && state.waveIndex === 0) {
+      list.push('megaphone_caller');
+    }
+    finalKinds = list;
+  }
+
   const bounds = getPlayableBounds(36, state);
-  const count = enemyKinds.length;
+  const count = finalKinds.length;
   for (let i = 0; i < count; i++) {
-    const kind = enemyKinds[i];
+    const kind = finalKinds[i];
     const laneY =
       bounds.minY + 38 + ((bounds.maxY - bounds.minY - 76) * (i + 0.5)) / Math.max(1, count);
     const isBossKind =
@@ -715,6 +781,15 @@ export function spawnEnemy(state, kind, rawX, rawY) {
   const def = ENEMY_DEFS[kind] || ENEMY_DEFS.phone_walker;
   const { x, y } = findNonOverlappingPos(state, rawX, rawY, def.r, 16);
 
+  const enragedStart = Boolean(def.isBoss && hasHardPact(state, 'boss_enraged'));
+  const bossArmorBonus = def.isBoss && hasHardPact(state, 'heavy_armor') ? 2 : 0;
+  const baseArmor =
+    (enragedStart && def.kind === 'boss_luggage_tower' ? T.BOSS_P2_ARMOR : def.armor || 0) +
+    bossArmorBonus;
+  if (enragedStart && def.kind === 'boss_luggage_tower') {
+    state.bossHazardTargetX = T.WALL_PAD + T.BOSS_P2_HAZARD_WIDTH;
+  }
+
   const enemy = {
     id: state.nextId++,
     kind: def.kind,
@@ -731,9 +806,9 @@ export function spawnEnemy(state, kind, rawX, rawY) {
     r: def.r,
     hp: def.hp,
     maxHp: def.hp,
-    armor: def.armor || 0,
-    maxArmor: def.armor || 0,
-    bossPhase: 1,
+    armor: baseArmor,
+    maxArmor: baseArmor,
+    bossPhase: enragedStart ? 2 : 1,
     bossAttackKind: 'charge', // tower: 'charge'|'slam'|'barrage'|'cart_lanes'|'spiral'; chief: 'zigzag'|'briefcase'|'beer_stomp'
     bossChargeChainLeft: 0,
     bossSpiralShotTimer: 0,
@@ -774,6 +849,7 @@ export function spawnEnemy(state, kind, rawX, rawY) {
     glassCutCooldown: 0,
     canBoosted: false,
     stunTimer: 0,
+    rallyBuffTimer: 0, // megaphone_caller speed & attack frenzy buff!
     wallSplatCooldown: 0,
     hitFlashTimer: 0,
     squashX: 1,
@@ -850,6 +926,29 @@ export function spawnGlassGate(state, rawX, rawY) {
 
   state.glassGates.push(gate);
   return gate;
+}
+
+export function spawnExtinguisher(state, rawX, rawY) {
+  const r = T.EXTINGUISHER_RADIUS;
+  const { x, y } = findNonOverlappingPos(state, rawX, rawY, r, 14);
+  const ext = {
+    id: state.nextId++,
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    z: 0,
+    vz: 0,
+    r,
+    alive: true,
+    rocketing: false,
+    rocketTimer: 0,
+    foamTick: 0,
+    spinAngle: 0,
+    hitIds: new Set(),
+  };
+  state.extinguishers.push(ext);
+  return ext;
 }
 
 export function addFloorZone(state, zone) {

@@ -1,4 +1,5 @@
 import { T } from './tuning.js';
+import { CROSS_SYNERGIES, HARD_PACTS, HARD_PACT_BY_ID, PERK_BY_ID, getDifficultyMeta } from './defs.js';
 import {
   applyPerkChoice,
   createInitialState,
@@ -6,6 +7,7 @@ import {
   resetState,
   spawnCrate,
   spawnEnemy,
+  spawnExtinguisher,
   spawnGlassGate,
   spawnVendingMachine,
   startRun,
@@ -23,9 +25,19 @@ const devlogToggle = document.getElementById('devlog-toggle');
 const devlogDrawer = document.getElementById('devlog-drawer');
 const devlogClose = document.getElementById('devlog-close');
 const pauseOverlay = document.getElementById('pause-overlay');
+const pauseBuildBox = document.getElementById('pause-build-box');
 const pauseBtnResume = document.getElementById('pause-btn-resume');
 const pauseBtnRestart = document.getElementById('pause-btn-restart');
 const pauseBtnTitle = document.getElementById('pause-btn-title');
+const difficultyOverlay = document.getElementById('difficulty-overlay');
+const pactCloseX = document.getElementById('pact-close-x');
+const pactMasterBtn = document.getElementById('pact-master-btn');
+const pactMasterState = document.getElementById('pact-master-state');
+const pactGrid = document.getElementById('pact-grid');
+const pactSummary = document.getElementById('pact-summary');
+const pactBtnLaunch = document.getElementById('pact-btn-launch');
+const pactBtnClose = document.getElementById('pact-btn-close');
+const pactBtnReset = document.getElementById('pact-btn-reset');
 const contrastToggle = document.getElementById('contrast-toggle');
 const contrastLabel = document.getElementById('contrast-label');
 const touchBtnUlt = document.getElementById('touch-btn-ult');
@@ -74,7 +86,44 @@ input.bindTouchDeck({
 let debugEnabled = false;
 let devlogOpen = false;
 let pauseOpen = false;
+let difficultyOpen = false;
 let accumulator = 0;
+
+const HARD_CFG_STORAGE_KEY = 'teikoku_hard_cfg_v1';
+function loadHardConfig() {
+  try {
+    const raw = localStorage.getItem(HARD_CFG_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const hardMode = Boolean(parsed.hardMode);
+      const validIds = Array.isArray(parsed.pacts)
+        ? parsed.pacts.filter((id) => Boolean(HARD_PACT_BY_ID[id]))
+        : [];
+      return { hardMode, pacts: new Set(hardMode ? validIds : []) };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return { hardMode: false, pacts: new Set() };
+}
+
+function saveHardConfig() {
+  try {
+    localStorage.setItem(
+      HARD_CFG_STORAGE_KEY,
+      JSON.stringify({
+        hardMode: Boolean(state.hardMode),
+        pacts: Array.from(state.hardPacts || []),
+      })
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const initHardCfg = loadHardConfig();
+state.hardMode = initHardCfg.hardMode;
+state.hardPacts = initHardCfg.pacts;
 
 const RECORDS_STORAGE_KEY = 'teikoku_records_v1';
 function loadArcadeRecords() {
@@ -87,12 +136,13 @@ function loadArcadeRecords() {
         bestCombo: Number(parsed.bestCombo) || 0,
         bestBillYen: Number(parsed.bestBillYen) || 0,
         clears: Number(parsed.clears) || 0,
+        bestHardLevel: Number(parsed.bestHardLevel) || 0,
       };
     }
   } catch {
     // Ignore restricted storage contexts
   }
-  return { bestMainlineSec: null, bestCombo: 0, bestBillYen: 0, clears: 0 };
+  return { bestMainlineSec: null, bestCombo: 0, bestBillYen: 0, clears: 0, bestHardLevel: 0 };
 }
 
 function commitArcadeRecords(st) {
@@ -102,6 +152,13 @@ function commitArcadeRecords(st) {
   const broken = [];
   if (st.mode === 'mainline' && st.victory) {
     rec.clears += 1;
+    if (st.hardMode) {
+      const dm = getDifficultyMeta(st.hardMode, st.hardPacts);
+      if (dm.level > (rec.bestHardLevel || 0)) {
+        rec.bestHardLevel = dm.level;
+        broken.push(dm.shortBadge);
+      }
+    }
     if (rec.bestMainlineSec === null || st.runTimeSec < rec.bestMainlineSec) {
       rec.bestMainlineSec = Number(st.runTimeSec.toFixed(1));
       broken.push('最速通关');
@@ -269,8 +326,176 @@ function setDevlogOpen(open) {
   }
 }
 
+function renderPauseBuildBox() {
+  if (!pauseBuildBox) return;
+  const dm =
+    state.mode !== 'sandbox' && state.mode !== 'tutorial'
+      ? getDifficultyMeta(state.hardMode, state.hardPacts)
+      : getDifficultyMeta(false, null);
+  const diffHtml = dm.enabled
+    ? `<div class="pause-diff-strip">🔥 ${dm.badge} · 账单 ×${dm.billMult.toFixed(2)}${
+        dm.activeIds.length > 0
+          ? ' · ' + dm.activeIds.map((id) => HARD_PACT_BY_ID[id]?.name.split(' · ')[0] || id).join(' + ')
+          : ''
+      }</div>`
+    : '';
+  const owned = state.perkOrder || [];
+  if (owned.length === 0) {
+    pauseBuildBox.innerHTML =
+      diffHtml +
+      '<div class="pause-build-title">【本局已签署批条与跨流派联动】</div>' +
+      '<div class="pause-syn-empty">尚未签署词条——通关本站后可在「站长临时通告」3 选 1 构筑！</div>';
+    return;
+  }
+  const pillsHtml = owned
+    .map((id) => {
+      const pk = PERK_BY_ID[id];
+      if (!pk) return '';
+      return `<span class="pause-perk-pill arch-${pk.archetype}">${pk.name}</span>`;
+    })
+    .join('');
+  const activeSyns = CROSS_SYNERGIES.filter((syn) => syn.req.every((id) => state.perks.has(id)));
+  const synHtml =
+    activeSyns.length > 0
+      ? activeSyns
+          .map((s) => `<div class="pause-syn-item">⚡ 联动激活 · ${s.name}：${s.desc}</div>`)
+          .join('')
+      : '<div class="pause-syn-empty">提示：搭配「气浪+重炮筐 / 铁肩撞+滚球或拎筐 / 零延误+特急 / 二连绝闪+反震」可激活跨流派联动！</div>';
+  pauseBuildBox.innerHTML =
+    diffHtml +
+    `<div class="pause-build-title">【本局已签署批条（${owned.length}）与跨流派联动】</div>` +
+    `<div class="pause-perk-pills">${pillsHtml}</div>` +
+    synHtml;
+}
+
+function renderDifficultyPanel() {
+  const dm = getDifficultyMeta(state.hardMode, state.hardPacts);
+  if (pactMasterBtn) {
+    pactMasterBtn.classList.toggle('active', dm.enabled);
+  }
+  if (pactMasterState) {
+    pactMasterState.textContent = dm.enabled ? '已押印 · A' : '未押印';
+  }
+  if (pactGrid) {
+    pactGrid.innerHTML = HARD_PACTS.map((p) => {
+      const on = state.hardMode && state.hardPacts.has(p.id);
+      const isEx = p.tier === 'ex';
+      return (
+        `<button class="pact-item${isEx ? ' pact-ex' : ''}${on ? ' active' : ''}" type="button" data-pact-id="${p.id}">` +
+        `<div class="pact-item-head">` +
+        `<span class="pact-item-name">${on ? '☑ ' : '☐ '}${isEx ? '☠ ' : ''}${p.name}</span>` +
+        `<span class="pact-item-bonus">+${p.billBonus.toFixed(2)}×</span>` +
+        `</div>` +
+        `<div class="pact-item-desc">${p.desc}</div>` +
+        `</button>`
+      );
+    }).join('');
+  }
+  if (pactSummary) {
+    const rec = state.records || loadArcadeRecords();
+    const bestTxt =
+      rec.bestHardLevel > 0
+        ? `历史最高制霸：${
+            rec.bestHardLevel >= 9
+              ? '终电神罚 EX'
+              : rec.bestHardLevel >= 5
+              ? `终电炼狱 ★${rec.bestHardLevel - 1}`
+              : `噩梦 Lv.${rec.bestHardLevel}`
+          }`
+        : '历史最高制霸：尚未通关噩梦';
+    pactSummary.innerHTML =
+      `<span class="sum-rank">当前等级：${dm.badge}（${dm.pactCount}/${dm.totalPacts}条约）</span>` +
+      `<span class="sum-mult">结账账单 ×${dm.billMult.toFixed(2)}</span>` +
+      `<span class="sum-best">${bestTxt}</span>`;
+  }
+}
+
+function setDifficultyOpen(open) {
+  difficultyOpen = Boolean(open);
+  if (difficultyOpen) {
+    renderDifficultyPanel();
+  }
+  if (difficultyOverlay) {
+    difficultyOverlay.classList.toggle('open', difficultyOpen);
+    difficultyOverlay.setAttribute('aria-hidden', difficultyOpen ? 'false' : 'true');
+  }
+  if (difficultyOpen) {
+    input.resetBuffers();
+  }
+}
+
+if (pactMasterBtn) {
+  pactMasterBtn.addEventListener('click', () => {
+    audio.unlock();
+    audio.playDraftPick();
+    state.hardMode = !state.hardMode;
+    if (!state.hardMode) {
+      state.hardPacts.clear();
+    }
+    saveHardConfig();
+    renderDifficultyPanel();
+  });
+}
+if (pactGrid) {
+  pactGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pact-id]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-pact-id');
+    if (!HARD_PACT_BY_ID[id]) return;
+    audio.unlock();
+    audio.playDraftPick();
+    if (!state.hardMode) {
+      state.hardMode = true;
+      state.hardPacts.add(id);
+    } else if (state.hardPacts.has(id)) {
+      state.hardPacts.delete(id);
+    } else {
+      state.hardPacts.add(id);
+    }
+    saveHardConfig();
+    renderDifficultyPanel();
+  });
+}
+if (pactBtnLaunch) {
+  pactBtnLaunch.addEventListener('click', () => {
+    audio.unlock();
+    setDifficultyOpen(false);
+    const boxes = getUiHitboxes(state);
+    if (state.screen === 'title' && boxes[0]) {
+      triggerTitlePortalSmash('mainline', boxes[0]);
+    } else {
+      beginMode('mainline');
+    }
+  });
+}
+if (pactBtnClose) {
+  pactBtnClose.addEventListener('click', () => {
+    audio.unlock();
+    setDifficultyOpen(false);
+  });
+}
+if (pactCloseX) {
+  pactCloseX.addEventListener('click', () => {
+    audio.unlock();
+    setDifficultyOpen(false);
+  });
+}
+if (pactBtnReset) {
+  pactBtnReset.addEventListener('click', () => {
+    audio.unlock();
+    audio.playDraftPick();
+    state.hardMode = false;
+    state.hardPacts.clear();
+    saveHardConfig();
+    renderDifficultyPanel();
+  });
+}
+
 function setPauseOpen(open) {
   pauseOpen = Boolean(open);
+  if (pauseOpen) {
+    renderPauseBuildBox();
+  }
   if (pauseOverlay) {
     pauseOverlay.classList.toggle('open', pauseOpen);
     pauseOverlay.setAttribute('aria-hidden', pauseOpen ? 'false' : 'true');
@@ -325,8 +550,15 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     audio.unlock();
     cycleContrastMode();
+  } else if (e.code === 'KeyH' && !e.repeat && state.screen === 'title' && !devlogOpen) {
+    e.preventDefault();
+    audio.unlock();
+    setDifficultyOpen(!difficultyOpen);
   } else if (e.code === 'Escape' && !e.repeat) {
-    if (devlogOpen) {
+    if (difficultyOpen) {
+      e.preventDefault();
+      setDifficultyOpen(false);
+    } else if (devlogOpen) {
       e.preventDefault();
       setDevlogOpen(false);
     } else if (pauseOpen) {
@@ -679,6 +911,10 @@ function updateTitlePlayableHero(rawDt) {
     const boxes = getUiHitboxes(state);
     for (let i = 0; i < boxes.length; i++) {
       if (hitTestBox(punchPt, boxes[i], 20) || hitTestBox({ x: th.x, y: th.y }, boxes[i], 12)) {
+        if (boxes[i].id === 'open_difficulty') {
+          setDifficultyOpen(true);
+          return;
+        }
         const mode =
           boxes[i].id === 'start_mainline'
             ? 'mainline'
@@ -713,6 +949,11 @@ function handleMenuAndDraftInput() {
     for (let i = 0; i < clicks.length; i++) {
       for (let j = 0; j < boxes.length; j++) {
         if (hitTestBox(clicks[i], boxes[j])) {
+          if (boxes[j].id === 'open_difficulty') {
+            audio.playDraftPick();
+            setDifficultyOpen(true);
+            return true;
+          }
           const mode =
             boxes[j].id === 'start_mainline'
               ? 'mainline'
@@ -910,6 +1151,12 @@ function handleDebugActions() {
       } else if (act === 'spawn_tosser') {
         const pt = getSpawnPoint();
         spawnEnemy(state, 'can_tosser', pt.x, pt.y);
+      } else if (act === 'spawn_megaphone') {
+        const pt = getSpawnPoint();
+        spawnEnemy(state, 'megaphone_caller', pt.x, pt.y);
+      } else if (act === 'spawn_extinguisher') {
+        const pt = getSpawnPoint();
+        spawnExtinguisher(state, pt.x, pt.y);
       } else if (act === 'cycle_anomaly') {
         cycleSandboxAnomaly(state);
         audio.playDraftPick();
@@ -940,8 +1187,8 @@ function loop(nowMs) {
     fpsSmooth = fpsSmooth * 0.9 + instFps * 0.1;
   }
 
-  if (devlogOpen || pauseOpen) {
-    // Discard buffered combat inputs while developer notes or pause overlay is open
+  if (devlogOpen || pauseOpen || difficultyOpen) {
+    // Discard buffered combat inputs while developer notes, pause or difficulty protocol overlay is open
     input.consumeUiEvents();
     input.consumeDebugActions();
     audio.tickBgm('paused');

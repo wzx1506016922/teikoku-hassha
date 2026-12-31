@@ -64,21 +64,21 @@
             </p>
           </section>
           <section class="devlog-card">
-            <h3>03｜5 种站台敌兵、3 大双阶段 Boss 与 6 种异象</h3>
+            <h3>03｜6 种站台敌兵、4 类场景武器、6 站地标与 3 大双阶段 Boss</h3>
             <p>
-              设计 5 种差异化站台敌兵（低头党 / 冲门党 / 双肩包转圈党 / 行李举盾客 / <b>远程 9% 扔罐党</b>）与 <b>6 站 3 大 Boss</b>（暴雨巨伞剑豪 / 末班醉酒课长 / 黄金周返乡巨汉），均具<b>出招霸体防屈死与半血二阶段变招</b>。配合 <b>18s 活体发车时刻表</b>、6 种双向站台异象与 <b>12 秒疾驰车厢急刹战</b>。
+              设计 6 种差异化站台敌兵（低头党 / 冲门党 / 双肩包转圈党 / 行李举盾客 / <b>远程 9% 扔罐党</b> / <b>后排大喇叭催车党</b>，击杀爆音可清敌方狂躁 Buff 并集体晕眩）与 4 类可破坏武器（啤酒筐 / 贩卖机 / 玻璃闸机 / <b>火箭干粉灭火器</b>）。6 站配备独立铁道地标（江之电换乘 / 横滨提灯 / 品川新干线 / 东京丸之内红砖与 23:59 挂钟）与 <b>3 大双阶段 Boss</b>，配合 6 种真实改写玩法的站台异象与 <b>12 秒疾驰车厢急刹战</b>。
             </p>
           </section>
           <section class="devlog-card">
-            <h3>04｜实测数据调优：三流派曲线与防滚雪球</h3>
+            <h3>04｜实测数据调优、防滚雪球与「深夜残業」A+B 高难协议</h3>
             <p>
-              基于 3 流派 6 站全流程实测计时与连击数据迭代平衡：针对拆迁流后期指数级失控，将<b>拆迁过载</b>从无限计时改为<b>消耗型爆破附魔（爆×N）</b>并切断“残骸↔啤酒筐”无限互点；针对当身流弱势与 Boss 空卡问题，打通<b>弹幕弹反远程绝闪、二连绝闪</b>与 Boss 战<b>反震加压</b>爆发。
+              基于多轮实测迭代平衡：拉平拆迁流曲线、补全当身流 Boss 战手段，并重做 <b>2.5D 3/4 透视亮灯电车</b> 与高可见度血条解决试玩引导误读；同步上线 <b>「深夜残業誓约书（基础高难 A + 8 条自选加压/神罚条约 B）」</b>，涵盖全源禁疗（联动转化零延误反射为金身过载）、双倍承伤、极限弹反帧与全员二阶段 Boss，通关解锁绯红特刊与<b>黑金烫金 EX 传说特刊</b>。
             </p>
           </section>
           <section class="devlog-card">
-            <h3>05｜统一扳机社漫画视觉、零资产 BGM 与全端适配</h3>
+            <h3>05｜统一扳机社漫画视觉、零资产 BGM 与全端防输入法适配</h3>
             <p>
-              统一为<b>扳机社硬边漫画 × 普罗米亚彩页爆发</b>（11 张矢量插画 + 5 套动态《湘南深夜早报》头版 PNG 导出），配备 <b>5 模式动态 Web Audio 合成 BGM</b> 与<b>三档护眼对比度（V）</b>。全项目 ~700KB 纯原生 ES Modules 零外部依赖，支持 2x Retina 与手机默认全屏横屏游玩。
+              统一为<b>扳机社硬边漫画 × 普罗米亚彩页爆发</b>（11 张矢量插画 + 三档收藏特刊《湘南深夜早报》头版 PNG 导出 + 暂停构筑联动图鉴），配备 <b>5 模式动态 Web Audio 合成 BGM</b> 与<b>三档护眼对比度（V）</b>。全项目纯原生 ES Modules 零外部依赖，支持防中/日文输入法劫持、笔记本纯键盘（<b>WASD + J/K/L</b>）与手机默认全屏横屏游玩。
             </p>
           </section>
           <div class="devlog-foot">
@@ -92,10 +92,48 @@
           <div class="pause-kicker">23:59 // PAUSED</div>
           <h2>站台执勤暂停</h2>
           <p>末班车不会等人——随时切回继续压哨发车！</p>
+          <div id="pause-build-box" class="pause-build-box"></div>
           <div class="pause-actions">
             <button id="pause-btn-resume" class="pause-btn pause-btn-main" type="button">▶ 继续执勤 [ESC]</button>
             <button id="pause-btn-restart" class="pause-btn pause-btn-sub" type="button">↻ 重开本局 [R]</button>
             <button id="pause-btn-title" class="pause-btn pause-btn-danger" type="button">⌂ 返回标题 [Q]</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="difficulty-overlay" class="pact-overlay" aria-hidden="true">
+        <div class="pact-card">
+          <div class="pact-tape" aria-hidden="true"></div>
+          <div class="pact-bg-kanji" aria-hidden="true">残業</div>
+          <div class="pact-head">
+            <div class="pact-title-block">
+              <span class="pact-kicker">23:59 // 湘南线深夜禁忌通告</span>
+              <h2>深夜残業誓约书 · 终电噩梦</h2>
+            </div>
+            <button id="pact-close-x" class="pact-close-x" type="button" aria-label="关闭协议">✕</button>
+          </div>
+
+          <button id="pact-master-btn" class="pact-master" type="button">
+            <div class="pact-master-top">
+              <span class="pact-master-title">🔥 基础高难（A）· 终电噩梦</span>
+              <span id="pact-master-state" class="pact-pill">未押印</span>
+            </div>
+            <div class="pact-master-desc">
+              第1站即启异常 · 精锐混编（提前出扔罐/大喇叭） · 攻击节奏加速 · 3大Boss 65%血线提前二阶段 · 账单 <b>×1.35</b>
+            </div>
+          </button>
+
+          <div class="pact-section-label">
+            <span>▼ 撕贴追加残業符（B-01~04 违规加压 / ☠ B-05~08 绝望神罚 · 贴任意符自动激活 A）</span>
+          </div>
+          <div id="pact-grid" class="pact-grid"></div>
+
+          <div id="pact-summary" class="pact-summary"></div>
+
+          <div class="pact-actions">
+            <button id="pact-btn-launch" class="pact-act pact-act-main" type="button"><span>▶ 砸碎誓约 · 立即发车!!</span></button>
+            <button id="pact-btn-close" class="pact-act pact-act-sub" type="button"><span>✓ 盖章保存 [ESC]</span></button>
+            <button id="pact-btn-reset" class="pact-act pact-act-reset" type="button"><span>↺ 撕毁重置</span></button>
           </div>
         </div>
       </div>
@@ -165,9 +203,9 @@
 
     <footer class="hud-bar" aria-label="操作说明">
       <span><b>WASD</b> 移动</span>
-      <span><b>左键</b> 轻推/蓄力重推</span>
-      <span><b>右键</b> 弹反/拎起甩飞</span>
-      <span><b>Space</b> 滑步</span>
+      <span><b>左键/J</b> 轻推/蓄力重推</span>
+      <span><b>右键/K</b> 弹反/拎起</span>
+      <span><b>Space/L</b> 滑步</span>
       <span><b>E/Q</b> 超载发车</span>
       <span class="sep">/</span>
       <span><b>V</b> 护眼对比度</span>
@@ -177,7 +215,7 @@
       <span><b>R</b> 重开</span>
       <span><b>ESC</b> 暂停</span>
       <span class="sep">/</span>
-      <span>沙盒 <b>1~9/K/J</b> 刷怪与3Boss <b>0</b> 异象 <b>T</b> 车厢战 <b>U</b> 满气</span>
+      <span>沙盒 <b>1~9/-/=/[/]</b> 刷怪道具与3Boss <b>0</b> 异象 <b>T</b> 车厢战 <b>U</b> 满气</span>
     </footer>
   </main>
   <script type="module" src="./js/main.js"></script>

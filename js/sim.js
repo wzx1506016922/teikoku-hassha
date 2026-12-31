@@ -1,21 +1,33 @@
 // Pure game logic simulation (ZERO DOM / ZERO timers)
 import { T } from './tuning.js';
-import { ENEMY_DEFS, STATIONS, clamp, normalize, distSq } from './defs.js';
+import { ENEMY_DEFS, STATIONS, clamp, normalize, distSq, getDifficultyMeta } from './defs.js';
 import {
   addFloorZone,
   getArenaRect,
+  hasHardPact,
   hasPerk,
+  isHardMode,
   openDraft,
   queuePropDrop,
   queueWaveDrops,
   setupTutorialStep,
   spawnCrate,
   spawnEnemy,
+  spawnExtinguisher,
   spawnGlassGate,
   spawnVendingMachine,
   startRun,
   startTrainCarStage,
 } from './state.js';
+
+function finalizeRunBill(state) {
+  if (state.finalBillApplied) return;
+  state.finalBillApplied = true;
+  if (isHardMode(state)) {
+    const dm = getDifficultyMeta(state.hardMode, state.hardPacts);
+    state.repairBillYen = Math.round(state.repairBillYen * dm.billMult);
+  }
+}
 
 function pairKey(aId, bId) {
   return aId < bId ? `${aId}_${bId}` : `${bId}_${aId}`;
@@ -36,11 +48,26 @@ function addUltCharge(state, amount) {
 }
 
 function healPlayer(state, amount, events) {
+  if (hasHardPact(state, 'no_heal')) return false;
   const p = state.player;
   if (p.hp >= p.maxHp) return false;
   p.hp = Math.min(p.maxHp, p.hp + amount);
   events.push({ type: 'player_heal', x: p.x, y: p.y, amount });
   return true;
+}
+
+function triggerZeroDelayBonus(state, events) {
+  const p = state.player;
+  p.dashCooldown = 0;
+  if (state.parryHealUsedThisStation >= 2) return;
+  if (hasHardPact(state, 'no_heal')) {
+    state.parryHealUsedThisStation += 1;
+    p.iframeTimer = Math.max(p.iframeTimer, 1.2);
+    addUltCharge(state, 22);
+    events.push({ type: 'zero_delay_overdrive', x: p.x, y: p.y });
+  } else if (healPlayer(state, 1, events)) {
+    state.parryHealUsedThisStation += 1;
+  }
 }
 
 function noteEnemyDefeatedForPerks(state) {
@@ -229,7 +256,8 @@ function spawnRadialShards(state, x, y, count = 6) {
 
 function checkBossPhase2(state, boss, events) {
   if (!boss.isBoss || !boss.alive || boss.bossPhase >= 2) return;
-  if (boss.hp > boss.maxHp * 0.5) return;
+  const p2Threshold = isHardMode(state) ? 0.65 : 0.5;
+  if (boss.hp > boss.maxHp * p2Threshold) return;
 
   boss.bossPhase = 2;
   boss.bossStaggerTimer = 0;
@@ -250,14 +278,15 @@ function checkBossPhase2(state, boss, events) {
     state.bossPhase2BannerText = '⚠ 酒疯暴走 · 终电应酬!! 4连醉拳冲锋 + 加班小弟增援 ⚠';
     addFloorZone(state, { kind: 'foam', x: clamp(boss.x - 70, 90, 760), y: clamp(boss.y - 50, 150, 560), r: T.FOAM_ZONE_RADIUS });
     addFloorZone(state, { kind: 'foam', x: clamp(boss.x + 50, 90, 760), y: clamp(boss.y + 55, 150, 560), r: T.FOAM_ZONE_RADIUS });
-    queueWaveDrops(state, ['phone_walker', 'phone_walker']);
+    queueWaveDrops(state, ['phone_walker', 'phone_walker'], true);
     events.push({ type: 'boss_phase2', x: boss.x, y: boss.y, kind: boss.kind });
     return;
   }
 
   // Station 6 Finale Boss: Luggage Giant Phase 2
-  boss.maxArmor = T.BOSS_P2_ARMOR;
-  boss.armor = T.BOSS_P2_ARMOR;
+  const p2Armor = T.BOSS_P2_ARMOR + (hasHardPact(state, 'heavy_armor') ? 2 : 0);
+  boss.maxArmor = p2Armor;
+  boss.armor = p2Armor;
   state.bossHazardTargetX = T.WALL_PAD + T.BOSS_P2_HAZARD_WIDTH;
   state.bossPhase2BannerText = '⚠ 车门即将关闭!! 左侧站台收窄 · 3轨失控行李车来袭 ⚠';
   queuePropDrop(state, 'crate', 470, 240, false);
@@ -747,7 +776,7 @@ function updateUmbrellaBossAI(state, boss, dt, events) {
     boss.aiTimer -= dt;
     if (boss.aiTimer <= 0) {
       boss.aiState = 'chase';
-      boss.attackCooldown = boss.bossPhase === 2 ? 0.40 : 0.56;
+      boss.attackCooldown = (boss.bossPhase === 2 ? 0.40 : 0.56) * (isHardMode(state) ? 0.78 : 1.0);
     }
   }
 }
@@ -928,7 +957,8 @@ function updateMidBossAI(state, boss, dt, events) {
     if (boss.aiTimer <= 0) {
       boss.aiState = 'chase';
       boss.attackCooldown =
-        boss.bossAttackKind === 'briefcase' ? 0.18 : boss.bossPhase === 2 ? 0.38 : 0.52;
+        (boss.bossAttackKind === 'briefcase' ? 0.18 : boss.bossPhase === 2 ? 0.38 : 0.52) *
+        (isHardMode(state) ? 0.78 : 1.0);
     }
   }
 }
@@ -1209,7 +1239,7 @@ function updateBossAI(state, boss, dt, events) {
     boss.aiTimer -= dt;
     if (boss.aiTimer <= 0) {
       boss.aiState = 'chase';
-      boss.attackCooldown = boss.bossPhase === 2 ? 0.36 : 0.56;
+      boss.attackCooldown = (boss.bossPhase === 2 ? 0.36 : 0.56) * (isHardMode(state) ? 0.78 : 1.0);
     }
   }
 }
@@ -1231,8 +1261,9 @@ function hurtPlayerFromThreat(state, srcX, srcY, fallbackX, fallbackY, events) {
     p.phase = 'none';
   }
   if (!state.godMode) {
-    const minHp = state.stageType === 'train_car' || state.mode === 'tutorial' ? 2 : 0;
-    p.hp = Math.max(minHp, p.hp - T.ENEMY_DAMAGE);
+    const minHp = state.stageType === 'train_car' || state.mode === 'tutorial' ? 1 : 0;
+    const dmg = T.ENEMY_DAMAGE * (hasHardPact(state, 'double_dmg') ? 2 : 1);
+    p.hp = Math.max(minHp, p.hp - dmg);
     state.damageTakenCount += 1;
   }
   state.comboCount = 0;
@@ -1243,6 +1274,7 @@ function hurtPlayerFromThreat(state, srcX, srcY, fallbackX, fallbackY, events) {
   if (p.hp <= 0) {
     state.gameOver = true;
     state.victory = false;
+    finalizeRunBill(state);
     state.screen = 'result';
     events.push({ type: 'game_over', x: p.x, y: p.y });
   }
@@ -1323,6 +1355,16 @@ function finalizeFloorKO(state, enemy, dirX, dirY, events) {
   }
   if (enemy.kind === 'can_tosser') {
     addFloorZone(state, { kind: 'foam', x: enemy.x, y: enemy.y, r: 44 });
+  } else if (enemy.kind === 'megaphone_caller') {
+    // High-reward priority kill: exploding megaphone stuns nearby enemies & strips their rage buff!
+    for (let i = 0; i < state.enemies.length; i++) {
+      const en = state.enemies[i];
+      if (en.alive && distSq(enemy.x, enemy.y, en.x, en.y) <= 260 * 260) {
+        en.rallyBuffTimer = 0;
+      }
+    }
+    emitShockwave(state, enemy.x, enemy.y, T.MEGAPHONE_DEATH_BLAST_RADIUS, 1, 420, 1.25, enemy.id, events, 1);
+    events.push({ type: 'megaphone_pop', x: enemy.x, y: enemy.y });
   }
   events.push({
     type: 'enemy_ko',
@@ -1455,11 +1497,17 @@ function triggerDoorKO(state, enemy, events) {
     addUltCharge(state, baseUltGain * (1 + (count - 1) * 0.55));
   }
 
-  // Every 5 Door KOs restores 1 HP (+1 extra progress for Brawl-Balls with 连环滚球手)
+  // Every 5 (or 6 under thin_uniform pact) Door KOs restores 1 HP (+1 extra progress for Brawl-Balls with 连环滚球手)
+  const healEvery = hasHardPact(state, 'thin_uniform') ? T.DOOR_KO_HEAL_EVERY + 1 : T.DOOR_KO_HEAL_EVERY;
   state.doorHealProgress += count + (count >= 2 && hasPerk(state, 'brawl_magnet') ? 1 : 0);
-  while (state.doorHealProgress >= T.DOOR_KO_HEAL_EVERY) {
-    state.doorHealProgress -= T.DOOR_KO_HEAL_EVERY;
+  while (state.doorHealProgress >= healEvery) {
+    state.doorHealProgress -= healEvery;
     healPlayer(state, 1, events);
+  }
+  // Overtime Rush anomaly: boarding during closing bell pays +¥80,000 bonus & extends Color Clash!
+  if (state.anomalyId === 'overtime_rush' && state.bellWarnTriggered) {
+    state.repairBillYen += 80000 * count;
+    state.colorRushTimer = Math.min(9.5, Math.max(state.colorRushTimer, 2.5) + 1.5);
   }
 
   for (let k = 0; k < count; k++) {
@@ -1468,6 +1516,16 @@ function triggerDoorKO(state, enemy, events) {
 
   if (hasPerk(state, 'can_barrage')) {
     spawnCanBarrage(state, T.DOOR_ZONE_X - 18, enemy.y, -1, 0);
+  }
+  if (ballKinds.includes('megaphone_caller')) {
+    for (let i = 0; i < state.enemies.length; i++) {
+      const en = state.enemies[i];
+      if (en.alive && distSq(T.DOOR_ZONE_X - 24, enemy.y, en.x, en.y) <= 280 * 280) {
+        en.rallyBuffTimer = 0;
+      }
+    }
+    emitShockwave(state, T.DOOR_ZONE_X - 24, enemy.y, T.MEGAPHONE_DEATH_BLAST_RADIUS, 1, 420, 1.25, enemy.id, events, 1);
+    events.push({ type: 'megaphone_pop', x: T.DOOR_ZONE_X - 24, y: enemy.y });
   }
   triggerNearbyDebrisChain(state, T.DOOR_ZONE_X - 24, enemy.y, events);
 
@@ -2162,7 +2220,8 @@ function startDash(state, moveX, moveY, events) {
       ? normalize(moveX, moveY, p.aimX, p.aimY)
       : { x: p.aimX, y: p.aimY };
 
-  const cdMult = hasPerk(state, 'express_transfer') ? 0.65 : 1.0;
+  const narrow = hasHardPact(state, 'narrow_window');
+  const cdMult = (hasPerk(state, 'express_transfer') ? 0.65 : 1.0) * (narrow ? 1.35 : 1.0);
 
   p.action = 'dash';
   p.phase = 'active';
@@ -2171,12 +2230,13 @@ function startDash(state, moveX, moveY, events) {
   p.actionDirX = dir.x;
   p.actionDirY = dir.y;
   p.dashCooldown = T.DASH_COOLDOWN_SEC * cdMult;
-  p.iframeTimer = Math.max(p.iframeTimer, T.DASH_IFRAME_SEC);
+  p.iframeTimer = Math.max(p.iframeTimer, T.DASH_IFRAME_SEC * (narrow ? 0.7 : 1.0));
   if (hasPerk(state, 'express_transfer')) {
     p.dashBoostTimer = 0.45;
   }
-  p.vx = dir.x * T.DASH_SPEED;
-  p.vy = dir.y * T.DASH_SPEED;
+  const dashSpd = state.anomalyId === 'rain_slick' ? T.DASH_SPEED * 1.28 : T.DASH_SPEED;
+  p.vx = dir.x * dashSpd;
+  p.vy = dir.y * dashSpd;
   p.squashX = 1.3;
   p.squashY = 0.74;
 
@@ -2486,8 +2546,14 @@ function updatePlayer(state, input, dt, events) {
       p.shunpoTargetId = null;
       p.shunpoElapsed = 0;
     } else if (input.attackPressedCount > 0 && p.action !== 'grab_hold') {
-      const sStart = hasPerk(state, 'shunpo_chain') ? T.SHUNPO_CHAIN_START : T.SHUNPO_JUST_START;
-      const sEnd = hasPerk(state, 'shunpo_chain') ? T.SHUNPO_CHAIN_END : T.SHUNPO_JUST_END;
+      let sStart = hasPerk(state, 'shunpo_chain') ? T.SHUNPO_CHAIN_START : T.SHUNPO_JUST_START;
+      let sEnd = hasPerk(state, 'shunpo_chain') ? T.SHUNPO_CHAIN_END : T.SHUNPO_JUST_END;
+      if (hasHardPact(state, 'narrow_window')) {
+        const mid = (sStart + sEnd) * 0.5;
+        const half = (sEnd - sStart) * 0.375;
+        sStart = mid - half;
+        sEnd = mid + half;
+      }
       if (p.shunpoElapsed >= sStart && p.shunpoElapsed <= sEnd) {
         performShunpoStrike(state, target, input, events);
         return;
@@ -2609,8 +2675,9 @@ function updatePlayer(state, input, dt, events) {
     }
   } else if (p.action === 'dash') {
     p.phaseTimer += dt;
-    p.vx = p.actionDirX * T.DASH_SPEED;
-    p.vy = p.actionDirY * T.DASH_SPEED;
+    const dashSpd = state.anomalyId === 'rain_slick' ? T.DASH_SPEED * 1.28 : T.DASH_SPEED;
+    p.vx = p.actionDirX * dashSpd;
+    p.vy = p.actionDirY * dashSpd;
 
     // Perk: 铁道铁肩撞 (Dash transforms into a Hyper-Armor shield-breaking shoulder ram!)
     if (hasPerk(state, 'iron_collar')) {
@@ -2693,6 +2760,16 @@ function updatePlayer(state, input, dt, events) {
           } else {
             triggerCrate(state, c, p.actionDirX, p.actionDirY, events, true);
           }
+          addCombo(state, 1);
+        }
+      }
+      for (let i = 0; i < state.extinguishers.length; i++) {
+        const ext = state.extinguishers[i];
+        if (!ext.alive || ext.rocketing || p.dashHitIds.has(ext.id)) continue;
+        const sumR = ramR + ext.r;
+        if (distSq(ramCx, ramCy, ext.x, ext.y) <= sumR * sumR) {
+          p.dashHitIds.add(ext.id);
+          igniteExtinguisher(state, ext, p.actionDirX, p.actionDirY, events);
           addCombo(state, 1);
         }
       }
@@ -2804,7 +2881,8 @@ function updatePlayer(state, input, dt, events) {
     p.vy *= Math.max(0, 1 - 14 * dt);
 
     const parryWin =
-      state.anomalyId === 'blackout_surge' ? T.PARRY_WINDOW_SEC + 0.06 : T.PARRY_WINDOW_SEC;
+      (state.anomalyId === 'blackout_surge' ? T.PARRY_WINDOW_SEC + 0.06 : T.PARRY_WINDOW_SEC) *
+      (hasHardPact(state, 'narrow_window') ? 0.65 : 1.0);
     if (p.phase === 'active') {
       if (p.phaseTimer >= parryWin) {
         p.phase = 'recovery';
@@ -2970,8 +3048,9 @@ function runPlayerAttackHitbox(state, isHeavy, events) {
       }
 
       if (!e.dying) e.hp -= dmg;
-      e.vx = kbDir.x * kb;
-      e.vy = kbDir.y * kb;
+      const windMult = state.expressState === 'passing' && kbDir.x > 0.2 ? 1.45 : 1.0;
+      e.vx = kbDir.x * kb * windMult;
+      e.vy = kbDir.y * kb * windMult;
       e.vz = isHeavy || dashBoosted ? 185 : step === 2 ? 145 : 75;
       e.launched = true;
       e.thrown = false;
@@ -3135,6 +3214,129 @@ function runPlayerAttackHitbox(state, isHeavy, events) {
       addCombo(state, 1);
     }
   }
+
+  for (let i = 0; i < state.extinguishers.length; i++) {
+    const ext = state.extinguishers[i];
+    if (!ext.alive || ext.rocketing || p.attackHitIds.has(ext.id)) continue;
+    const sumR = r + ext.r;
+    if (distSq(cx, cy, ext.x, ext.y) <= sumR * sumR) {
+      p.attackHitIds.add(ext.id);
+      igniteExtinguisher(state, ext, p.actionDirX, p.actionDirY, events);
+      addCombo(state, 1);
+    }
+  }
+}
+
+function igniteExtinguisher(state, ext, dirX, dirY, events) {
+  if (!ext || !ext.alive || ext.rocketing) return;
+  const dir = normalize(dirX, dirY, 1, 0);
+  ext.rocketing = true;
+  ext.rocketTimer = T.EXTINGUISHER_DURATION_SEC;
+  ext.foamTick = 0.08;
+  ext.vx = dir.x * T.EXTINGUISHER_SPEED;
+  ext.vy = dir.y * T.EXTINGUISHER_SPEED;
+  ext.z = 12;
+  ext.vz = 70;
+  ext.hitIds.clear();
+  state.repairBillYen += T.EXTINGUISHER_BILL_YEN;
+  addUltCharge(state, T.ULT_GAIN_PROP);
+  onPropDestroyedPerks(state, ext.x, ext.y, events);
+  triggerNearbyDebrisChain(state, ext.x, ext.y, events);
+  events.push({ type: 'extinguisher_launch', x: ext.x, y: ext.y, dirX: dir.x, dirY: dir.y });
+}
+
+function updateExtinguishers(state, dt, events) {
+  if (!state.extinguishers || state.extinguishers.length === 0) return;
+  const arena = getArenaRect(state);
+  for (let i = 0; i < state.extinguishers.length; i++) {
+    const ext = state.extinguishers[i];
+    if (!ext.alive || !ext.rocketing) continue;
+
+    ext.rocketTimer -= dt;
+    ext.spinAngle += 18 * dt;
+    ext.x += ext.vx * dt;
+    ext.y += ext.vy * dt;
+    ext.z = 10 + Math.abs(Math.sin(ext.spinAngle * 0.5)) * 10;
+
+    // Bounce off platform walls like an out-of-control pressurized rocket!
+    if (ext.x - ext.r < arena.minX) {
+      ext.x = arena.minX + ext.r;
+      ext.vx = Math.abs(ext.vx);
+      ext.hitIds.clear();
+    } else if (ext.x + ext.r > arena.doorX - 4) {
+      ext.x = arena.doorX - ext.r - 4;
+      ext.vx = -Math.abs(ext.vx);
+      ext.hitIds.clear();
+    }
+    if (ext.y - ext.r < arena.minY) {
+      ext.y = arena.minY + ext.r;
+      ext.vy = Math.abs(ext.vy);
+      ext.hitIds.clear();
+    } else if (ext.y + ext.r > arena.maxY) {
+      ext.y = arena.maxY - ext.r;
+      ext.vy = -Math.abs(ext.vy);
+      ext.hitIds.clear();
+    }
+
+    // Leave white dry-powder smoke slip patches along flight path
+    ext.foamTick -= dt;
+    if (ext.foamTick <= 0) {
+      ext.foamTick = 0.28;
+      addFloorZone(state, { kind: 'foam', x: ext.x, y: ext.y, r: 46 });
+      events.push({ type: 'extinguisher_puff', x: ext.x, y: ext.y, dirX: -ext.vx, dirY: -ext.vy });
+    }
+
+    // Plough through enemies, bosses, crates, and glass gates!
+    const dir = normalize(ext.vx, ext.vy, 1, 0);
+    for (let j = 0; j < state.enemies.length; j++) {
+      const e = state.enemies[j];
+      if (!e.alive || e.grabbed || ext.hitIds.has(e.id)) continue;
+      const sumR = ext.r + e.r + 8;
+      if (distSq(ext.x, ext.y, e.x, e.y) <= sumR * sumR) {
+        ext.hitIds.add(e.id);
+        if (e.isBoss) {
+          applyBossDamage(state, e, T.EXTINGUISHER_DAMAGE, 2, dir.x, dir.y, T.EXTINGUISHER_KNOCKBACK, events);
+          addCombo(state, 1);
+          continue;
+        }
+        breakEnemyShield(e, dir.x, dir.y, events);
+        if (!e.dying) e.hp -= T.EXTINGUISHER_DAMAGE;
+        e.vx = dir.x * T.EXTINGUISHER_KNOCKBACK;
+        e.vy = dir.y * T.EXTINGUISHER_KNOCKBACK;
+        e.vz = 150;
+        e.launched = true;
+        e.stunTimer = Math.max(e.stunTimer, T.EXTINGUISHER_STUN_SEC);
+        e.aiState = 'stun';
+        e.aiTimer = e.stunTimer;
+        e.hitFlashTimer = 0.14;
+        addCombo(state, 1);
+        events.push({ type: 'hit_heavy', step: 2, fullCharge: false, pierce: true, x: e.x, y: e.y, dirX: dir.x, dirY: dir.y, combo: state.comboCount });
+        if (!e.dying && e.hp <= 0) {
+          handleLethalHit(state, e, dir.x, dir.y, events);
+        }
+      }
+    }
+    for (let j = 0; j < state.crates.length; j++) {
+      const c = state.crates[j];
+      if (!c.alive || c.triggered || c.grabbed) continue;
+      if (distSq(ext.x, ext.y, c.x, c.y) <= (ext.r + c.r + 6) * (ext.r + c.r + 6)) {
+        triggerCrate(state, c, dir.x, dir.y, events, true);
+      }
+    }
+    for (let j = 0; j < state.glassGates.length; j++) {
+      const g = state.glassGates[j];
+      if (!g.alive) continue;
+      if (circleIntersectsAABB(ext.x, ext.y, ext.r + 6, g.x, g.y, g.hw, g.hh)) {
+        shatterGlassGate(state, g, dir.x, dir.y, events, true);
+      }
+    }
+
+    if (ext.rocketTimer <= 0) {
+      ext.alive = false;
+      emitShockwave(state, ext.x, ext.y, 105, 1, 460, 0.9, -1, events, 1);
+      events.push({ type: 'mini_fizz', x: ext.x, y: ext.y, radius: 105 });
+    }
+  }
 }
 
 function getFloorZoneModifiers(state, e) {
@@ -3188,20 +3390,30 @@ function updateEnemiesAI(state, dt, events) {
     let dragMult = 1.0;
     if (zones.onCans) dragMult = T.VENDING_CAN_DRAG_MULT;
     else if (zones.onFoam) dragMult = T.FOAM_DRAG_MULT;
-    // Rain Slick anomaly: waterlogged concrete halves knockback friction (curling rink bounces!)
-    if (state.anomalyId === 'rain_slick') dragMult *= 0.5;
+    // Rain Slick anomaly: waterlogged concrete turns platform into a curling rink!
+    if (state.anomalyId === 'rain_slick') dragMult *= 0.42;
     // Perk: 连环滚球手 halves Brawl-Ball friction so merged katamaris glide all the way to the train door!
     if ((e.ballCount || 1) >= 2 && hasPerk(state, 'brawl_magnet')) dragMult *= 0.55;
     const dragFactor = Math.exp(-T.KNOCKBACK_DRAG * dragMult * dt);
 
     if (e.hitFlashTimer > 0) e.hitFlashTimer = Math.max(0, e.hitFlashTimer - dt);
+    if (e.rallyBuffTimer > 0) e.rallyBuffTimer = Math.max(0, e.rallyBuffTimer - dt);
     if (e.wallSplatCooldown > 0) e.wallSplatCooldown = Math.max(0, e.wallSplatCooldown - dt);
     if (e.glassCutCooldown > 0) e.glassCutCooldown = Math.max(0, e.glassCutCooldown - dt);
     e.squashX += (1 - e.squashX) * Math.min(1, dt * 14);
     e.squashY += (1 - e.squashY) * Math.min(1, dt * 14);
 
-    // During final 5s Closing Bell, commuters grow agitated (faster attack cadence = more parry chances, never suiciding!)
-    const cdTick = state.bellWarnTriggered ? dt * 1.35 : dt;
+    // During final 5s Closing Bell, Overtime Rush, Megaphone Rage, or Power Blackout, commuters attack faster!
+    const cdTick =
+      state.blackoutTimer > 0
+        ? dt * 1.5
+        : (e.rallyBuffTimer || 0) > 0
+        ? dt * 1.4
+        : state.anomalyId === 'overtime_rush'
+        ? dt * 1.35
+        : state.bellWarnTriggered
+        ? dt * 1.35
+        : dt;
     if (e.attackCooldown > 0) e.attackCooldown = Math.max(0, e.attackCooldown - cdTick);
 
     const spd = Math.hypot(e.vx, e.vy);
@@ -3286,16 +3498,25 @@ function updateEnemiesAI(state, dt, events) {
         e.facingY = toPlayer.y;
       }
 
-      const spdMult = state.anomalyId === 'beer_delivery' ? 1.15 : 1.0;
+      const spdMult =
+        (state.anomalyId === 'overtime_rush'
+          ? 1.22
+          : state.anomalyId === 'beer_delivery'
+          ? 1.15
+          : 1.0) *
+        ((e.rallyBuffTimer || 0) > 0 ? 1.32 : 1.0) *
+        (hasHardPact(state, 'chaos_dispatch') ? 1.15 : 1.0);
       let moveDirX = toPlayer.x;
       let moveDirY = toPlayer.y;
-      if (e.kind === 'can_tosser') {
-        if (toPlayer.len < T.CAN_TOSSER_KEEP_MIN_DIST) {
-          // Back away from player to maintain sniper distance!
+      if (e.kind === 'can_tosser' || e.kind === 'megaphone_caller') {
+        const minKeep = e.kind === 'megaphone_caller' ? T.MEGAPHONE_KEEP_MIN_DIST : T.CAN_TOSSER_KEEP_MIN_DIST;
+        const maxKeep = e.kind === 'megaphone_caller' ? T.MEGAPHONE_KEEP_MAX_DIST : T.CAN_TOSSER_KEEP_MAX_DIST;
+        if (toPlayer.len < minKeep) {
+          // Back away from player to maintain backline distance!
           moveDirX = -toPlayer.x;
           moveDirY = -toPlayer.y;
-        } else if (toPlayer.len <= T.CAN_TOSSER_KEEP_MAX_DIST) {
-          // Strafe gently perpendicular while waiting for throw cooldown
+        } else if (toPlayer.len <= maxKeep) {
+          // Strafe gently perpendicular while waiting for skill cooldown
           const strafeSign = e.id % 2 === 0 ? 1 : -1;
           moveDirX = -toPlayer.y * 0.65 * strafeSign;
           moveDirY = toPlayer.x * 0.65 * strafeSign;
@@ -3316,7 +3537,13 @@ function updateEnemiesAI(state, dt, events) {
         e.kind !== 'luggage_blocker' || e.facingX * toPlayer.x + e.facingY * toPlayer.y >= 0.4;
       if (e.attackCooldown <= 0 && toPlayer.len <= def.triggerDist && alignedForBlocker) {
         const windupMult =
-          state.anomalyId === 'blackout_surge' ? 0.85 : state.bellWarnTriggered ? 0.9 : 1.0;
+          (state.anomalyId === 'overtime_rush'
+            ? 0.82
+            : state.anomalyId === 'blackout_surge'
+            ? 0.85
+            : state.bellWarnTriggered
+            ? 0.9
+            : 1.0) * (isHardMode(state) ? 0.88 : 1.0);
         e.aiState = 'windup';
         e.aiTimer = def.windupSec * windupMult;
         e.attackDirX = e.kind === 'luggage_blocker' ? e.facingX : toPlayer.x;
@@ -3342,6 +3569,24 @@ function updateEnemiesAI(state, dt, events) {
 
       e.aiTimer -= dt;
       if (e.aiTimer <= 0) {
+        if (e.kind === 'megaphone_caller') {
+          // Rally shout buffs all nearby non-boss commuters with +32% speed & +40% attack cadence!
+          const r2 = T.MEGAPHONE_RALLY_RADIUS * T.MEGAPHONE_RALLY_RADIUS;
+          const rallyDur = hasHardPact(state, 'chaos_dispatch') ? 6.0 : T.MEGAPHONE_BUFF_SEC;
+          for (let k = 0; k < state.enemies.length; k++) {
+            const ally = state.enemies[k];
+            if (!ally.alive || ally.isBoss || ally.id === e.id) continue;
+            if (distSq(e.x, e.y, ally.x, ally.y) <= r2) {
+              ally.rallyBuffTimer = Math.max(ally.rallyBuffTimer || 0, rallyDur);
+            }
+          }
+          events.push({ type: 'megaphone_rally', x: e.x, y: e.y, radius: T.MEGAPHONE_RALLY_RADIUS });
+          e.aiState = 'recovery';
+          e.aiTimer = def.recoverySec;
+          e.squashX = 1.28;
+          e.squashY = 0.78;
+          continue;
+        }
         if (e.kind === 'can_tosser') {
           state.projectiles.push({
             id: state.nextId++,
@@ -3403,7 +3648,7 @@ function updateEnemiesAI(state, dt, events) {
       e.aiTimer -= dt;
       if (e.aiTimer <= 0) {
         e.aiState = 'chase';
-        e.attackCooldown = def.cooldownSec;
+        e.attackCooldown = def.cooldownSec * (isHardMode(state) ? 0.82 : 1.0);
       }
     }
   }
@@ -3477,6 +3722,13 @@ function checkParryAndEnemyHits(state, events) {
 
         state.parryCount += 1;
         const surgeBonus = state.anomalyId === 'blackout_surge';
+        // Blackout Surge anomaly: Parrying during a blackout INSTANTLY restores lights & blasts a 220px electric shockwave!
+        if (surgeBonus && state.blackoutTimer > 0) {
+          state.blackoutTimer = 0;
+          state.blackoutCooldown = 5.4;
+          emitShockwave(state, p.x, p.y, 220, 1, 520, 1.35, e.id, events, 1);
+          events.push({ type: 'blackout_restore', x: p.x, y: p.y });
+        }
         state.colorRushTimer = Math.max(state.colorRushTimer, surgeBonus ? 2.2 : 1.35);
         addCombo(state, 2);
         const ultGain =
@@ -3488,10 +3740,7 @@ function checkParryAndEnemyHits(state, events) {
         if (!p.parryPulseDone) {
           p.parryPulseDone = true;
           if (hasPerk(state, 'zero_delay')) {
-            p.dashCooldown = 0;
-            if (state.parryHealUsedThisStation < 2 && healPlayer(state, 1, events)) {
-              state.parryHealUsedThisStation += 1;
-            }
+            triggerZeroDelayBonus(state, events);
           }
           const pulseR = hasPerk(state, 'white_gloves') ? 140 : T.PARRY_GUARD_PULSE_RADIUS;
           const pulseStun = hasPerk(state, 'white_gloves') ? 1.05 : 0.55;
@@ -3539,7 +3788,8 @@ function checkParryAndEnemyHits(state, events) {
 
       if (!state.godMode) {
         const minHp = state.stageType === 'train_car' ? 1 : 0;
-        p.hp = Math.max(minHp, p.hp - T.ENEMY_DAMAGE);
+        const dmg = T.ENEMY_DAMAGE * (hasHardPact(state, 'double_dmg') ? 2 : 1);
+        p.hp = Math.max(minHp, p.hp - dmg);
         state.damageTakenCount += 1;
       }
       state.comboCount = 0;
@@ -3556,6 +3806,7 @@ function checkParryAndEnemyHits(state, events) {
       if (p.hp <= 0) {
         state.gameOver = true;
         state.victory = false;
+        finalizeRunBill(state);
         state.screen = 'result';
         events.push({ type: 'game_over', x: p.x, y: p.y });
       }
@@ -3718,8 +3969,16 @@ function stepPhysicsSubsteps(state, dt, events) {
             if (!e.alive) continue;
           } else if (bayFaulty) {
             e.x = arena.doorX - e.r - 4;
-            const impactSpd = Math.max(480, Math.abs(e.vx) * 1.15);
+            const impactSpd = Math.max(540, Math.abs(e.vx) * 1.2);
+            if (!e.dying && !e.isBoss) e.hp -= 1;
             handleEnemyWallSplat(state, e, -1, 0, impactSpd, arena.doorX, e.y, events);
+            // Pinball ricochet diagonally toward the adjacent open door bay!
+            if (e.alive && !e.isBoss) {
+              const targetBay = bayIdx === 1 ? (e.y < (arena.minY + arena.maxY) * 0.5 ? 0 : 2) : 1;
+              const targetY = arena.minY + (targetBay + 0.5) * (trackH / 3);
+              const ny = targetY > e.y ? 1 : -1;
+              e.vy = ny * 380;
+            }
             events.push({ type: 'faulty_door_bounce', x: arena.doorX - 18, y: e.y });
             if (!e.alive) continue;
           } else if (e.isBoss) {
@@ -4208,6 +4467,15 @@ function detonateCrateNow(state, crate, dirX, dirY, byPlayer, events) {
       triggerCrate(state, other, out.x, out.y, events, byPlayer);
     }
   }
+  for (let j = 0; j < state.extinguishers.length; j++) {
+    const ext = state.extinguishers[j];
+    if (!ext.alive || ext.rocketing) continue;
+    const sumR = blastRadius + ext.r;
+    if (distSq(crate.x, crate.y, ext.x, ext.y) <= sumR * sumR) {
+      const out = normalize(ext.x - crate.x, ext.y - crate.y, 1, 0);
+      igniteExtinguisher(state, ext, out.x, out.y, events);
+    }
+  }
 
   if (byPlayer) {
     for (let j = 0; j < state.vendingMachines.length; j++) {
@@ -4308,6 +4576,7 @@ function updatePendingDrops(state, dt, events) {
       if (d.kind === 'crate') spawnCrate(state, d.x, d.y);
       else if (d.kind === 'vending') spawnVendingMachine(state, d.x, d.y);
       else if (d.kind === 'glass') spawnGlassGate(state, d.x, d.y);
+      else if (d.kind === 'extinguisher') spawnExtinguisher(state, d.x, d.y);
       if (d.shockwaveOnLand) {
         emitShockwave(state, d.x, d.y, 95, 0, 220, 0.75, -1, events);
       }
@@ -4384,7 +4653,13 @@ function updateProjectiles(state, dt, events) {
           state.parryCount += 1;
           addUltCharge(state, 12);
           if (hasPerk(state, 'zero_delay')) {
-            p.dashCooldown = 0;
+            triggerZeroDelayBonus(state, events);
+          }
+          if (state.anomalyId === 'blackout_surge' && state.blackoutTimer > 0) {
+            state.blackoutTimer = 0;
+            state.blackoutCooldown = 5.4;
+            emitShockwave(state, p.x, p.y, 220, 1, 520, 1.35, -1, events, 1);
+            events.push({ type: 'blackout_restore', x: p.x, y: p.y });
           }
           // Long-range Shunpo lock onto the projectile shooter (sniper counterplay!)
           const shooter =
@@ -4584,6 +4859,7 @@ function updateRunProgression(state, dt, events) {
               events.push({ type: 'train_car_start' });
             } else {
               state.victory = true;
+              finalizeRunBill(state);
               state.screen = 'result';
               events.push({ type: 'run_victory' });
             }
@@ -4603,6 +4879,7 @@ function updateRunProgression(state, dt, events) {
 
     if (state.blitzTimer <= 0) {
       state.victory = true;
+      finalizeRunBill(state);
       state.screen = 'result';
       events.push({ type: 'run_victory' });
       return;
@@ -4613,7 +4890,7 @@ function updateRunProgression(state, dt, events) {
     const activeEnemyCount =
       state.enemies.length + state.pendingDrops.filter((d) => d.category === 'enemy').length;
     if (state.blitzSpawnTimer <= 0 && activeEnemyCount < 6) {
-      const pool = ['phone_walker', 'door_rusher', 'backpack_spinner', 'luggage_blocker', 'can_tosser'];
+      const pool = ['phone_walker', 'door_rusher', 'backpack_spinner', 'luggage_blocker', 'can_tosser', 'megaphone_caller'];
       const batch = activeEnemyCount <= 2 ? 3 : 2;
       const kinds = [];
       for (let i = 0; i < batch; i++) {
@@ -4627,7 +4904,7 @@ function updateRunProgression(state, dt, events) {
     state.blitzPropTimer -= dt;
     const propCount = state.crates.length + state.vendingMachines.length + state.glassGates.length;
     if (state.blitzPropTimer <= 0 && propCount < 4) {
-      const pPool = ['crate', 'crate', 'glass', 'vending'];
+      const pPool = ['crate', 'crate', 'glass', 'vending', 'extinguisher'];
       queuePropDrop(state, pPool[state.nextId % pPool.length], null, null, false);
       state.blitzPropTimer = 6.2;
     }
@@ -4748,6 +5025,9 @@ function updateTimetableAndAnomalies(state, dt, events) {
       state.bellWarnTriggered = false;
       state.expressState = 'warn';
       state.expressTimer = T.EXPRESS_TELEGRAPH_SEC;
+      if (hasHardPact(state, 'tight_schedule')) {
+        queueWaveDrops(state, ['megaphone_caller'], true);
+      }
       events.push({ type: 'train_delay', count: state.delayCount });
       events.push({ type: 'express_warn' });
     }
@@ -4757,7 +5037,7 @@ function updateTimetableAndAnomalies(state, dt, events) {
   if (state.anomalyId === 'express_wind' && state.expressState === 'none' && state.trainSwapTimer <= 0) {
     state.expressCooldown -= dt;
     if (state.expressCooldown <= 0) {
-      state.expressCooldown = T.EXPRESS_ANOMALY_INTERVAL_SEC;
+      state.expressCooldown = T.EXPRESS_ANOMALY_INTERVAL_SEC * (isHardMode(state) ? 0.8 : 1.0);
       state.expressState = 'warn';
       state.expressTimer = T.EXPRESS_TELEGRAPH_SEC;
       events.push({ type: 'express_warn' });
@@ -4792,20 +5072,97 @@ function updateTimetableAndAnomalies(state, dt, events) {
     }
   }
 
-  // 3. Rain Slick periodic lightning flash
+  // 3. Rain Slick REAL telegraphed platform lightning strikes (shove enemies into the bolt for 3 dmg + crate blast!)
   if (state.anomalyId === 'rain_slick') {
     state.lightningTimer -= dt;
     if (state.lightningTimer <= 0) {
-      state.lightningTimer = 4.8 + (state.nextId % 4) * 0.7;
-      events.push({ type: 'lightning_flash' });
+      state.lightningTimer = 3.8 * (isHardMode(state) ? 0.78 : 1.0);
+      // Pick a strike spot biased near an active enemy or mid-platform so players can weaponize it!
+      const live = state.enemies.filter((en) => en.alive && !en.grabbed);
+      let lx = 260 + ((state.nextId * 97) % 440);
+      let ly = 190 + ((state.nextId * 67) % 320);
+      if (live.length > 0) {
+        const pick = live[state.nextId % live.length];
+        lx = clamp(pick.x + (Math.random() - 0.5) * 90, T.WALL_PAD + 80, T.DOOR_ZONE_X - 80);
+        ly = clamp(pick.y + (Math.random() - 0.5) * 70, T.TOP_HUD_H + 80, T.WORLD_H - T.WALL_PAD - 80);
+      }
+      state.lightningStrikes.push({
+        id: state.nextId++,
+        x: lx,
+        y: ly,
+        r: 68,
+        timer: 0.9,
+        duration: 0.9,
+      });
     }
   }
 
-  // 4. Beer Delivery periodic crate rain!
+  for (let i = state.lightningStrikes.length - 1; i >= 0; i--) {
+    const ls = state.lightningStrikes[i];
+    ls.timer -= dt;
+    if (ls.timer <= 0) {
+      state.lightningStrikes.splice(i, 1);
+      const p = state.player;
+      if (p.iframeTimer <= 0 && distSq(p.x, p.y, ls.x, ls.y) <= (ls.r + p.r * 0.7) * (ls.r + p.r * 0.7)) {
+        hurtPlayerFromThreat(state, ls.x, ls.y, -1, 0, events);
+      }
+      for (let j = 0; j < state.enemies.length; j++) {
+        const e = state.enemies[j];
+        if (!e.alive || e.grabbed) continue;
+        if (distSq(e.x, e.y, ls.x, ls.y) <= (ls.r + e.r) * (ls.r + e.r)) {
+          const out = normalize(e.x - ls.x, e.y - ls.y, 1, 0);
+          if (e.isBoss) {
+            applyBossDamage(state, e, 3, 2, out.x, out.y, 520, events);
+          } else {
+            breakEnemyShield(e, out.x, out.y, events);
+            if (!e.dying) e.hp -= 3;
+            e.vx = out.x * 580;
+            e.vy = out.y * 580;
+            e.vz = 180;
+            e.launched = true;
+            e.stunTimer = Math.max(e.stunTimer, 1.15);
+            e.aiState = 'stun';
+            e.aiTimer = e.stunTimer;
+            e.hitFlashTimer = 0.18;
+            addCombo(state, 1);
+            if (!e.dying && e.hp <= 0) {
+              handleLethalHit(state, e, out.x, out.y, events);
+            }
+          }
+        }
+      }
+      for (let j = 0; j < state.crates.length; j++) {
+        const c = state.crates[j];
+        if (!c.alive || c.triggered || c.grabbed) continue;
+        if (distSq(c.x, c.y, ls.x, ls.y) <= (ls.r + c.r) * (ls.r + c.r)) {
+          triggerCrate(state, c, 1, 0, events, true);
+        }
+      }
+      events.push({ type: 'lightning_strike', x: ls.x, y: ls.y, r: ls.r });
+    }
+  }
+
+  // 4. Blackout Surge periodic 2.2s Station Power Blackout (parry to instantly restore power + shockwave!)
+  if (state.anomalyId === 'blackout_surge') {
+    if (state.blackoutTimer > 0) {
+      state.blackoutTimer = Math.max(0, state.blackoutTimer - dt);
+    } else {
+      state.blackoutCooldown -= dt;
+      if (state.blackoutCooldown <= 0) {
+        state.blackoutTimer = 2.2;
+        state.blackoutCooldown = 5.2 * (isHardMode(state) ? 0.82 : 1.0);
+        events.push({ type: 'blackout_start' });
+      }
+    }
+  } else {
+    state.blackoutTimer = 0;
+  }
+
+  // 5. Beer Delivery periodic crate rain!
   if (state.anomalyId === 'beer_delivery') {
     state.beerDeliveryTimer -= dt;
     if (state.beerDeliveryTimer <= 0) {
-      state.beerDeliveryTimer = 6.2;
+      state.beerDeliveryTimer = 4.5;
       if (state.crates.length < 6) {
         queuePropDrop(state, 'crate', null, null, false);
       }
@@ -4866,9 +5223,13 @@ function updateTrainCarStage(state, dt, events) {
 
   // Arrive at next station cleanly!
   if (state.trainCarTimer <= 0) {
-    const healed = state.trainCarKills >= 5;
-    if (healed) {
-      healPlayer(state, 1, events);
+    let healed = false;
+    if (state.trainCarKills >= 5) {
+      if (hasHardPact(state, 'no_heal')) {
+        addUltCharge(state, 25);
+      } else {
+        healed = healPlayer(state, 1, events);
+      }
     }
     events.push({
       type: 'train_car_arrive',
@@ -4941,6 +5302,7 @@ export function stepSim(state, input, dt) {
   updatePendingExplosions(state, dt, events);
   updatePendingBlasts(state, dt, events);
   updatePendingDrops(state, dt, events);
+  updateExtinguishers(state, dt, events);
   updateProjectiles(state, dt, events);
   updateHazardLanes(state, dt, events);
   updateZAxis(state, dt);
@@ -4982,6 +5344,9 @@ export function stepSim(state, input, dt) {
   }
   if (state.glassGates.some((g) => !g.alive)) {
     state.glassGates = state.glassGates.filter((g) => g.alive);
+  }
+  if (state.extinguishers.some((ex) => !ex.alive)) {
+    state.extinguishers = state.extinguishers.filter((ex) => ex.alive);
   }
 
   // Phase 2 Boss left-side shrinking hazard strip ("ドアが閉まります!!")
