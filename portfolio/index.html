@@ -191,13 +191,29 @@
     .shot-item.full {
       grid-column: 1 / -1;
     }
-    .shot-item img {
+    .shot-item img,
+    .shot-item video,
+    .hero-media {
       width: 100%;
       display: block;
       border-radius: 4px;
       border: 1px solid var(--border);
       margin-bottom: 10px;
       background: #090a0d;
+    }
+    .hero-media {
+      margin-bottom: 0;
+    }
+    .clip-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #f5ebe6;
+      border: 1px solid #e7d1c6;
+      border-radius: 3px;
+      padding: 1px 7px;
+      margin-bottom: 6px;
     }
     .shot-title {
       font-size: 15.5px;
@@ -295,31 +311,97 @@
       </div>
 
       <figure>
-        <img src="assets/run-bulldoze.jpg" alt="定刻発車 6站全线通关早报实机截图" class="hero-media" />
-        <figcaption>主线 6 站通关结算《湘南深夜早报》实机截图：会根据构筑流派、塞门发车数、弹反绝闪次数和推定设施赔偿费动态生成 5 套不同头版（支持一键保存 PNG）。</figcaption>
+        <video
+          src="assets/clip-demo-ult.webm"
+          poster="assets/result-god-ex.png"
+          class="hero-media"
+          autoplay
+          loop
+          muted
+          playsinline
+          controls
+        ></video>
+        <figcaption>v1.2 实机录屏（ST-06 东京丸之内红砖终电站台）：特急通过吸风 × 大喇叭催车党音波 × 火箭灭火器连锁拆迁 × 满气「准点·超载发车!!」全屏特写横扫塞门。</figcaption>
       </figure>
     </div>
 
     <section id="gameplay">
-      <h2>核心玩法循环</h2>
-      <p class="section-desc">主线共 6 站（含 3 位双阶段 Boss），另设 60 秒「晚点危机」速玩模式与独立「新人研修」无失败教学关。</p>
+      <h2>核心玩法循环与实机录屏</h2>
+      <p class="section-desc">主线共 6 站（配备平冢 / 茅崎 / 藤泽江之电 / 横滨提灯 / 品川新干线 / 东京红砖 6 套独立站台地标与 3 位双阶段 Boss），另设 60 秒「晚点危机」、独立「新人研修」无失败教学关与「深夜残業」A+B 高难协议。</p>
 
       <div class="loop-list">
         <div class="loop-card">
           <div class="loop-num">01 / 极简 3+1 与乱斗球</div>
           <h3>打飞、揉球、塞进门</h3>
-          <p>左键轻推三段 / 长按重推、右键当身弹反、Space 滑步取消。高速击飞能把乘客揉成 ×2~×4「人肉乱斗球」，一发灌进右侧车门直接 200% 发车。</p>
+          <p>支持键鼠与笔记本纯键盘（WASD + J/K/L，防输入法劫持）。高速击飞能把乘客揉成 ×2~×4「人肉乱斗球」，一发灌进右侧 2.5D 亮灯电车门直接 200% 发车。</p>
         </div>
         <div class="loop-card">
-          <div class="loop-num">02 / 活体时刻表与车厢战</div>
-          <h3>压哨发车与 6 种异象</h3>
-          <p>右侧电车按 18 秒时刻表停靠，最后 5 秒压哨发车触发彩页爆发；每站附带 6 种双向站台异象，站间无缝切入 12 秒疾驰车厢急刹突围战。</p>
+          <div class="loop-num">02 / 活体时刻表与真天气</div>
+          <h3>6 种改写玩法的异象</h3>
+          <p>暴雨真实落雷、特急吸风顺风击飞、停电弹反通电震爆、封门台球折返、居酒屋空投、加班压哨双倍账单；站间无缝切入 12 秒疾驰车厢急刹突围战。</p>
         </div>
         <div class="loop-card">
-          <div class="loop-num">03 / 15 词条三流派</div>
-          <h3>无纯数值机制构筑</h3>
-          <p>推手、当身、拆迁 3 流派各 5 张纯机制卡，支持 6 站 5 选纯色成型，也打通了气浪轰炮筐、铁肩撞拎筐、弹幕远程绝闪等跨流派联动。</p>
+          <div class="loop-num">03 / 15 词条 × 6 敌兵 × 4 武器</div>
+          <h3>零纯数值机制构筑</h3>
+          <p>推手 / 当身 / 拆迁 3×5 纯机制卡（暂停菜单实时查看已激活跨流派联动），新增后排「大喇叭催车党」（击杀爆音清 Buff）与「火箭干粉灭火器」。</p>
         </div>
+      </div>
+
+      <div class="gallery-grid" style="margin-top: 26px;">
+        <article class="shot-item">
+          <video
+            src="assets/clip-parry-shunpo.webm"
+            poster="assets/run-parry.jpg"
+            autoplay
+            loop
+            muted
+            playsinline
+            controls
+          ></video>
+          <span class="clip-badge">实机录屏 · 当身绝闪</span>
+          <div class="shot-title">ST-02 茅崎暴雨站台：巨伞 Boss 登场 × 完美弹反 × 绝闪瞬步</div>
+          <p class="shot-desc">正面伞盾需绕背或蓄力破防；弹反近战居合或远程水刃后在黄金收圈拍点按左键，瞬间闪现背后绝杀并引爆彩页模式。</p>
+        </article>
+
+        <article class="shot-item">
+          <video
+            src="assets/clip-brawl-dispatch.webm"
+            poster="assets/run-bulldoze.jpg"
+            autoplay
+            loop
+            muted
+            playsinline
+            controls
+          ></video>
+          <span class="clip-badge">实机录屏 · 乱斗巨球</span>
+          <div class="shot-title">ST-04 横滨居酒屋站台：铁肩撞 × 人肉乱斗球 × 火箭灭火器</div>
+          <p class="shot-desc">「铁道铁肩撞」霸体穿盾起手揉出多人漫画巨球，触发左下角站长对讲机吐槽，再顺手引爆火箭灭火器与啤酒筐清场。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="hardmode">
+      <h2>v1.2「深夜残業誓约书」高难协议与收藏特刊</h2>
+      <p class="section-desc">针对试玩反馈“通完普通主线意犹未尽”，设计了基础高难（A）+ 8 条自选加压/神罚条约（B）的漫画贴板协议，通关后《湘南深夜早报》自动升格为绯红警戒特刊与黑金烫金 EX 特刊。</p>
+
+      <div class="gallery-grid">
+        <article class="shot-item full">
+          <img src="assets/pact-sheet.png" alt="深夜残業誓约书 8条约全押印界面" />
+          <div class="shot-title">深夜残業誓约书（基础高难 A + 4 条常规加压 + 4 条 ☠ EX 神罚条约）</div>
+          <p class="shot-desc">拒绝枯燥血牛：基础 A 提前激活异象、精锐混编与 65% 血线二阶段 Boss；B-05~08 引入全源禁疗（联动转化「零延误反射」为 1.2s 金身+22% 气避免废卡）、双倍承伤（配薄制服保底 5 血留 1 血翻盘）、极限弹反帧与进场即二阶段 Boss。</p>
+        </article>
+
+        <article class="shot-item">
+          <img src="assets/result-hell-sss.png" alt="终电炼狱 绯红警戒紧急特刊 SSS 结算" />
+          <div class="shot-title">绯红警戒紧急特刊（终电炼狱 ★4 · SSS 评级）</div>
+          <p class="shot-desc">高难通关解锁黄黑警戒封条、双层红黑投影、SSS 漫画爆炸星章与双行构筑+条约记录。</p>
+        </article>
+
+        <article class="shot-item">
+          <img src="assets/result-god-ex.png" alt="终电神罚 EX 黑金烫金传说特刊结算" />
+          <div class="shot-title">黑金烫金传说特刊（满 8 条约 终电神罚 EX · ×3.95）</div>
+          <p class="shot-desc">全条约制霸解锁漆黑烫金封面、EX 神罚星章与金色「神罚制霸」朱印，一键导出高清 PNG 分享。</p>
+        </article>
       </div>
     </section>
 
