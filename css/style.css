@@ -883,6 +883,8 @@ body {
 .pause-perk-pill.arch-bulldoze { background: #FFD21E; }
 .pause-perk-pill.arch-parry { background: #00D1FF; }
 .pause-perk-pill.arch-demo { background: #FF2E63; color: #FFFFFF; }
+.pause-perk-pill.arch-tech { background: #22D98A; color: #090A0D; }
+.pause-perk-pill.arch-fusion { background: #C45BFF; color: #FFFFFF; border-color: #FFD21E; }
 
 .pause-syn-item {
   margin-top: 5px;

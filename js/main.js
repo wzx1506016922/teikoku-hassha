@@ -4,6 +4,7 @@ import {
   applyPerkChoice,
   createInitialState,
   cycleSandboxAnomaly,
+  rerollDraft,
   resetState,
   spawnCrate,
   spawnEnemy,
@@ -360,7 +361,7 @@ function renderPauseBuildBox() {
       ? activeSyns
           .map((s) => `<div class="pause-syn-item">⚡ 联动激活 · ${s.name}：${s.desc}</div>`)
           .join('')
-      : '<div class="pause-syn-empty">提示：搭配「气浪+重炮筐 / 铁肩撞+滚球或拎筐 / 零延误+特急 / 二连绝闪+反震」可激活跨流派联动！</div>';
+      : '<div class="pause-syn-empty">提示：混搭不同流派可解锁【紫金跨系融合特批】，搭配多词条激活强力联动！</div>';
   pauseBuildBox.innerHTML =
     diffHtml +
     `<div class="pause-build-title">【本局已签署批条（${owned.length}）与跨流派联动】</div>` +
@@ -1003,6 +1004,13 @@ function handleMenuAndDraftInput() {
     for (let i = 0; i < clicks.length; i++) {
       for (let j = 0; j < boxes.length; j++) {
         if (hitTestBox(clicks[i], boxes[j])) {
+          if (boxes[j].id === 'draft_reroll') {
+            if (rerollDraft(state)) {
+              audio.playDraftPick();
+              input.resetBuffers();
+            }
+            return true;
+          }
           if (applyPerkChoice(state, boxes[j].index)) {
             audio.playDraftPick();
             input.resetBuffers();
@@ -1018,6 +1026,13 @@ function handleMenuAndDraftInput() {
     }
     for (let i = 0; i < keyCodes.length; i++) {
       const code = keyCodes[i];
+      if (code === 'KeyR') {
+        if (rerollDraft(state)) {
+          audio.playDraftPick();
+          input.resetBuffers();
+        }
+        return true;
+      }
       const idx = code === 'Digit1' ? 0 : code === 'Digit2' ? 1 : code === 'Digit3' ? 2 : -1;
       if (idx >= 0 && applyPerkChoice(state, idx)) {
         audio.playDraftPick();
@@ -1157,21 +1172,29 @@ function handleDebugActions() {
       } else if (act === 'spawn_extinguisher') {
         const pt = getSpawnPoint();
         spawnExtinguisher(state, pt.x, pt.y);
+      } else if (act === 'spawn_linked') {
+        const pt = getSpawnPoint();
+        spawnEnemy(state, 'linked_drunks', pt.x, pt.y);
+      } else if (act === 'spawn_streamer') {
+        const pt = getSpawnPoint();
+        spawnEnemy(state, 'flash_streamer', pt.x, pt.y);
+      } else if (act === 'spawn_ojisan') {
+        const pt = getSpawnPoint();
+        spawnEnemy(state, 'grumpy_ojisan', pt.x, pt.y);
+      } else if (act === 'spawn_checker') {
+        const pt = getSpawnPoint();
+        spawnEnemy(state, 'shoulder_checker', pt.x, pt.y);
+      } else if (act === 'spawn_champagne') {
+        const pt = getSpawnPoint();
+        spawnEnemy(state, 'boss_champagne_king', pt.x, pt.y);
       } else if (act === 'cycle_anomaly') {
         cycleSandboxAnomaly(state);
         audio.playDraftPick();
       } else if (act === 'test_train_car') {
-        if (state.stageType === 'train_car') {
-          startRun(state, 'sandbox');
-          resetVfx(vfx);
-          triggerStageTransition(vfx, 'to_station');
-          audio.playStationClear();
-        } else {
-          startTrainCarStage(state, 'sandbox');
-          resetVfx(vfx);
-          triggerStageTransition(vfx, 'to_train');
-          audio.playUltCutin();
-        }
+        startTrainCarStage(state, 'sandbox');
+        resetVfx(vfx);
+        triggerStageTransition(vfx, 'to_train');
+        audio.playUltCutin();
       }
     }
   }

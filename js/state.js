@@ -1,5 +1,14 @@
 import { T } from './tuning.js';
-import { ENEMY_DEFS, PERKS, STATIONS, STATION_ANOMALIES, clamp } from './defs.js';
+import {
+  ENEMY_DEFS,
+  PERKS,
+  PERK_BY_ID,
+  STATIONS,
+  STATION_ANOMALIES,
+  TRAIN_CAR_EVENTS,
+  clamp,
+  getActiveStation,
+} from './defs.js';
 
 export function getArenaRect(state) {
   if (state && state.stageType === 'train_car') {
@@ -84,11 +93,14 @@ function createPlayer(maxHp = T.PLAYER_HP) {
     bufferTimer: 0,
     dashCooldown: 0,
     dashBoostTimer: 0, // express_transfer: post-dash armor-break light push
+    justDodgeSlowTimer: 0, // just_dodge: 0.55s local bullet-time on graze dash!
+    clashTrailTimer: 0, // clash_dynamo: neon arc pulse cooldown
     demoOverdriveTimer: 0, // visual glow flag while demoOverdriveCharges > 0
     demoOverdriveCharges: 0, // shard_charge: fizz-enchanted glove blasts (max 3)
     shardBurstCooldown: 0, // 1.0s ICD preventing multi-prop chain shard storms
     iframeTimer: 0,
     hurtFlashTimer: 0,
+    blindTimer: 0, // flash_streamer camera flash blind-slow!
     parrySuccessFlag: false,
     parryPulseDone: false,
     parryHitIds: new Set(),
@@ -123,16 +135,34 @@ export function createInitialState() {
     hardPacts: new Set(),
     finalBillApplied: false,
 
-    // Mainline 5-station, 12s Braking Train Car & 60s Blitz progression
+    // v1.3 Branch Routing ('tokyo' | 'shinjuku') + Station Terrain Features
+    route: 'tokyo',
+    escalators: [], // { x, y, w, h, dir, speed }
+    trackSwitch: null, // Yokohama ST-04 smashable Shinjuku track switch!
+    leftExpress: {
+      enabled: false,
+      state: 'none', // 'none' | 'warn' | 'docked' | 'departing'
+      timer: 0,
+      cooldown: 3.0,
+      loadCount: 0,
+    },
+
+    // Mainline 6-station, 12s Thematic Train Car & 60s Blitz progression
     stageType: 'platform', // 'platform' | 'train_car'
+    trainCarEvent: 'pinball_brake', // 'fare_dodger' | 'drunk_party' | 'tunnel_blackout' | 'pinball_brake'
+    trainCarHistory: [],
     trainCarTimer: 0,
     trainCarKills: 0,
     trainCarBrakeState: 'none', // 'none' | 'warn' | 'braking'
     trainCarBrakeTimer: 0,
+    trainCarBrakeDir: 1, // 1 = rightward brake, -1 = leftward acceleration!
     trainCarBrakesTriggered: 0,
+    trainCarLightTimer: 0,
+    trainCarWindowCracks: [],
+    trainCarDodgerCaught: false,
     trainCarReturnMode: 'draft', // 'draft' | 'sandbox'
     trainCarPoles: [],
-    stationIndex: 0, // 0..4
+    stationIndex: 0, // 0..5
     waveIndex: 0,
     stationClearTimer: 0,
     stationIntroTimer: 0,
@@ -142,13 +172,16 @@ export function createInitialState() {
     blitzMidDraftDone: false,
     runTimeSec: 0,
 
-    // Roguelite perks & draft state
+    // Roguelite perks, draft & reroll state
     perks: new Set(),
     perkOrder: [],
     draftChoices: [],
-    draftContext: null, // 'station_next' | 'blitz_start' | 'blitz_mid'
+    draftContext: null, // 'station_next' | 'bonus_draft' | 'blitz_start' | 'blitz_mid'
+    draftRerollsLeft: T.DRAFT_REROLLS_PER_RUN,
     parryHealUsedThisStation: 0,
     restockKillCounter: 0,
+    foamRocketKillCounter: 0,
+    billTalismanCooldown: 0,
 
     player: createPlayer(),
     enemies: [],
@@ -268,6 +301,15 @@ function clearArenaEntities(state, keepPlayerPos = false) {
   state.hazardLanes = [];
   state.lightningStrikes = [];
   state.blackoutTimer = 0;
+  state.escalators = [];
+  state.trackSwitch = null;
+  state.leftExpress = {
+    enabled: false,
+    state: 'none',
+    timer: 0,
+    cooldown: 2.5,
+    loadCount: 0,
+  };
   state.ultSweep = null;
   state.ultGainLockTimer = 0;
   state.pendingExplosions = [];
@@ -288,13 +330,20 @@ export function startRun(state, mode = 'mainline') {
   state.gameOver = false;
   state.godMode = keepGod;
   state.finalBillApplied = false;
+  state.route = 'tokyo';
 
   state.stageType = 'platform';
+  state.trainCarEvent = 'pinball_brake';
+  state.trainCarHistory = [];
   state.trainCarTimer = 0;
   state.trainCarKills = 0;
   state.trainCarBrakeState = 'none';
   state.trainCarBrakeTimer = 0;
+  state.trainCarBrakeDir = 1;
   state.trainCarBrakesTriggered = 0;
+  state.trainCarLightTimer = 0;
+  state.trainCarWindowCracks = [];
+  state.trainCarDodgerCaught = false;
   state.trainCarPoles = [];
   state.stationIndex = 0;
   state.waveIndex = 0;
@@ -310,8 +359,11 @@ export function startRun(state, mode = 'mainline') {
   state.perkOrder = [];
   state.draftChoices = [];
   state.draftContext = null;
+  state.draftRerollsLeft = T.DRAFT_REROLLS_PER_RUN;
   state.parryHealUsedThisStation = 0;
   state.restockKillCounter = 0;
+  state.foamRocketKillCounter = 0;
+  state.billTalismanCooldown = 0;
 
   state.comboCount = 0;
   state.maxCombo = 0;
@@ -428,6 +480,9 @@ export function applyAnomalyToStation(state, anomalyId, spawnBonusProps = true) 
   if (hasHardPact(state, 'tight_schedule')) {
     dwell = Math.max(8, dwell - 3.0);
   }
+  if (hasPerk(state, 'last_train_gambler')) {
+    dwell = Math.max(6.5, dwell - T.GAMBLER_DWELL_CUT_SEC);
+  }
   state.trainDwellMax = dwell;
   state.trainDwellTimer = state.trainDwellMax;
   state.bellWarnTriggered = false;
@@ -458,21 +513,50 @@ export function cycleSandboxAnomaly(state) {
   return nextId;
 }
 
-export function startTrainCarStage(state, returnMode = 'draft') {
+export function startTrainCarStage(state, returnMode = 'draft', forcedEventId = null) {
   const prevHp = state.player.hp;
   const prevUlt = state.player.ultCharge;
+
+  // Roll a fresh non-repeating Train Car Theme Event (in Sandbox, cycle through all 4!)
+  let chosenEv = forcedEventId;
+  if (!chosenEv) {
+    if (returnMode === 'sandbox') {
+      const ids = TRAIN_CAR_EVENTS.map((ev) => ev.id);
+      const curIdx = ids.indexOf(state.trainCarEvent);
+      chosenEv = ids[(curIdx + 1) % ids.length];
+    } else {
+      const used = state.trainCarHistory || [];
+      const unused = TRAIN_CAR_EVENTS.filter((ev) => !used.includes(ev.id));
+      const pool = unused.length > 0 ? unused : TRAIN_CAR_EVENTS;
+      chosenEv = pool[Math.floor(Math.random() * pool.length)].id;
+    }
+  }
+  state.trainCarEvent = chosenEv;
+  if (!state.trainCarHistory) state.trainCarHistory = [];
+  if (!state.trainCarHistory.includes(chosenEv)) state.trainCarHistory.push(chosenEv);
 
   state.stageType = 'train_car';
   state.trainCarTimer = T.TRAIN_CAR_DURATION_SEC;
   state.trainCarKills = 0;
   state.trainCarBrakeState = 'none';
   state.trainCarBrakeTimer = 0;
+  state.trainCarBrakeDir = 1;
   state.trainCarBrakesTriggered = 0;
+  state.trainCarLightTimer = 0.85;
+  state.trainCarWindowCracks = [];
+  state.trainCarDodgerCaught = false;
   state.trainCarReturnMode = returnMode;
-  state.trainCarPoles = [
-    { x: 324, y: 342, r: T.TRAIN_CAR_POLE_RADIUS },
-    { x: 636, y: 342, r: T.TRAIN_CAR_POLE_RADIUS },
-  ];
+  state.trainCarPoles =
+    chosenEv === 'pinball_brake'
+      ? [
+          { x: 300, y: 270, r: T.TRAIN_CAR_POLE_RADIUS + 4, pinball: true, hitFlash: 0 },
+          { x: 495, y: 342, r: T.TRAIN_CAR_POLE_RADIUS + 4, pinball: true, hitFlash: 0 },
+          { x: 690, y: 414, r: T.TRAIN_CAR_POLE_RADIUS + 4, pinball: true, hitFlash: 0 },
+        ]
+      : [
+          { x: 324, y: 342, r: T.TRAIN_CAR_POLE_RADIUS, pinball: false, hitFlash: 0 },
+          { x: 636, y: 342, r: T.TRAIN_CAR_POLE_RADIUS, pinball: false, hitFlash: 0 },
+        ];
   state.trainSwapTimer = 0;
   state.expressState = 'none';
   state.expressTimer = 0;
@@ -487,14 +571,47 @@ export function startTrainCarStage(state, returnMode = 'draft') {
   state.player.aimX = 1;
   state.player.aimY = 0;
 
-  // Crammed commuter aisle ambush + beer crates to smash during emergency braking!
-  spawnCrate(state, 468, 250);
-  spawnCrate(state, 520, 434);
-  spawnEnemy(state, 'phone_walker', 420, 290);
-  spawnEnemy(state, 'phone_walker', 450, 395);
-  spawnEnemy(state, 'door_rusher', 690, 260);
-  spawnEnemy(state, 'door_rusher', 720, 415);
-  spawnEnemy(state, 'backpack_spinner', 575, 342);
+  if (chosenEv === 'fare_dodger') {
+    // EVENT A: Golden Fare-Dodger Chase! Catch & dunk him out right gangway for a BONUS FREE PERK DRAFT!
+    spawnEnemy(state, 'golden_dodger', 555, 342);
+    spawnEnemy(state, 'phone_walker', 405, 260);
+    spawnEnemy(state, 'phone_walker', 430, 420);
+    spawnEnemy(state, 'door_rusher', 715, 285);
+    spawnCrate(state, 465, 342);
+    spawnCrate(state, 650, 420);
+  } else if (chosenEv === 'drunk_party') {
+    // EVENT B: Izakaya Bonenkai Party Car! 6 Beer Crates + 2 Fire Extinguishers + Linked Drunks chain-boom frenzy!
+    spawnCrate(state, 360, 240);
+    spawnCrate(state, 460, 342);
+    spawnCrate(state, 560, 240);
+    spawnCrate(state, 380, 444);
+    spawnCrate(state, 540, 444);
+    spawnCrate(state, 690, 342);
+    spawnExtinguisher(state, 285, 260);
+    spawnExtinguisher(state, 285, 424);
+    spawnEnemy(state, 'linked_drunks', 480, 275);
+    spawnEnemy(state, 'linked_drunks', 625, 405);
+    spawnEnemy(state, 'phone_walker', 580, 315);
+    spawnEnemy(state, 'door_rusher', 745, 350);
+  } else if (chosenEv === 'tunnel_blackout') {
+    // EVENT C: Dark Tunnel Blackout Ambush! Passing tunnel lamps + Flash Streamers & Shoulder Checkers!
+    spawnCrate(state, 480, 250);
+    spawnCrate(state, 560, 434);
+    spawnEnemy(state, 'flash_streamer', 655, 250);
+    spawnEnemy(state, 'flash_streamer', 685, 430);
+    spawnEnemy(state, 'shoulder_checker', 465, 342);
+    spawnEnemy(state, 'shoulder_checker', 565, 285);
+    spawnEnemy(state, 'door_rusher', 740, 342);
+  } else {
+    // EVENT D: Bidirectional Pinball Brake! High-elasticity grab poles + fast commuters!
+    spawnCrate(state, 420, 240);
+    spawnCrate(state, 590, 440);
+    spawnEnemy(state, 'backpack_spinner', 540, 275);
+    spawnEnemy(state, 'door_rusher', 690, 250);
+    spawnEnemy(state, 'door_rusher', 715, 430);
+    spawnEnemy(state, 'phone_walker', 420, 395);
+    spawnEnemy(state, 'shoulder_checker', 610, 342);
+  }
   state.screen = 'playing';
 }
 
@@ -524,7 +641,7 @@ export function loadStation(state, stationIdx) {
     state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
   }
 
-  const st = STATIONS[stationIdx];
+  const st = getActiveStation(state, stationIdx);
   for (let i = 0; i < st.props.length; i++) {
     const pr = st.props[i];
     if (pr.kind === 'crate') spawnCrate(state, pr.x, pr.y);
@@ -532,9 +649,42 @@ export function loadStation(state, stationIdx) {
     else if (pr.kind === 'glass') spawnGlassGate(state, pr.x, pr.y);
     else if (pr.kind === 'extinguisher') spawnExtinguisher(state, pr.x, pr.y);
   }
+  // v1.3 Station Terrain Features (Escalators, Left Island Express, Yokohama Track Switch!)
+  if (st.hasEscalators) {
+    state.escalators = [
+      { x: 185, y: 184, w: 560, h: 72, dir: 1, speed: T.ESCALATOR_PUSH_SPEED },
+      { x: 185, y: 452, w: 560, h: 72, dir: -1, speed: T.ESCALATOR_PULL_SPEED },
+    ];
+  }
+  if (st.hasLeftExpress) {
+    state.leftExpress = {
+      enabled: true,
+      state: 'none',
+      timer: 0,
+      cooldown: 2.0,
+      loadCount: 0,
+    };
+  }
+  if (st.hasTrackSwitch) {
+    state.trackSwitch = {
+      id: state.nextId++,
+      x: T.SWITCH_BOX_X,
+      y: T.SWITCH_BOX_Y,
+      r: T.SWITCH_BOX_RADIUS,
+      hp: T.SWITCH_BOX_HP,
+      maxHp: T.SWITCH_BOX_HP,
+      broken: state.route === 'shinjuku',
+      hitFlashTimer: 0,
+      hinted: false,
+    };
+  }
   // Perk: 随手拎筐 guarantees +1 fresh beer crate right at station start so early Demo never starves!
   if (hasPerk(state, 'restock_drop')) {
     spawnCrate(state, 420, 345);
+  }
+  // Perk: 高压灭火器 guarantees +1 fresh fire extinguisher right at station start!
+  if (hasPerk(state, 'foam_rocketeer')) {
+    spawnExtinguisher(state, 395, 425);
   }
 
   // Normal Station 1 starts clean; Hard Mode (Base A) activates platform anomalies from Station 1!
@@ -554,7 +704,11 @@ export function queueWaveDrops(state, enemyKinds, skipHardEscalation = false) {
   if (!skipHardEscalation && isHardMode(state) && state.mode === 'mainline' && state.stageType === 'platform') {
     const list = enemyKinds.slice();
     const hasBoss = list.some(
-      (k) => k === 'boss_luggage_tower' || k === 'boss_drunk_chief' || k === 'boss_umbrella_ronin'
+      (k) =>
+        k === 'boss_luggage_tower' ||
+        k === 'boss_drunk_chief' ||
+        k === 'boss_umbrella_ronin' ||
+        k === 'boss_champagne_king'
     );
     // Base A: Elite mix escalation (earlier ranged can_tosser & megaphone_caller, +1 threat without HP bloat!)
     if (state.stationIndex === 0) {
@@ -582,7 +736,10 @@ export function queueWaveDrops(state, enemyKinds, skipHardEscalation = false) {
     const laneY =
       bounds.minY + 38 + ((bounds.maxY - bounds.minY - 76) * (i + 0.5)) / Math.max(1, count);
     const isBossKind =
-      kind === 'boss_luggage_tower' || kind === 'boss_drunk_chief' || kind === 'boss_umbrella_ronin';
+      kind === 'boss_luggage_tower' ||
+      kind === 'boss_drunk_chief' ||
+      kind === 'boss_umbrella_ronin' ||
+      kind === 'boss_champagne_king';
     const rx = isBossKind
       ? 665
       : kind === 'door_rusher'
@@ -628,46 +785,113 @@ export function queuePropDrop(state, kind, rawX = null, rawY = null, shockwaveOn
   });
 }
 
-export function openDraft(state, context) {
-  // Pre-roll upcoming station/blitz anomaly so player can COUNTER-DRAFT their perk strategically!
-  if (context === 'station_next' || context === 'blitz_start' || context === 'blitz_mid') {
-    state.nextAnomalyId = pickRandomAnomalyId(state.anomalyId);
+function shuffleArr(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
   }
+  return copy;
+}
 
-  const unowned = PERKS.filter((pk) => !state.perks.has(pk.id));
-  if (unowned.length === 0) {
-    // Fallback if all 12 owned: continue directly
-    finishDraftFallback(state, context);
-    return;
-  }
-
-  // Prefer offering 1 from each archetype when available so player always sees 3 playstyles
-  const byArch = { bulldoze: [], parry: [], demo: [] };
-  for (let i = 0; i < unowned.length; i++) {
-    byArch[unowned[i].archetype].push(unowned[i]);
-  }
-  const shuffle = (arr) => {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = copy[i];
-      copy[i] = copy[j];
-      copy[j] = tmp;
+function getUnlockedFusionPerks(state) {
+  const ownedArches = new Set();
+  for (let i = 0; i < state.perkOrder.length; i++) {
+    const pk = PERK_BY_ID[state.perkOrder[i]];
+    if (pk && (pk.archetype === 'bulldoze' || pk.archetype === 'parry' || pk.archetype === 'demo')) {
+      ownedArches.add(pk.archetype);
     }
-    return copy;
-  };
+  }
+  return PERKS.filter(
+    (pk) =>
+      pk.archetype === 'fusion' &&
+      !state.perks.has(pk.id) &&
+      pk.reqArches &&
+      pk.reqArches.every((a) => ownedArches.has(a))
+  );
+}
+
+function buildDraftChoices(state, excludeIds = null) {
+  const excl = excludeIds || new Set();
+  const unlockedFusions = getUnlockedFusionPerks(state);
+  const eligible = PERKS.filter((pk) => {
+    if (state.perks.has(pk.id)) return false;
+    if (pk.archetype === 'fusion') {
+      return unlockedFusions.some((f) => f.id === pk.id);
+    }
+    return true;
+  });
+
+  if (eligible.length === 0) return [];
+
+  // Prefer cards not in excludeIds (used on Reroll so player always sees fresh cards!)
+  const freshEligible = eligible.filter((pk) => !excl.has(pk.id));
+  const poolSource = freshEligible.length >= 3 ? freshEligible : eligible;
+
+  const byArch = { bulldoze: [], parry: [], demo: [], tech: [], fusion: [] };
+  for (let i = 0; i < poolSource.length; i++) {
+    if (byArch[poolSource[i].archetype]) {
+      byArch[poolSource[i].archetype].push(poolSource[i]);
+    }
+  }
 
   const picks = [];
-  const arches = shuffle(['bulldoze', 'parry', 'demo']);
-  for (let i = 0; i < arches.length && picks.length < 3; i++) {
-    const pool = shuffle(byArch[arches[i]]);
-    if (pool.length > 0) picks.push(pool[0]);
+  const takeFrom = (arch) => {
+    const list = shuffleArr(byArch[arch]).filter((pk) => !picks.some((p) => p.id === pk.id));
+    if (list.length > 0) {
+      picks.push(list[0]);
+      return true;
+    }
+    return false;
+  };
+
+  // 1. If a Purple-Gold Dual-Archetype Fusion perk is unlocked, showcase 1 slot (guaranteed on ST-03+ or 65%!)
+  if (byArch.fusion.length > 0 && (state.stationIndex >= 2 || Math.random() < 0.65)) {
+    takeFrom('fusion');
   }
+
+  // 2. Wildcard Station Tech perks appear frequently (~55% chance per draft) to break rigid 3-way builds!
+  if (picks.length < 3 && byArch.tech.length > 0 && Math.random() < 0.55) {
+    takeFrom('tech');
+  }
+
+  // 3. Fill remaining slots from shuffled core archetypes (varied mixes instead of rigid fixed 1-1-1!)
+  const coreOrder = shuffleArr(['bulldoze', 'parry', 'demo']);
+  for (let i = 0; i < coreOrder.length && picks.length < 3; i++) {
+    takeFrom(coreOrder[i]);
+  }
+
+  // 4. Fallback if still < 3
   if (picks.length < 3) {
-    const rest = shuffle(unowned.filter((pk) => !picks.some((p) => p.id === pk.id)));
+    const rest = shuffleArr(eligible.filter((pk) => !picks.some((p) => p.id === pk.id)));
     while (picks.length < 3 && rest.length > 0) {
       picks.push(rest.shift());
     }
+  }
+
+  return picks;
+}
+
+export function openDraft(state, context) {
+  // Pre-roll upcoming station/blitz anomaly so player can COUNTER-DRAFT their perk strategically!
+  if (
+    context === 'station_next' ||
+    context === 'bonus_draft' ||
+    context === 'bonus_blitz_mid' ||
+    context === 'blitz_start' ||
+    context === 'blitz_mid'
+  ) {
+    if (!state.nextAnomalyId) {
+      state.nextAnomalyId = pickRandomAnomalyId(state.anomalyId);
+    }
+  }
+
+  const picks = buildDraftChoices(state);
+  if (picks.length === 0) {
+    finishDraftFallback(state, context);
+    return;
   }
 
   state.draftChoices = picks;
@@ -675,8 +899,22 @@ export function openDraft(state, context) {
   state.screen = 'draft';
 }
 
+export function rerollDraft(state) {
+  if (state.screen !== 'draft' || (state.draftRerollsLeft || 0) <= 0) return false;
+  const prevIds = new Set(state.draftChoices.map((pk) => pk.id));
+  const nextPicks = buildDraftChoices(state, prevIds);
+  if (nextPicks.length === 0) return false;
+  state.draftRerollsLeft -= 1;
+  state.draftChoices = nextPicks;
+  return true;
+}
+
 function finishDraftFallback(state, context) {
-  if (context === 'station_next') {
+  if (context === 'bonus_draft') {
+    openDraft(state, 'station_next');
+  } else if (context === 'bonus_blitz_mid') {
+    openDraft(state, 'blitz_mid');
+  } else if (context === 'station_next') {
     loadStation(state, state.stationIndex + 1);
   } else {
     state.screen = 'playing';
@@ -693,7 +931,12 @@ export function applyPerkChoice(state, choiceIdx) {
   state.draftChoices = [];
   state.draftContext = null;
 
-  if (ctx === 'station_next') {
+  if (ctx === 'bonus_draft') {
+    // Free Bonus Perk earned from catching the Golden Fare-Dodger -> proceed straight into normal Station Draft!
+    openDraft(state, 'station_next');
+  } else if (ctx === 'bonus_blitz_mid') {
+    openDraft(state, 'blitz_mid');
+  } else if (ctx === 'station_next') {
     loadStation(state, state.stationIndex + 1);
   } else if (ctx === 'blitz_start') {
     const anom = state.nextAnomalyId;
@@ -782,10 +1025,18 @@ export function spawnEnemy(state, kind, rawX, rawY) {
   const { x, y } = findNonOverlappingPos(state, rawX, rawY, def.r, 16);
 
   const enragedStart = Boolean(def.isBoss && hasHardPact(state, 'boss_enraged'));
-  const bossArmorBonus = def.isBoss && hasHardPact(state, 'heavy_armor') ? 2 : 0;
+  const bossArmorBonus =
+    def.isBoss && hasHardPact(state, 'heavy_armor')
+      ? def.kind === 'boss_champagne_king'
+        ? 3
+        : 2
+      : 0;
   const baseArmor =
-    (enragedStart && def.kind === 'boss_luggage_tower' ? T.BOSS_P2_ARMOR : def.armor || 0) +
-    bossArmorBonus;
+    (enragedStart && def.kind === 'boss_luggage_tower'
+      ? T.BOSS_P2_ARMOR
+      : enragedStart && def.kind === 'boss_champagne_king'
+      ? T.CHAMPAGNE_BOSS_ARMOR_P2
+      : def.armor || 0) + bossArmorBonus;
   if (enragedStart && def.kind === 'boss_luggage_tower') {
     state.bossHazardTargetX = T.WALL_PAD + T.BOSS_P2_HAZARD_WIDTH;
   }
@@ -796,6 +1047,7 @@ export function spawnEnemy(state, kind, rawX, rawY) {
     isBoss: Boolean(def.isBoss),
     isMidBoss: Boolean(def.isMidBoss),
     isUmbrellaBoss: Boolean(def.isUmbrellaBoss),
+    isChampagneBoss: Boolean(def.isChampagneBoss),
     umbrellaGuardActive: false,
     x,
     y,
@@ -850,6 +1102,9 @@ export function spawnEnemy(state, kind, rawX, rawY) {
     canBoosted: false,
     stunTimer: 0,
     rallyBuffTimer: 0, // megaphone_caller speed & attack frenzy buff!
+    ojisanEnraged: false, // grumpy_ojisan enraged counter state!
+    ojisanCounterCooldown: 0,
+    zigzagPhase: (state.nextId * 1.7) % (Math.PI * 2),
     wallSplatCooldown: 0,
     hitFlashTimer: 0,
     squashX: 1,

@@ -49,7 +49,11 @@ export function createVfx() {
     // Live Stationmaster Radio Reaction Manga Panel (bottom-left pop-in) & Physical Panel-Border Cracks (破框裂痕!)
     radioPanel: null,
     radioCooldown: 0,
-    billMilestoneShown: false,
+    lastRadioLine: '',
+    billMilestoneTier: 0,
+    comboMilestoneTier: 0,
+    lowHpRadioShown: false,
+    stationRadioKey: '',
     borderCracks: [],
 
     // 0.85s Train-Door Slam Manga Wipe Transition (站台 <-> 疾驰车厢无缝过场!)
@@ -114,7 +118,11 @@ export function resetVfx(vfx) {
   vfx.mangaPanelCooldown = 0;
   vfx.radioPanel = null;
   vfx.radioCooldown = 0;
-  vfx.billMilestoneShown = false;
+  vfx.lastRadioLine = '';
+  vfx.billMilestoneTier = 0;
+  vfx.comboMilestoneTier = 0;
+  vfx.lowHpRadioShown = false;
+  vfx.stationRadioKey = '';
   vfx.borderCracks.length = 0;
   vfx.stageTransition = null;
   vfx.decals.length = 0;
@@ -174,17 +182,28 @@ function triggerMangaPanel(vfx, kind, title, sub, accent = COLORS.yellow, force 
   vfx.mangaPanelCooldown = force ? 0.32 : 0.72;
 }
 
-function triggerRadioPanel(vfx, audio, mood, line, sub, force = false) {
+function pickRadioLine(vfx, lines) {
+  if (!lines || lines.length === 0) return '';
+  if (lines.length === 1) return lines[0];
+  const pool = lines.filter((l) => l !== vfx.lastRadioLine);
+  const src = pool.length > 0 ? pool : lines;
+  return src[Math.floor(Math.random() * src.length)];
+}
+
+function triggerRadioPanel(vfx, audio, mood, lineOrLines, sub, force = false) {
   if (!force && vfx.radioCooldown > 0) return;
+  const line = Array.isArray(lineOrLines) ? pickRadioLine(vfx, lineOrLines) : lineOrLines;
+  if (!line) return;
+  vfx.lastRadioLine = line;
   if (audio && audio.playRadioBlip) audio.playRadioBlip();
   vfx.radioPanel = {
-    mood, // 'panic' | 'shock' | 'hype' | 'warn'
+    mood, // 'panic' | 'shock' | 'hype' | 'warn' | 'gruff'
     line,
-    sub,
+    sub: sub || '站长无线电',
     timer: 2.35,
     duration: 2.35,
   };
-  vfx.radioCooldown = force ? 1.0 : 2.8;
+  vfx.radioCooldown = force ? 1.5 : 6.0;
 }
 
 export function triggerStageTransition(vfx, kind = 'to_train') {
@@ -523,8 +542,13 @@ export function consumeSimEvents(vfx, events, audio, state) {
           else if (ev.kind === 'luggage_blocker') spawnSpeechBubble(vfx, '别挤!!', ev.x, ev.y - 58, '#090A0D');
           else if (ev.kind === 'can_tosser') spawnSpeechBubble(vfx, '喝一杯啊!!', ev.x, ev.y - 56, COLORS.magenta);
           else if (ev.kind === 'megaphone_caller') spawnSpeechBubble(vfx, '快上车!! 挤进去!!', ev.x, ev.y - 60, COLORS.yellow);
+          else if (ev.kind === 'linked_drunks') spawnSpeechBubble(vfx, '哥俩好!! 别挤!!', ev.x, ev.y - 60, COLORS.magenta);
+          else if (ev.kind === 'flash_streamer') spawnSpeechBubble(vfx, '茄子~ 打卡!!', ev.x, ev.y - 62, COLORS.cyan);
+          else if (ev.kind === 'grumpy_ojisan') spawnSpeechBubble(vfx, '邪魔だ!!', ev.x, ev.y - 60, COLORS.magenta);
+          else if (ev.kind === 'shoulder_checker') spawnSpeechBubble(vfx, '让开点!!', ev.x, ev.y - 58, COLORS.yellow);
           else if (ev.kind === 'boss_umbrella_ronin') spawnSpeechBubble(vfx, '暴雨居合!!', ev.x, ev.y - 76, COLORS.cyan);
           else if (ev.kind === 'boss_drunk_chief') spawnSpeechBubble(vfx, '再来一杯!!', ev.x, ev.y - 76, COLORS.magenta);
+          else if (ev.kind === 'boss_champagne_king') spawnSpeechBubble(vfx, '今晚终电我包场!!', ev.x, ev.y - 84, COLORS.yellow);
           else if (ev.kind === 'boss_luggage_tower') spawnSpeechBubble(vfx, '别挡路!!', ev.x, ev.y - 106, COLORS.magenta);
         }
         break;
@@ -684,8 +708,11 @@ export function consumeSimEvents(vfx, events, audio, state) {
             vfx,
             audio,
             'shock',
-            `「你把 ${ev.count} 个乘客揉成一团了啊喂!!」`,
-            '站长无线电 · 惊掉下巴',
+            [
+              `「${ev.count} 个人揉成一团了啊喂!!」`,
+              `「快快快，趁没散架赶紧塞进去!!」`,
+            ],
+            '站长无线电',
             ev.count >= 4
           );
         }
@@ -853,35 +880,40 @@ export function consumeSimEvents(vfx, events, audio, state) {
         if (bCount >= 2) {
           triggerMangaPanel(vfx, 'door_clamp', `${bCount}連押込!!`, '人肉巨球 · 一击灌门!!', COLORS.yellow, true);
         }
-        spawnSparks(vfx, ev.x - 6, ev.y, 14 + bCount * 4, COLORS.cyan, -1, 0, 2.2, 180, 460);
-        spawnSparks(vfx, ev.x - 6, ev.y, 10 + bCount * 3, COLORS.yellow, -1, 0, 2.2, 140, 380);
-        spawnPolyBurst(vfx, ev.x - 16, ev.y, 76 + bCount * 16, [COLORS.cyan, COLORS.yellow, COLORS.magenta], 7 + bCount);
+        const leftSide = Boolean(ev.leftSide);
+        const sparkDir = leftSide ? 1 : -1;
+        const textX = leftSide ? ev.x + 115 : ev.x - 94;
+        const sfxX = leftSide ? ev.x + 74 : ev.x - 64;
+        spawnSparks(vfx, ev.x + sparkDir * 6, ev.y, 14 + bCount * 4, COLORS.cyan, sparkDir, 0, 2.2, 180, 460);
+        spawnSparks(vfx, ev.x + sparkDir * 6, ev.y, 10 + bCount * 3, COLORS.yellow, sparkDir, 0, 2.2, 140, 380);
+        spawnPolyBurst(vfx, ev.x + sparkDir * 16, ev.y, 76 + bCount * 16, [COLORS.cyan, COLORS.yellow, COLORS.magenta], 7 + bCount);
         spawnComicText(
           vfx,
           bCount >= 2 ? `一撃満員・${bCount}連押込!!` : '塞门成功!!',
-          ev.x - 94,
+          textX,
           ev.y - 14,
           bCount >= 2 ? COLORS.yellow : COLORS.cyan,
           bCount >= 2 ? 1.54 : 1.32
         );
-        spawnComicText(vfx, 'バタン!', ev.x - 64, ev.y + 20, COLORS.yellow, 0.96);
+        spawnComicText(vfx, 'バタン!', sfxX, ev.y + 20, COLORS.yellow, 0.96);
         if (ev.isBoss) {
           audio.playBossFinisher();
           triggerHitstop(vfx, 130);
           vfx.slowMoTimer = 0.85;
-          triggerZoomPunch(vfx, 0.14, ev.x - 60, ev.y);
+          triggerZoomPunch(vfx, 0.14, leftSide ? ev.x + 60 : ev.x - 60, ev.y);
           vfx.invertFrames = 3;
           vfx.bossKoGhost = {
-            x: ev.x - 18,
+            x: leftSide ? ev.x + 18 : ev.x - 18,
             y: ev.y,
             z: 24,
-            vx: 140,
+            vx: leftSide ? -140 : 140,
             vy: -40,
             vz: 160,
             rot: 0,
-            spin: 7.5,
+            spin: leftSide ? -7.5 : 7.5,
             kind: ev.kind || 'boss_luggage_tower',
             isUmbrellaBoss: ev.kind === 'boss_umbrella_ronin',
+            isChampagneBoss: ev.kind === 'boss_champagne_king',
             isMidBoss: Boolean(ev.isMidBoss),
             life: 1.05,
             maxLife: 1.05,
@@ -893,6 +925,8 @@ export function consumeSimEvents(vfx, events, audio, state) {
                 ? '暴雨巨伞剑豪 · 强制关门塞入!!'
                 : ev.kind === 'boss_drunk_chief'
                 ? '末班醉酒课长 · 强制关门塞入!!'
+                : ev.kind === 'boss_champagne_king'
+                ? '歌舞伎町香槟塔夜王 · 强行塞进终电!!'
                 : '黄金周返乡巨汉 · 终电完封!!',
             timer: 1.25,
             duration: 1.25,
@@ -941,7 +975,17 @@ export function consumeSimEvents(vfx, events, audio, state) {
           1.22
         );
         if (ev.clutch) {
-          triggerRadioPanel(vfx, audio, 'hype', '「压哨 0 秒误差!! 干得漂亮!!」', '站长无线电 · 热血沸腾', true);
+          triggerRadioPanel(
+            vfx,
+            audio,
+            'hype',
+            [
+              '「压哨准点!! 明儿给你加五十块时薪!!」',
+              '「门合上了!! 零秒误差，干得漂亮!!」',
+            ],
+            '站长无线电 · 准点发车',
+            true
+          );
         }
         break;
       }
@@ -958,7 +1002,17 @@ export function consumeSimEvents(vfx, events, audio, state) {
         vfx.flashColor = COLORS.magenta;
         vfx.flashAlpha = 0.2;
         spawnComicText(vfx, `遅延 +${ev.count}分!! 列车晚点驶离`, T.WORLD_W * 0.5, 185, COLORS.magenta, 1.24);
-        triggerRadioPanel(vfx, audio, 'panic', '「晚点了!! 本部电话被打爆了!!」', '站长无线电 · 狂飙冷汗', true);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'panic',
+          [
+            '「晚点了!! 本部电话响个没完啊!!」',
+            '「延迟加一分……明天又要写检讨了。」',
+          ],
+          '站长无线电 · 晚点警报',
+          true
+        );
         break;
       }
 
@@ -967,23 +1021,196 @@ export function consumeSimEvents(vfx, events, audio, state) {
         vfx.decals.length = 0;
         vfx.borderCracks.length = 0;
         triggerStageTransition(vfx, 'to_train');
-        triggerRadioPanel(vfx, audio, 'warn', '「已发车!! 抓紧扶手准备急刹!!」', '疾驰车厢 · 12 秒突围奖励段', true);
+        const subMap = {
+          fare_dodger: '「抓到那个逃票的，多给你批一张条!!」',
+          drunk_party: '「这帮忘年会醉鬼把过道全堵死了!!」',
+          tunnel_blackout: '「进隧道停电了，留神暗处!!」',
+          pinball_brake: '「抓稳扶手，这趟车刹车不太灵!!」',
+        };
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'warn',
+          subMap[ev.eventId] || '「发车了!! 抓稳扶手准备急刹!!」',
+          '乘务无线电 · 车厢突围',
+          true
+        );
         break;
       }
 
       case 'train_brake_warn': {
         audio.playExpressWhistle();
-        triggerRadioPanel(vfx, audio, 'warn', '「⚠ 紧急制动!! 全员向右甩尾!!」', '乘务广播 · 顺势把怪踹出贯通门!', true);
+        const rev = (ev.dir || 1) < 0;
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'warn',
+          rev ? '「⚠ 急加速反冲!! 站稳!!」' : '「⚠ 急刹车!! 顺势往右踹!!」',
+          '乘务广播',
+          true
+        );
         break;
       }
 
       case 'train_brake_active': {
         audio.playBrakeScreech();
+        const dir = ev.dir || 1;
+        triggerShake(vfx, 12, dir, 0);
+        spawnDustPuffs(vfx, dir > 0 ? 260 : 680, 342, dir, 0, 10, COLORS.yellow);
+        spawnSparks(vfx, 220, 184, 14, COLORS.yellow, dir, 0.2, 0.8, 260, 620);
+        spawnSparks(vfx, 220, 500, 14, COLORS.yellow, dir, -0.2, 0.8, 260, 620);
+        spawnComicText(
+          vfx,
+          dir < 0 ? 'ギュゥゥッ!! 反向急加速!!' : 'キィィィッ!! 急ブレーキ!!',
+          T.WORLD_W * 0.5,
+          215,
+          dir < 0 ? '#22D98A' : COLORS.yellow,
+          1.28
+        );
+        break;
+      }
+
+      case 'luggage_rack_drop': {
+        audio.playShieldBlock();
+        spawnComicText(vfx, '行李架震落!!', T.WORLD_W * 0.5, 250, COLORS.yellow, 0.95);
+        break;
+      }
+
+      case 'car_window_crack': {
+        audio.playGlassShatter();
+        spawnSparks(vfx, ev.x, ev.y, 12, COLORS.cyan, 0, 0, Math.PI * 2, 120, 320);
+        spawnComicText(vfx, 'パリン! 车窗+¥4万', ev.x, ev.y - 16, COLORS.cyan, 0.95);
+        break;
+      }
+
+      case 'pinball_pole_hit': {
+        audio.playParrySuccess();
+        triggerShake(vfx, 7, 1, 0);
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 14,
+          maxR: 72,
+          color: '#22D98A',
+          lineWidth: 6,
+          life: 0.2,
+          maxLife: 0.2,
+        });
+        spawnSparks(vfx, ev.x, ev.y - 20, 16, COLORS.yellow, 0, 0, Math.PI * 2, 180, 440);
+        spawnComicText(vfx, 'DING!! ×1.35', ev.x, ev.y - 46, '#22D98A', 1.12);
+        break;
+      }
+
+      case 'golden_dodger_caught': {
+        audio.playBossFinisher();
+        triggerHitstop(vfx, 120);
         triggerShake(vfx, 12, 1, 0);
-        spawnDustPuffs(vfx, 260, 342, 1, 0, 10, COLORS.yellow);
-        spawnSparks(vfx, 220, 184, 14, COLORS.yellow, 1, 0.2, 0.8, 260, 620);
-        spawnSparks(vfx, 220, 500, 14, COLORS.yellow, 1, -0.2, 0.8, 260, 620);
-        spawnComicText(vfx, 'キィィィッ!! 急ブレーキ!!', T.WORLD_W * 0.5, 215, COLORS.yellow, 1.28);
+        vfx.flashColor = COLORS.yellow;
+        vfx.flashAlpha = 0.32;
+        spawnPolyBurst(vfx, ev.x - 24, ev.y, 120, [COLORS.yellow, '#FFFFFF', COLORS.cyan], 12);
+        spawnComicText(vfx, '🎫 捕获逃票客!! 免费批条+满气!!', T.WORLD_W * 0.5, 235, COLORS.yellow, 1.38);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'hype',
+          [
+            '「抓到逃票的了!! 多给你批一张条!!」',
+            '「总算逮住这小子了!! 额外赏你一张批条!!」',
+          ],
+          '站长无线电',
+          true
+        );
+        break;
+      }
+
+      case 'just_dodge': {
+        audio.playParrySuccess();
+        triggerHitstop(vfx, 55);
+        vfx.flashColor = COLORS.cyan;
+        vfx.flashAlpha = 0.16;
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 18,
+          maxR: 135,
+          color: COLORS.cyan,
+          lineWidth: 7,
+          life: 0.26,
+          maxLife: 0.26,
+        });
+        spawnSparks(vfx, ev.x, ev.y - 14, 16, COLORS.cyan, 0, 0, Math.PI * 2, 160, 380);
+        spawnComicText(vfx, '擦身極意!!', ev.x, ev.y - 42, COLORS.cyan, 1.25);
+        break;
+      }
+
+      case 'barehand_catch': {
+        audio.playParrySuccess();
+        triggerHitstop(vfx, 75);
+        triggerShake(vfx, 9, ev.dirX || 1, ev.dirY || 0);
+        spawnPolyBurst(vfx, ev.x, ev.y, 76, ['#22D98A', COLORS.yellow, COLORS.cyan], 7);
+        spawnComicText(vfx, '空手接白刃!!', ev.x, ev.y - 36, '#22D98A', 1.22);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'shock',
+          '「空手接住砸回去了?! 你小子以前练过吧!!」',
+          '站长无线电',
+          false
+        );
+        break;
+      }
+
+      case 'wall_slam_wave': {
+        audio.playHeavyHit();
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 18,
+          maxR: 125,
+          color: COLORS.yellow,
+          lineWidth: 6,
+          life: 0.22,
+          maxLife: 0.22,
+        });
+        spawnComicText(vfx, '霸王壁咚!!', ev.x, ev.y - 34, COLORS.yellow, 1.15);
+        break;
+      }
+
+      case 'bill_talisman_cast': {
+        audio.playGlassShatter();
+        spawnSparks(vfx, ev.x, ev.y - 16, 10, COLORS.yellow, 0, 0, Math.PI * 2, 120, 280);
+        spawnComicText(vfx, `索赔符 ×${ev.count || 1}!`, ev.x, ev.y - 46, COLORS.yellow, 0.96);
+        break;
+      }
+
+      case 'shard_burst': {
+        audio.playGlassShatter();
+        spawnSparks(vfx, ev.x, ev.y - 10, 14, COLORS.cyan, 0, 0, Math.PI * 2, 160, 420);
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 12,
+          maxR: 84,
+          color: COLORS.cyan,
+          lineWidth: 4.5,
+          life: 0.18,
+          maxLife: 0.18,
+        });
+        break;
+      }
+
+      case 'clash_dynamo_arc': {
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 14,
+          maxR: 96,
+          color: COLORS.cyan,
+          lineWidth: 4,
+          life: 0.16,
+          maxLife: 0.16,
+        });
+        spawnSparks(vfx, ev.x, ev.y - 12, 8, COLORS.magenta, 0, 0, Math.PI * 2, 140, 320);
         break;
       }
 
@@ -1192,7 +1419,17 @@ export function consumeSimEvents(vfx, events, audio, state) {
         spawnSparks(vfx, ev.x + ev.dirX * 30, ev.y + ev.dirY * 30, 18, COLORS.cyan, ev.dirX, ev.dirY, 1.4, 180, 500);
         spawnSparks(vfx, ev.x + ev.dirX * 30, ev.y + ev.dirY * 30, 12, COLORS.yellow, ev.dirX, ev.dirY, 1.2, 220, 540);
         spawnComicText(vfx, 'ドッゴォン!!', ev.x + ev.dirX * 42, ev.y + ev.dirY * 42 - 18, COLORS.cyan, 1.3);
-        triggerRadioPanel(vfx, audio, 'panic', '「那台贩卖机才刚回本啊!! 赔钱!!」', '站长无线电 · 血压飙升', false);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'panic',
+          [
+            '「喂!! 那台贩卖机才刚回本啊!!」',
+            '「满地易拉罐待会儿谁来扫啊!!」',
+          ],
+          '站长无线电',
+          false
+        );
         break;
       }
 
@@ -1368,6 +1605,193 @@ export function consumeSimEvents(vfx, events, audio, state) {
         break;
       }
 
+      case 'ojisan_enrage': {
+        audio.playBossPhase2();
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 12,
+          maxR: 78,
+          color: COLORS.magenta,
+          lineWidth: 5,
+          life: 0.28,
+          maxLife: 0.28,
+        });
+        spawnComicText(vfx, '💢 红温反击!!', ev.x, ev.y - 54, COLORS.magenta, 1.22);
+        break;
+      }
+
+      case 'camera_flash': {
+        audio.playGlassShatter();
+        spawnSparks(vfx, ev.x, ev.y - 24, 10, COLORS.yellow, ev.dirX, ev.dirY, 0.7, 180, 420);
+        spawnComicText(vfx, 'パシャッ!!', ev.x, ev.y - 54, COLORS.cyan, 1.05);
+        break;
+      }
+
+      case 'flash_reflect': {
+        audio.playParrySuccess();
+        triggerHitstop(vfx, 75);
+        triggerShake(vfx, 9, ev.dirX, ev.dirY);
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 18,
+          maxR: 220,
+          color: COLORS.yellow,
+          lineWidth: 7,
+          life: 0.32,
+          maxLife: 0.32,
+        });
+        spawnComicText(vfx, '📸 强光反闪!! 群体致盲!!', ev.x, ev.y - 58, COLORS.yellow, 1.32);
+        break;
+      }
+
+      case 'player_blinded': {
+        audio.playPlayerHurt();
+        triggerShake(vfx, 6, 0, -1);
+        spawnComicText(vfx, '目眩!!', ev.x, ev.y - 54, COLORS.yellow, 1.15);
+        break;
+      }
+
+      case 'champagne_cork_pop': {
+        audio.playCrateExplode();
+        spawnSparks(vfx, ev.x, ev.y - 24, 12, COLORS.yellow, 1, 0, Math.PI, 150, 380);
+        spawnComicText(vfx, 'ポンッ!! 开瓶!!', ev.x, ev.y - 68, COLORS.yellow, 1.15);
+        break;
+      }
+
+      case 'champagne_tier_break': {
+        audio.playGlassShatter();
+        triggerHitstop(vfx, 80);
+        triggerShake(vfx, 11, 1, 0);
+        spawnPolyBurst(vfx, ev.x, ev.y - 20, 76, [COLORS.yellow, COLORS.magenta, '#FFFFFF'], 9);
+        spawnComicText(
+          vfx,
+          `★ 碎塔 +¥${(ev.bill || 500000).toLocaleString('en-US')}!!`,
+          ev.x,
+          ev.y - 74,
+          COLORS.yellow,
+          1.36
+        );
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'panic',
+          [
+            '「五十万一层啊!! 轻点砸行不行!!」',
+            '「财务科长刚才直接昏过去了!!」',
+            '「算了，这账单我干到退休都还不完……」',
+          ],
+          '站长无线电',
+          true
+        );
+        break;
+      }
+
+      case 'track_switch_hint': {
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'gruff',
+          '「别碰左上角那个老道岔啊，砸歪了真要开去新宿的。」',
+          '站长无线电',
+          false
+        );
+        break;
+      }
+
+      case 'track_switch_hit': {
+        audio.playShieldBlock();
+        triggerShake(vfx, 6, ev.dirX, ev.dirY);
+        spawnSparks(vfx, ev.x, ev.y, 10, COLORS.yellow, -ev.dirX, -ev.dirY, 1.2, 160, 360);
+        spawnComicText(vfx, 'ガキン!! 道岔松动!', ev.x + 28, ev.y - 34, COLORS.yellow, 1.1);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'warn',
+          '「喂!! 冒火花了!! 别真给砸歪了!!」',
+          '站长无线电',
+          true
+        );
+        break;
+      }
+
+      case 'boss_armor_recover': {
+        audio.playBossPhase2();
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 18,
+          maxR: 92,
+          color: COLORS.yellow,
+          lineWidth: 5,
+          life: 0.3,
+          maxLife: 0.3,
+        });
+        spawnComicText(vfx, '护甲重装!!', ev.x, ev.y - 68, COLORS.yellow, 1.18);
+        break;
+      }
+
+      case 'track_switch_smashed': {
+        audio.playUltCutin();
+        triggerHitstop(vfx, 110);
+        triggerShake(vfx, 14, 1, 0);
+        vfx.invertFrames = 2;
+        spawnPolyBurst(vfx, ev.x, ev.y, 92, [COLORS.magenta, COLORS.yellow, COLORS.cyan], 10);
+        spawnComicText(vfx, '🔀 道岔砸歪!! 改道新宿线!!', ev.x + 90, ev.y - 34, COLORS.magenta, 1.45);
+        triggerMangaPanel(vfx, 'color_clash', '強制転線!!', '改道湘南新宿线 · 直冲歌舞伎町!!', COLORS.magenta, true);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'panic',
+          '「完了!! 道岔砸歪了，直奔新宿歌舞伎町去了啊!!」',
+          '站长无线电 · 强制改道',
+          true
+        );
+        break;
+      }
+
+      case 'left_express_warn': {
+        audio.playExpressWhistle();
+        spawnComicText(vfx, '⚠ 左侧特急进站 · 塞左门双倍!!', 210, 148, COLORS.yellow, 1.12);
+        break;
+      }
+
+      case 'left_express_dock': {
+        audio.playStationClear();
+        spawnComicText(vfx, '◀ 左侧特急停靠! 快塞人!!', 210, 180, COLORS.cyan, 1.22);
+        break;
+      }
+
+      case 'left_express_depart': {
+        audio.playExpressWhoosh();
+        break;
+      }
+
+      case 'left_door_ko': {
+        audio.playDoorKO();
+        triggerHitstop(vfx, T.HITSTOP_DOOR_KO_MS);
+        triggerShake(vfx, 10, -1, 0);
+        vfx.flashColor = COLORS.yellow;
+        vfx.flashAlpha = 0.16;
+        spawnBlackFlash(vfx, ev.x + 18, ev.y, COLORS.yellow, 5, 110);
+        spawnPolyBurst(vfx, ev.x + 24, ev.y, 84, [COLORS.yellow, COLORS.magenta, COLORS.cyan], 8);
+        spawnComicText(vfx, `◀ 特急×2 押込完了!!`, ev.x + 115, ev.y - 14, COLORS.yellow, 1.42);
+        triggerMangaPanel(vfx, 'door_clamp', '特急×2!!', '左门快车 · 双倍上车账单!!', COLORS.yellow, true);
+        triggerRadioPanel(
+          vfx,
+          audio,
+          'hype',
+          [
+            '「左门也塞进去了?! 特急司机在麦里骂人呢!!」',
+            '「管他坐没坐错车，准点就行!!」',
+          ],
+          '站长无线电',
+          false
+        );
+        break;
+      }
+
       case 'projectile_parry': {
         audio.playChainHit(ev.combo || 1);
         spawnSparks(vfx, ev.x, ev.y, 8, COLORS.yellow, ev.dirX, ev.dirY, 1.8, 160, 380);
@@ -1487,6 +1911,8 @@ export function consumeSimEvents(vfx, events, audio, state) {
             ? '集中豪雨!!'
             : ev.kind === 'boss_drunk_chief'
             ? '酒疯暴走!!'
+            : ev.kind === 'boss_champagne_king'
+            ? 'ALL CALL!! 黄金香槟塔!!'
             : '车门即将关闭!!';
         spawnComicText(vfx, p2Word, T.WORLD_W * 0.5, 220, COLORS.yellow, 1.5);
         break;
@@ -1519,25 +1945,36 @@ export function consumeSimEvents(vfx, events, audio, state) {
 
       case 'boss_door_clamp': {
         audio.playBossDoorClamp();
+        const leftClamp = Boolean(ev.leftSide);
+        const cDir = leftClamp ? 1 : -1;
         triggerHitstop(vfx, 120);
-        triggerShake(vfx, 13, 1, 0);
-        triggerZoomPunch(vfx, 0.062, ev.x - 40, ev.y);
+        triggerShake(vfx, 13, -cDir, 0);
+        triggerZoomPunch(vfx, 0.062, ev.x + cDir * 40, ev.y);
         vfx.doorSlamTimer = 0.5;
-        vfx.flashColor = COLORS.cyan;
+        vfx.flashColor = leftClamp ? COLORS.yellow : COLORS.cyan;
         vfx.flashAlpha = 0.28;
         vfx.stationDoorKOs += 1;
-        vfx.squishedPassengers.push({
-          bayIndex: ev.y < 260 ? 0 : ev.y < 430 ? 1 : 2,
-          slot: 50,
-          isMidBoss: true,
-          isBoss: true,
-          kind: 'boss_drunk_chief',
-          popTimer: 0.35,
-        });
-        spawnSparks(vfx, ev.x - 10, ev.y, 24, COLORS.cyan, -1, 0, 2.2, 220, 560);
-        spawnSparks(vfx, ev.x - 10, ev.y, 16, COLORS.yellow, -1, 0, 2.2, 180, 480);
+        if (!leftClamp) {
+          vfx.squishedPassengers.push({
+            bayIndex: ev.y < 260 ? 0 : ev.y < 430 ? 1 : 2,
+            slot: 50,
+            isMidBoss: Boolean(ev.isMidBoss),
+            isBoss: true,
+            kind: ev.kind || 'boss_drunk_chief',
+            popTimer: 0.35,
+          });
+        }
+        spawnSparks(vfx, ev.x + cDir * 10, ev.y, 24, COLORS.cyan, cDir, 0, 2.2, 220, 560);
+        spawnSparks(vfx, ev.x + cDir * 10, ev.y, 16, COLORS.yellow, cDir, 0, 2.2, 180, 480);
         const dmgVal = ev.damage || T.BOSS_DOOR_CLAMP_DAMAGE;
-        spawnComicText(vfx, `夹门重创!! -${dmgVal}`, ev.x - 115, ev.y - 18, COLORS.yellow, 1.45);
+        spawnComicText(
+          vfx,
+          leftClamp ? `急行夹门!! -${dmgVal}` : `夹门重创!! -${dmgVal}`,
+          leftClamp ? ev.x + 115 : ev.x - 115,
+          ev.y - 18,
+          COLORS.yellow,
+          1.45
+        );
         break;
       }
 
@@ -1644,6 +2081,7 @@ export function consumeSimEvents(vfx, events, audio, state) {
           spin: (ev.dirX || 1) >= 0 ? 8.5 : -8.5,
           kind: ev.kind || 'boss_luggage_tower',
           isUmbrellaBoss: ev.kind === 'boss_umbrella_ronin',
+          isChampagneBoss: ev.kind === 'boss_champagne_king',
           isMidBoss: Boolean(ev.isMidBoss),
           life: 1.05,
           maxLife: 1.05,
@@ -1655,6 +2093,8 @@ export function consumeSimEvents(vfx, events, audio, state) {
               ? '暴雨 · 透明巨伞剑豪 击破!!'
               : ev.kind === 'boss_drunk_chief'
               ? '暴走 · 末班醉酒课长 击退!!'
+              : ev.kind === 'boss_champagne_king'
+              ? '歌舞伎町 · 香槟塔夜王 破产击破!!'
               : '暴走 · 黄金周返乡巨汉 击破!!',
           timer: 1.25,
           duration: 1.25,
@@ -1683,15 +2123,17 @@ export function consumeSimEvents(vfx, events, audio, state) {
     }
   }
 
-  // Emit continuous upright dash afterimage while dashing (B&W ink normally, CMY tricolor in Color Clash!)
+  // Emit continuous upright dash afterimage while dashing (Black ink on daylight, Pure White in Sin City Night Branch, CMY tricolor in Color Clash!)
   if (state && state.player.action === 'dash' && Math.random() < 0.65) {
     const cmy = [COLORS.cyan, COLORS.magenta, COLORS.yellow];
+    const nightBranch =
+      state.mode === 'mainline' && state.route === 'shinjuku' && (state.stationIndex || 0) >= 4;
     vfx.afterimages.push({
       x: state.player.x,
       y: state.player.y,
       faceX: state.player.aimX < -0.05 ? -1 : 1,
       r: state.player.r,
-      color: colorRush ? cmy[Math.floor(state.time * 40) % 3] : '#090A0D',
+      color: colorRush ? cmy[Math.floor(state.time * 40) % 3] : nightBranch ? '#FAF8F2' : '#090A0D',
       life: 0.18,
       maxLife: 0.18,
     });
@@ -1751,13 +2193,18 @@ export function updateVfx(vfx, rawDt, state = null) {
         duration: 0.95,
         isMidBoss: e.isMidBoss,
         isUmbrellaBoss: Boolean(e.isUmbrellaBoss),
+        isChampagneBoss: Boolean(e.isChampagneBoss),
         title: e.isUmbrellaBoss
           ? '暴雨 · 透明巨伞剑豪'
+          : e.isChampagneBoss
+          ? '歌舞伎町 · 香槟塔夜王'
           : e.isMidBoss
           ? '暴走 · 末班醉酒课长'
           : '暴走 · 黄金周返乡巨汉',
         sub: e.isUmbrellaBoss
           ? '中 Boss 1 // 透明巨伞居合'
+          : e.isChampagneBoss
+          ? '新宿终极 Boss // 300万黄金香槟塔'
           : e.isMidBoss
           ? '中 Boss 2 // 醉汉拦路'
           : '终极 Boss // 黄金周行李修罗',
@@ -1903,9 +2350,65 @@ export function updateVfx(vfx, rawDt, state = null) {
       vfx.radioPanel = null;
     }
   }
-  if (!vfx.billMilestoneShown && state && state.screen === 'playing' && state.repairBillYen >= 400000) {
-    vfx.billMilestoneShown = true;
-    triggerRadioPanel(vfx, null, 'panic', '「赔偿单破 40 万日元了!! 轻点拆!!」', '站长无线电 · 财务崩溃', false);
+  // Escalating Bill Panic, High-Combo, Secret Shinjuku Arrival & Low-HP Stationmaster Commentary (quiet early, punchy late!)
+  if (state && state.screen === 'playing') {
+    const billTiers = [
+      { yen: 500000, line: '「赔偿单破五十万了，手下留点情啊!!」', sub: '站长无线电' },
+      { yen: 1500000, line: '「一百五十万?! 财务正提着算盘往月台跑呢!!」', sub: '站长无线电' },
+      { yen: 3500000, line: '「三百五十万……辞职信写好了，你随便拆吧。」', sub: '站长无线电' },
+    ];
+    for (let t = vfx.billMilestoneTier || 0; t < billTiers.length; t++) {
+      if (state.repairBillYen >= billTiers[t].yen) {
+        vfx.billMilestoneTier = t + 1;
+        triggerRadioPanel(vfx, null, 'panic', billTiers[t].line, billTiers[t].sub, false);
+        break;
+      }
+    }
+
+    const comboTiers = [
+      { c: 60, line: '「六十连?! 你小子真只拿时薪吗?!」', sub: '站长无线电' },
+      { c: 100, line: '「破百连了……我这站长位子让给你得了!!」', sub: '站长无线电' },
+    ];
+    for (let t = vfx.comboMilestoneTier || 0; t < comboTiers.length; t++) {
+      if (state.comboCount >= comboTiers[t].c) {
+        vfx.comboMilestoneTier = t + 1;
+        triggerRadioPanel(vfx, null, 'hype', comboTiers[t].line, comboTiers[t].sub, false);
+        break;
+      }
+    }
+
+    // Only react to arrival when smashing into the Secret Shinjuku Branch (keeps early stations quiet & crisp!)
+    if (state.mode === 'mainline' && state.stageType === 'platform' && state.stationIntroTimer <= 0.1) {
+      const stKey = `${state.route}_${state.stationIndex}`;
+      if (vfx.stationRadioKey !== stKey) {
+        vfx.stationRadioKey = stKey;
+        vfx.lowHpRadioShown = false;
+        const stLines = {
+          shinjuku_4: ['「开到涩谷十字路口来了?! 趁绿灯把人全推上车!!」', '站长无线电', 'shock'],
+          shinjuku_5: ['「真冲进歌舞伎町了……那捧香槟塔的家伙冲上来了!!」', '站长无线电', 'panic'],
+        };
+        const entry = stLines[stKey];
+        if (entry) {
+          triggerRadioPanel(vfx, null, entry[2], entry[0], entry[1], false);
+        }
+      }
+    }
+
+    // Low-HP Stationmaster Concern (fires once per station when player drops to <= 2 HP)
+    if (!vfx.lowHpRadioShown && state.player && state.player.hp <= 2 && state.player.hp > 0 && !state.godMode) {
+      vfx.lowHpRadioShown = true;
+      const noHeal = Boolean(state.hardMode && state.hardPacts && state.hardPacts.has('no_heal'));
+      triggerRadioPanel(
+        vfx,
+        null,
+        'warn',
+        noHeal
+          ? '「没医保回不了血，架好手套稳住!!」'
+          : '「制服都烂了，快塞五个人回口气!!」',
+        '站长无线电',
+        false
+      );
+    }
   }
 
   // During hitstop, freeze particles/slashes slightly so impact frame pops

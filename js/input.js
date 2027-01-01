@@ -148,6 +148,16 @@ export function createInput(canvas, onFirstGesture) {
     if (k === 'e') return 'KeyE';
     if (k === 'q') return 'KeyQ';
     if (k === 'r') return 'KeyR';
+    if (k === 'z') return 'KeyZ';
+    if (k === 'x') return 'KeyX';
+    if (k === 'c') return 'KeyC';
+    if (k === 'f') return 'KeyF';
+    if (k === 'h') return 'KeyH';
+    if (k === ';' || k === '；') return 'Semicolon';
+    if (k === "'" || k === '‘' || k === '’' || k === ':' || k === '：') return 'Quote';
+    if (k === ',' || k === '，') return 'Comma';
+    if (k === '.' || k === '。') return 'Period';
+    if (k === '/' || k === '、' || k === '？') return 'Slash';
     if (k === ' ') return 'Space';
     return '';
   }
@@ -155,9 +165,10 @@ export function createInput(canvas, onFirstGesture) {
   function onKeyDown(e) {
     notifyGesture();
     const code = resolveKeyCode(e);
-    if (!code) return;
+    const rawKey = e.key || '';
+    if (!code && !rawKey) return;
 
-    // Prevent browser scroll AND stop Chinese/Japanese IME from hijacking WASD/JKL on laptops!
+    // Prevent browser scroll AND stop Chinese/Japanese IME from hijacking WASD/JKL & Sandbox keys!
     if (
       code === 'Space' ||
       code === 'ArrowUp' ||
@@ -172,7 +183,17 @@ export function createInput(canvas, onFirstGesture) {
       code === 'KeyK' ||
       code === 'KeyL' ||
       code === 'KeyE' ||
-      code === 'KeyQ'
+      code === 'KeyQ' ||
+      code === 'KeyZ' ||
+      code === 'KeyX' ||
+      code === 'KeyC' ||
+      code === 'KeyF' ||
+      code === 'KeyH' ||
+      code === 'Semicolon' ||
+      code === 'Quote' ||
+      code === 'Comma' ||
+      code === 'Period' ||
+      code === 'Slash'
     ) {
       e.preventDefault();
     }
@@ -227,6 +248,16 @@ export function createInput(canvas, onFirstGesture) {
       debugActions.push('spawn_megaphone');
     } else if (code === 'BracketRight') {
       debugActions.push('spawn_extinguisher');
+    } else if (code === 'Semicolon' || code === 'KeyZ' || rawKey === ';' || rawKey === '；') {
+      debugActions.push('spawn_linked');
+    } else if (code === 'Quote' || code === 'KeyX' || rawKey === "'" || rawKey === '‘' || rawKey === '’' || rawKey === ':' || rawKey === '：') {
+      debugActions.push('spawn_streamer');
+    } else if (code === 'Comma' || code === 'KeyC' || rawKey === ',' || rawKey === '，') {
+      debugActions.push('spawn_ojisan');
+    } else if (code === 'Period' || code === 'KeyF' || rawKey === '.' || rawKey === '。') {
+      debugActions.push('spawn_checker');
+    } else if (code === 'Slash' || code === 'KeyH' || rawKey === '/' || rawKey === '、') {
+      debugActions.push('spawn_champagne');
     } else if (code === 'Digit0') {
       debugActions.push('cycle_anomaly');
     } else if (code === 'KeyT') {

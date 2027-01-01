@@ -119,6 +119,106 @@ export const ENEMY_DEFS = Object.freeze({
     bodyColor: '#2B2F3A',
     accentColor: '#FFD21E',
   },
+  linked_drunks: {
+    kind: 'linked_drunks',
+    label: '醉酒勾肩双人组',
+    hp: T.LINKED_DRUNKS_HP,
+    r: T.LINKED_DRUNKS_RADIUS,
+    speed: T.LINKED_DRUNKS_SPEED,
+    windupSec: T.LINKED_DRUNKS_WINDUP_SEC,
+    dashSpeed: T.LINKED_DRUNKS_DASH_SPEED,
+    dashSec: T.LINKED_DRUNKS_DASH_SEC,
+    wallStunSec: 0.65,
+    recoverySec: T.LINKED_DRUNKS_RECOVERY_SEC,
+    cooldownSec: T.LINKED_DRUNKS_COOLDOWN_SEC,
+    triggerDist: T.LINKED_DRUNKS_TRIGGER_DIST,
+    damage: 2,
+    bodyColor: '#362D42',
+    accentColor: '#FF2E63',
+  },
+  flash_streamer: {
+    kind: 'flash_streamer',
+    label: '站台打卡闪光党',
+    hp: T.FLASH_STREAMER_HP,
+    r: T.FLASH_STREAMER_RADIUS,
+    speed: T.FLASH_STREAMER_SPEED,
+    windupSec: T.FLASH_WINDUP_SEC,
+    dashSpeed: 0,
+    dashSec: 0.14,
+    wallStunSec: 0,
+    recoverySec: T.FLASH_RECOVERY_SEC,
+    cooldownSec: T.FLASH_COOLDOWN_SEC,
+    triggerDist: T.FLASH_TRIGGER_DIST,
+    bodyColor: '#1E2434',
+    accentColor: '#00D1FF',
+  },
+  grumpy_ojisan: {
+    kind: 'grumpy_ojisan',
+    label: '红温怒鸣老登',
+    hp: T.GRUMPY_OJISAN_HP,
+    r: T.GRUMPY_OJISAN_RADIUS,
+    speed: T.GRUMPY_OJISAN_SPEED,
+    windupSec: T.GRUMPY_WINDUP_SEC,
+    dashSpeed: T.GRUMPY_DASH_SPEED,
+    dashSec: T.GRUMPY_DASH_SEC,
+    wallStunSec: 0.65,
+    recoverySec: T.GRUMPY_RECOVERY_SEC,
+    cooldownSec: T.GRUMPY_COOLDOWN_SEC,
+    triggerDist: T.GRUMPY_TRIGGER_DIST,
+    bodyColor: '#4A3C32',
+    accentColor: '#FF2E63',
+  },
+  shoulder_checker: {
+    kind: 'shoulder_checker',
+    label: '恶意撞肩怪人',
+    hp: T.SHOULDER_CHECKER_HP,
+    r: T.SHOULDER_CHECKER_RADIUS,
+    speed: T.SHOULDER_CHECKER_SPEED,
+    windupSec: T.SHOULDER_WINDUP_SEC,
+    dashSpeed: T.SHOULDER_DASH_SPEED,
+    dashSec: T.SHOULDER_DASH_SEC,
+    wallStunSec: 0.9,
+    recoverySec: T.SHOULDER_RECOVERY_SEC,
+    cooldownSec: T.SHOULDER_COOLDOWN_SEC,
+    triggerDist: T.SHOULDER_TRIGGER_DIST,
+    bodyColor: '#181C26',
+    accentColor: '#FFD21E',
+  },
+  golden_dodger: {
+    kind: 'golden_dodger',
+    label: '终电黄金逃票客',
+    hp: T.GOLDEN_DODGER_HP,
+    r: T.GOLDEN_DODGER_RADIUS,
+    speed: T.GOLDEN_DODGER_SPEED,
+    windupSec: 0.9,
+    dashSpeed: 280,
+    dashSec: 0.2,
+    wallStunSec: 1.1,
+    recoverySec: 0.5,
+    cooldownSec: 2.5,
+    triggerDist: 10,
+    bodyColor: '#FFD21E',
+    accentColor: '#FFFFFF',
+  },
+  boss_champagne_king: {
+    kind: 'boss_champagne_king',
+    label: '歌舞伎町 · 香槟塔夜王',
+    isBoss: true,
+    isChampagneBoss: true,
+    hp: T.CHAMPAGNE_BOSS_HP,
+    armor: T.CHAMPAGNE_BOSS_ARMOR_P1,
+    r: T.CHAMPAGNE_BOSS_RADIUS,
+    speed: T.CHAMPAGNE_BOSS_SPEED,
+    windupSec: T.CHAMPAGNE_DRIFT_WINDUP,
+    dashSpeed: T.CHAMPAGNE_DRIFT_SPEED,
+    dashSec: T.CHAMPAGNE_DRIFT_SEC,
+    wallStunSec: 0.7,
+    recoverySec: 0.36,
+    cooldownSec: 0.62,
+    triggerDist: 420,
+    bodyColor: '#FAF8F2',
+    accentColor: '#FFD21E',
+  },
   boss_umbrella_ronin: {
     kind: 'boss_umbrella_ronin',
     label: '暴雨 · 透明巨伞剑豪',
@@ -201,7 +301,45 @@ export const ARCHETYPES = Object.freeze({
   bulldoze: { id: 'bulldoze', label: '铁道推手流', color: '#FFD21E' },
   parry: { id: 'parry', label: '执勤当身流', color: '#00D1FF' },
   demo: { id: 'demo', label: '拆迁账单流', color: '#FF2E63' },
+  tech: { id: 'tech', label: '站务黑科技', color: '#22D98A' },
+  fusion: { id: 'fusion', label: '紫金跨系特批', color: '#C45BFF' },
 });
+
+// 4 Distinct High-Impact Train Car Theme Encounters (rolled between Boss stations, zero repetition!)
+export const TRAIN_CAR_EVENTS = Object.freeze([
+  {
+    id: 'fare_dodger',
+    code: 'EVENT-A',
+    name: '🎫 黄金逃票客追击战',
+    color: '#FFD21E',
+    sub: '12秒内将满车乱窜的「黄金逃票客」轰出右侧贯通门 → 额外白嫖 1 张免费批条 + 满气!!',
+  },
+  {
+    id: 'drunk_party',
+    code: 'EVENT-B',
+    name: '🍻 忘年会酒鬼爆破车厢',
+    color: '#FF2E63',
+    sub: '过道塞满 6 筐啤酒 + 2 瓶灭火器 + 醉汉群 — 借急刹连环大爆炸狂刷百连击与天价账单!!',
+  },
+  {
+    id: 'tunnel_blackout',
+    code: 'EVENT-C',
+    name: '🔦 隧道断电突袭车厢',
+    color: '#00D1FF',
+    sub: '列车冲入漆黑隧道！借闪烁隧道灯与手电追光弹反闪光主播 → 瞬间点亮全车震晕群怪!!',
+  },
+  {
+    id: 'pinball_brake',
+    code: 'EVENT-D',
+    name: '⚡ 双向急刹弹珠台',
+    color: '#22D98A',
+    sub: '右急刹 + 左急加速双向甩人！车厢扶手柱升级为「高压弹珠柱」，撞柱 1.35× 连续折返弹射!!',
+  },
+]);
+
+export const TRAIN_CAR_EVENT_BY_ID = Object.freeze(
+  Object.fromEntries(TRAIN_CAR_EVENTS.map((ev) => [ev.id, ev]))
+);
 
 // 6 Symmetric Japanese Railway Platform Anomalies (Risk + Reward mutators rolled per station & previewed in Draft!)
 export const STATION_ANOMALIES = Object.freeze([
@@ -297,6 +435,20 @@ export const PERKS = Object.freeze([
     desc: '轻推第 3 段、白手套气浪与铁肩撞均可起手揉「乱斗球」；乱斗球滑行减速减半，灌门额外 +1 回血进度。',
   },
   {
+    id: 'human_billiard',
+    archetype: 'bulldoze',
+    name: '人肉台球',
+    tag: '摔投折射',
+    desc: '拎起敌人移动时直接撞飞沿途小怪；甩出或揉成的人肉球撞上下/左墙时 1.15× 全速二次弹性折射！',
+  },
+  {
+    id: 'wall_slammer',
+    archetype: 'bulldoze',
+    name: '霸王壁咚',
+    tag: '墙边处决',
+    desc: '敌人撞墙壁咚伤害翻倍，并原地爆出 125px 墙壁冲击波震飞周围敌人，贴墙即可高速清场！',
+  },
+  {
     id: 'zero_delay',
     archetype: 'parry',
     name: '零延误反射',
@@ -330,6 +482,20 @@ export const PERKS = Object.freeze([
     name: '连环绝闪',
     tag: '二连绝闪',
     desc: '「绝闪瞬步」拍点窗口大幅拓宽；绝闪劈出引爆啤酒筐的穿透雷波，命中后自动锁定附近晕眩目标触发「二连绝闪」！',
+  },
+  {
+    id: 'just_dodge',
+    archetype: 'parry',
+    name: '擦身极意',
+    tag: '极限闪避',
+    desc: '贴着敌人红光攻势瞬间滑步触发「极限擦身」：0.55s 局部子弹时间 + 直接锁定目标触发「绝闪瞬步」+15% 发车铃！',
+  },
+  {
+    id: 'triple_deflect',
+    archetype: 'parry',
+    name: '一闪三裂',
+    tag: '三裂弹幕',
+    desc: '弹反任何敌方弹幕（易拉罐、水刃、公文包、香槟塞）时，反击弹幕分裂成 3 发扇形穿甲弹并带微追踪！',
   },
   {
     id: 'restock_drop',
@@ -366,6 +532,74 @@ export const PERKS = Object.freeze([
     tag: '2发爆破掌',
     desc: '主动拆毁设施溅射 4 枚弹片并涨 6% 发车铃，同时为白手套装填 2 发爆破附魔（上限 3 发，重推/轻3引爆）！',
   },
+  {
+    id: 'foam_rocketeer',
+    archetype: 'demo',
+    name: '高压灭火器',
+    tag: '火箭弹射',
+    desc: '进站自带 1 瓶灭火器，每清 4 怪自动空降新灭火器！灭火器延长续航、撞墙加速反弹并喷出超宽滑行泡沫道！',
+  },
+  {
+    id: 'bill_bounty',
+    archetype: 'demo',
+    name: '天价索赔符',
+    tag: '账单变炮',
+    desc: '账单越高火力越猛！每累计 ¥50 万账单（最多 4 枚），重推与绝闪额外甩出追踪轰炸破甲的「天价账单符」！',
+  },
+  // 4 Wildcard Station Tech Perks (站务黑科技 — 不锁流派，谁拿谁变轨!)
+  {
+    id: 'barehand_catch',
+    archetype: 'tech',
+    name: '空手接白刃',
+    tag: '黑科技·接弹',
+    desc: '右键范围大幅扩展并可「空手抓碎/反甩」一切敌方弹幕（公文包/水刃/香槟塞），反砸造成 4 伤 +3 破甲重创！',
+  },
+  {
+    id: 'door_magnet',
+    archetype: 'tech',
+    name: '车门强磁吸',
+    tag: '黑科技·吸门',
+    desc: '右车门与左侧急行门前方 168px 产生强磁涡流，击飞/晕眩落到门边停住的乘客直接被吸进门处决！',
+  },
+  {
+    id: 'clash_dynamo',
+    archetype: 'tech',
+    name: '彩页永动机',
+    tag: '黑科技·彩页',
+    desc: '「彩页爆发」延长至 10 秒！爆发期间滑步与冲刺沿途释放霓虹电弧，持续灼伤震晕并推进贴身敌人！',
+  },
+  {
+    id: 'last_train_gambler',
+    archetype: 'tech',
+    name: '终电赌徒',
+    tag: '黑科技·压哨',
+    desc: '发车停靠倒计时 -3 秒，但每次最后 5 秒压哨发车立刻回复 1 HP（禁疗转金身）+ 50% 发车铃 + 空降 2 只啤酒筐！',
+  },
+  // 3 Dual-Archetype Purple-Gold Fusion Perks (紫金跨流派融合特批 — 混搭两系即可在选牌中刷出!)
+  {
+    id: 'fusion_live_bomb',
+    archetype: 'fusion',
+    reqArches: ['bulldoze', 'demo'],
+    name: '活体炸弹筐',
+    tag: '紫金融合·推×拆',
+    desc: '【跨系融合】甩飞的敌人与乱斗球自带「活体起爆信管」：撞到其他敌人、墙壁或啤酒筐时直接引爆 118px 强力爆破并炸向车门！',
+  },
+  {
+    id: 'fusion_phantom_ram',
+    archetype: 'fusion',
+    reqArches: ['bulldoze', 'parry'],
+    name: '幻影绝闪冲',
+    tag: '紫金融合·推×返',
+    desc: '【跨系融合】滑步前半段自带「当身弹反判定」，且每次弹反/擦身成功自动向前劈出一道 160px 破甲气浪并刷新重推蓄力！',
+  },
+  {
+    id: 'fusion_shatter_counter',
+    archetype: 'fusion',
+    reqArches: ['parry', 'demo'],
+    name: '破产反击风暴',
+    tag: '紫金融合·返×拆',
+    desc: '【跨系融合】每次弹反或绝闪成功，瞬间引爆附近残骸 + 泼洒 4 枚穿甲玻璃弹片 + 免费额外加盖 +¥15 万账单直伤冲击！',
+  },
 ]);
 
 export const PERK_BY_ID = Object.freeze(
@@ -390,9 +624,19 @@ export const CROSS_SYNERGIES = Object.freeze([
     desc: '滑步铁肩撞沿途铲飞的敌人可直接起手揉成「人肉乱斗球」一发灌门！',
   },
   {
+    req: ['human_billiard', 'wall_slammer'],
+    name: '弹珠壁咚清场流',
+    desc: '人肉球撞墙触发双倍壁咚爆震后还会 1.15× 全速二次弹射，一球连炸两面墙！',
+  },
+  {
     req: ['zero_delay', 'express_transfer'],
     name: '零延误穿甲追打',
     desc: '当身弹反瞬间刷新滑步 CD，接滑步直接触发 0.45s 穿甲破盾强推！',
+  },
+  {
+    req: ['just_dodge', 'shunpo_chain'],
+    name: '擦身连环绝闪',
+    desc: '极限闪避直接拉出 0.55s 子弹时间并起手「二连绝闪」，零站桩刀光剑影！',
   },
   {
     req: ['shunpo_chain', 'parry_blast'],
@@ -403,6 +647,11 @@ export const CROSS_SYNERGIES = Object.freeze([
     req: ['can_barrage', 'debris_chain'],
     name: '残骸风暴循环',
     desc: '满地残骸既可被轻3/重推/滑步卷射弹幕，又会在壁咚或拆毁时自动震爆清场！',
+  },
+  {
+    req: ['foam_rocketeer', 'bill_bounty'],
+    name: '灭火天价追讨流',
+    desc: '空降火箭灭火器满场拆迁拉爆账单，重推与绝闪狂甩 4 枚追踪账单符轰杀 Boss！',
   },
 ]);
 
@@ -444,8 +693,9 @@ export const STATIONS = Object.freeze([
   {
     index: 3,
     code: 'ST-03',
-    name: '第3站 · 藤泽高峰',
-    subtitle: '双词条爽刷验证 — 优先秒杀后排大喇叭，揉出 ×4 满员巨球灌爆车门！',
+    name: '第3站 · 藤泽换乘扶梯',
+    subtitle: '双向电动扶梯上线！借上行加速带把怪和乱斗球像冰壶一样直送右侧车门！',
+    hasEscalators: true,
     props: [
       { kind: 'vending', x: 375, y: 245 },
       { kind: 'crate', x: 530, y: 280 },
@@ -454,16 +704,17 @@ export const STATIONS = Object.freeze([
       { kind: 'extinguisher', x: 390, y: 475 },
     ],
     waves: [
-      ['phone_walker', 'phone_walker', 'backpack_spinner', 'door_rusher', 'luggage_blocker', 'can_tosser'],
-      ['door_rusher', 'door_rusher', 'backpack_spinner', 'phone_walker', 'luggage_blocker', 'can_tosser', 'megaphone_caller'],
+      ['phone_walker', 'linked_drunks', 'backpack_spinner', 'door_rusher', 'flash_streamer', 'can_tosser'],
+      ['door_rusher', 'grumpy_ojisan', 'backpack_spinner', 'linked_drunks', 'luggage_blocker', 'flash_streamer', 'megaphone_caller'],
     ],
     restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }],
   },
   {
     index: 4,
     code: 'ST-04',
-    name: '第4站 · 横滨醉客',
-    subtitle: '中 Boss 2《暴走 · 末班醉酒课长》— 弹反三连醉步与回旋公文包！',
+    name: '第4站 · 横滨枢纽',
+    subtitle: '中 Boss 2《暴走 · 末班醉酒课长》— ⚠ 左上角「新宿道岔」危险勿砸（砸爆强制改道新宿支线！）',
+    hasTrackSwitch: true,
     props: [
       { kind: 'vending', x: 375, y: 225 },
       { kind: 'crate', x: 545, y: 335 },
@@ -472,16 +723,17 @@ export const STATIONS = Object.freeze([
       { kind: 'extinguisher', x: 345, y: 470 },
     ],
     waves: [
-      ['luggage_blocker', 'phone_walker', 'can_tosser', 'door_rusher'],
-      ['boss_drunk_chief', 'phone_walker', 'door_rusher'],
+      ['luggage_blocker', 'shoulder_checker', 'grumpy_ojisan', 'door_rusher'],
+      ['boss_drunk_chief', 'linked_drunks', 'shoulder_checker'],
     ],
     restockProps: [{ kind: 'crate' }, { kind: 'vending' }],
   },
   {
     index: 5,
     code: 'ST-05',
-    name: '第5站 · 品川前哨',
-    subtitle: '成型流派拆迁狂欢 — 全 6 兵种高压混战（过站自动补给 +2 HP！）',
+    name: '第5站 · 品川双轨枢纽',
+    subtitle: '岛式双面月台上线！左侧周期停靠 8s「特急快车」，塞左门享 ×2 发车进度与双倍账单！',
+    hasLeftExpress: true,
     props: [
       { kind: 'vending', x: 365, y: 220 },
       { kind: 'vending', x: 365, y: 480 },
@@ -491,8 +743,8 @@ export const STATIONS = Object.freeze([
       { kind: 'extinguisher', x: 465, y: 235 },
     ],
     waves: [
-      ['door_rusher', 'door_rusher', 'luggage_blocker', 'backpack_spinner', 'phone_walker', 'can_tosser', 'megaphone_caller'],
-      ['luggage_blocker', 'backpack_spinner', 'door_rusher', 'door_rusher', 'phone_walker', 'can_tosser', 'can_tosser', 'megaphone_caller'],
+      ['door_rusher', 'grumpy_ojisan', 'luggage_blocker', 'flash_streamer', 'shoulder_checker', 'can_tosser', 'megaphone_caller'],
+      ['linked_drunks', 'backpack_spinner', 'grumpy_ojisan', 'shoulder_checker', 'flash_streamer', 'can_tosser', 'megaphone_caller'],
     ],
     restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }, { kind: 'glass' }],
   },
@@ -510,10 +762,63 @@ export const STATIONS = Object.freeze([
       { kind: 'glass', x: 645, y: 350 },
       { kind: 'extinguisher', x: 460, y: 350 },
     ],
-    waves: [['boss_luggage_tower', 'phone_walker', 'door_rusher', 'can_tosser']],
+    waves: [['boss_luggage_tower', 'grumpy_ojisan', 'door_rusher', 'can_tosser']],
     restockProps: [{ kind: 'crate' }, { kind: 'vending' }, { kind: 'glass' }],
   },
 ]);
+
+// Secret Shinjuku Branch (Unlocked physically by smashing the Yokohama ST-04 Track Switch!)
+export const SHINJUKU_STATIONS = Object.freeze([
+  {
+    index: 5,
+    code: 'ST-05B',
+    branch: 'shinjuku',
+    name: '支线第5站 · 涩谷十字换乘',
+    subtitle: '【湘南新宿线改道!!】双向扶梯 × 岛式双侧特急门全开 — 新宿系奇葩大军总攻！',
+    hasEscalators: true,
+    hasLeftExpress: true,
+    props: [
+      { kind: 'vending', x: 365, y: 220 },
+      { kind: 'crate', x: 520, y: 345 },
+      { kind: 'crate', x: 675, y: 265 },
+      { kind: 'crate', x: 645, y: 470 },
+      { kind: 'glass', x: 605, y: 350 },
+      { kind: 'extinguisher', x: 445, y: 455 },
+    ],
+    waves: [
+      ['linked_drunks', 'flash_streamer', 'shoulder_checker', 'grumpy_ojisan', 'can_tosser', 'megaphone_caller'],
+      ['linked_drunks', 'linked_drunks', 'grumpy_ojisan', 'shoulder_checker', 'flash_streamer', 'flash_streamer', 'megaphone_caller'],
+    ],
+    restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }, { kind: 'glass' }],
+  },
+  {
+    index: 6,
+    code: 'ST-06B',
+    branch: 'shinjuku',
+    name: '支线终站 · 新宿歌舞伎町',
+    subtitle: '新宿终极 Boss《歌舞伎町 · 香槟塔夜王》— 逐层砸碎 3 层天价香槟塔，弹反瓶塞塞进双侧终电！',
+    isBossStation: true,
+    hasLeftExpress: true,
+    props: [
+      { kind: 'vending', x: 365, y: 215 },
+      { kind: 'vending', x: 365, y: 485 },
+      { kind: 'crate', x: 530, y: 255 },
+      { kind: 'crate', x: 530, y: 445 },
+      { kind: 'glass', x: 635, y: 350 },
+      { kind: 'extinguisher', x: 455, y: 350 },
+    ],
+    waves: [['boss_champagne_king', 'linked_drunks', 'flash_streamer', 'shoulder_checker']],
+    restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }, { kind: 'vending' }],
+  },
+]);
+
+export function getActiveStation(state, idx = null) {
+  const i = idx === null ? (state ? state.stationIndex : 0) : idx;
+  if (state && state.route === 'shinjuku' && i >= 4) {
+    return SHINJUKU_STATIONS[clamp(i - 4, 0, SHINJUKU_STATIONS.length - 1)];
+  }
+  return STATIONS[clamp(i, 0, STATIONS.length - 1)];
+}
 
 // Hard Mode (Base A: 终电噩梦) + 8 Optional B Pacts (4 常规加压 + 4 绝望神罚 EX!)
 export const HARD_PACTS = Object.freeze([
@@ -665,6 +970,14 @@ export function evaluateAchievements(state) {
           : `噩梦制霸 Lv.${dm.level}`,
       desc: `开启「${dm.badge}」高难协议成功准点完结！`,
       color: dm.pactCount >= HARD_PACTS.length ? '#FFD21E' : '#FF2E63',
+    });
+  }
+  if (state.victory && state.route === 'shinjuku' && state.mode === 'mainline') {
+    badges.push({
+      id: 'shinjuku_clear',
+      title: '强行改道 · 新宿制霸',
+      desc: '砸爆横滨道岔改道湘南新宿线，击碎歌舞伎町香槟塔夜王！',
+      color: '#FF2E63',
     });
   }
   if (state.victory && totalKo > 0 && state.floorKoCount === 0) {

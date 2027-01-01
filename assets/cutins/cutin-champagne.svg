@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <defs>
+    <pattern id="htc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="2.5" cy="2.5" r="1.8" fill="#0B0E14" fill-opacity="0.28"/>
+    </pattern>
+  </defs>
+  <!-- Kabukicho Midnight Neon Crimson-Black Burst Backdrop -->
+  <rect width="480" height="360" fill="#FF2E63"/>
+  <rect width="480" height="360" fill="url(#htc)"/>
+  <g fill="#0B0E14" fill-opacity="0.22">
+    <polygon points="220,180 480,0 480,60"/>
+    <polygon points="220,180 480,150 480,215"/>
+    <polygon points="220,180 480,295 480,360"/>
+    <polygon points="220,180 0,0 0,72"/>
+    <polygon points="220,180 0,240 0,320"/>
+  </g>
+  <!-- Kabukicho Red-Gold Neon Arch Banner Behind -->
+  <g transform="translate(24, 18) rotate(-4)">
+    <rect x="0" y="0" width="218" height="44" fill="#0B0E14" stroke="#FFD21E" stroke-width="5"/>
+    <rect x="6" y="6" width="206" height="32" fill="#FF2E63"/>
+    <text x="109" y="29" text-anchor="middle" fill="#FFD21E" font-family="sans-serif" font-weight="900" font-size="20">歌舞伎町 一番街</text>
+  </g>
+
+  <!-- Blinding White-Gold Tuxedo Shoulders + Crimson Silk Lapel -->
+  <g transform="translate(198, 294) rotate(-5)">
+    <path d="M-185,90 L-126,-62 L126,-62 L185,90 Z" fill="#FAF8F2" stroke="#0B0E14" stroke-width="8"/>
+    <polygon points="-58,-62 0,48 58,-62" fill="#0B0E14"/>
+    <polygon points="-76,-62 -46,-62 0,48 -28,58" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <polygon points="76,-62 46,-62 0,48 28,58" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <!-- Flashy Gold Chain & Rose Pin -->
+    <path d="M-28,-20 Q0,18 28,-20" fill="none" stroke="#FFD21E" stroke-width="6"/>
+    <circle cx="-68" cy="-8" r="13" fill="#FF2E63" stroke="#0B0E14" stroke-width="4"/>
+  </g>
+
+  <!-- Champagne King Head: Towering Golden-Black Pompadour + Electric Cyan Shades + Dazzling Smirk! -->
+  <g transform="translate(194, 168) rotate(-6)">
+    <ellipse cx="0" cy="6" rx="70" ry="78" fill="#FAF7EE" stroke="#0B0E14" stroke-width="8"/>
+    <!-- Oversized Stylized Host-Club Pompadour Hair! -->
+    <path d="M-76,-12 C-92,-90 -36,-132 48,-122 C112,-114 114,-66 78,-34 L94,-16 L46,-26 L0,-38 L-48,-24 Z" fill="#0B0E14" stroke="#0B0E14" stroke-width="6"/>
+    <!-- Blazing Gold Hair Shine Slash -->
+    <path d="M-38,-88 Q16,-106 70,-78" fill="none" stroke="#FFD21E" stroke-width="8" stroke-linecap="round"/>
+    <!-- Electric Cyan Aviator Sunglasses -->
+    <polygon points="-64,-20 -6,-20 -12,16 -58,12" fill="#00D1FF" stroke="#0B0E14" stroke-width="6"/>
+    <polygon points="6,-20 64,-20 58,12 12,16" fill="#00D1FF" stroke="#0B0E14" stroke-width="6"/>
+    <line x1="-8" y1="-12" x2="8" y2="-12" stroke="#0B0E14" stroke-width="6"/>
+    <line x1="-50" y1="-14" x2="-34" y2="8" stroke="#FFFFFF" stroke-width="5"/>
+    <line x1="20" y1="-14" x2="36" y2="8" stroke="#FFFFFF" stroke-width="5"/>
+    <!-- Blinding White Tooth-Gleam Smirk -->
+    <path d="M-24,36 Q8,58 38,34 L34,54 Q6,68 -22,50 Z" fill="#FFFFFF" stroke="#0B0E14" stroke-width="5"/>
+  </g>
+
+  <!-- Foreground 3-Tier Glowing Golden Champagne Tower + Popping Bottle Blast! -->
+  <g transform="translate(366, 212) rotate(8)">
+    <!-- Popping Sparkling Gold Burst Stars -->
+    <polygon points="0,-138 14,-102 52,-102 20,-78 32,-42 0,-64 -32,-42 -20,-78 -52,-102 -14,-102" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <!-- Tier 1 (Top Glass) -->
+    <polygon points="-18,-56 18,-56 10,-28 -10,-28" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <rect x="-3" y="-28" width="6" height="14" fill="#0B0E14"/>
+    <!-- Tier 2 (2 Glasses) -->
+    <polygon points="-44,-14 -8,-14 -16,14 -36,14" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <polygon points="8,-14 44,-14 36,14 16,14" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <!-- Tier 3 (3 Glasses) -->
+    <polygon points="-68,26 -30,26 -38,54 -60,54" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <polygon points="-19,26 19,26 11,54 -11,54" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <polygon points="30,26 68,26 60,54 38,54" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
+    <!-- Golden Trolley Base -->
+    <rect x="-76" y="56" width="152" height="22" fill="#0B0E14" stroke="#FFD21E" stroke-width="5"/>
+  </g>
+
+  <!-- Crisp Comic Gleam Diamonds -->
+  <g fill="#FFFFFF" stroke="#0B0E14" stroke-width="3">
+    <polygon points="300,56 308,74 326,82 308,90 300,108 292,90 274,82 292,74"/>
+    <polygon points="74,218 80,232 94,238 80,244 74,258 68,244 54,238 68,232"/>
+  </g>
+</svg>
