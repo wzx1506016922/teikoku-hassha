@@ -22,6 +22,8 @@ import { getUiHitboxes, renderFrame } from './render.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
+const stageShell = document.querySelector('.stage-shell');
+const canvasFrame = document.querySelector('.canvas-frame');
 const devlogToggle = document.getElementById('devlog-toggle');
 const devlogDrawer = document.getElementById('devlog-drawer');
 const devlogClose = document.getElementById('devlog-close');
@@ -52,7 +54,7 @@ const pngModal = document.getElementById('png-modal');
 const pngModalImg = document.getElementById('png-modal-img');
 const pngModalClose = document.getElementById('png-modal-close');
 
-// Crisp 2x HiDPI retina backing store so enlarged PC monitors & OnePlus 11 / iPad look razor-sharp!
+// Crisp 2x HiDPI retina backing store so enlarged PC monitors & phones look razor-sharp!
 let canvasDpr = 1;
 function syncCanvasDpr() {
   const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -65,10 +67,6 @@ function syncCanvasDpr() {
   canvasDpr = nextDpr;
 }
 syncCanvasDpr();
-window.addEventListener('resize', syncCanvasDpr);
-window.addEventListener('orientationchange', () => {
-  requestAnimationFrame(syncCanvasDpr);
-});
 
 const audio = createAudio();
 const state = createInitialState();
@@ -83,6 +81,136 @@ input.bindTouchDeck({
   btnDash: document.getElementById('touch-btn-dash'),
   btnUlt: touchBtnUlt,
 });
+
+const VIDEO_FS_RISK_TOKENS = [
+  'quark',
+  'ucbrowser',
+  'mqqbrowser',
+  'qqbrowser',
+  'miuibrowser',
+  'heytapbrowser',
+  'vivobrowser',
+  'huaweibrowser',
+  'baiduboxapp',
+  'micromessenger',
+  'qq/',
+];
+
+function isVideoFullscreenRiskBrowser() {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  return VIDEO_FS_RISK_TOKENS.some((tok) => ua.includes(tok));
+}
+
+function getViewportSize() {
+  const vv = window.visualViewport;
+  const vw = Math.round((vv && vv.width > 0 ? vv.width : window.innerWidth) || document.documentElement.clientWidth || 960);
+  const vh = Math.round((vv && vv.height > 0 ? vv.height : window.innerHeight) || document.documentElement.clientHeight || 640);
+  return { vw, vh };
+}
+
+let viewportResyncFrames = 0;
+
+function setSoftLandscapeMode(enabled) {
+  const on = Boolean(enabled);
+  document.body.classList.toggle('soft-landscape', on);
+  if (on) {
+    document.body.classList.add('portrait-allowed');
+  }
+  input.setSoftLandscape(on);
+  scheduleViewportSync();
+}
+
+function syncViewportLayout() {
+  const { vw, vh } = getViewportSize();
+  document.documentElement.style.setProperty('--app-w', `${vw}px`);
+  document.documentElement.style.setProperty('--app-h', `${vh}px`);
+
+  // If the user physically rotated into real OS landscape, seamlessly exit soft 90-deg mode!
+  if (document.body.classList.contains('soft-landscape') && vw > vh) {
+    document.body.classList.remove('soft-landscape');
+    input.setSoftLandscape(false);
+  }
+
+  const isSoftLandscape = document.body.classList.contains('soft-landscape');
+  const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const isMobileLandscape = !isSoftLandscape && vw > vh && (isCoarse || vh <= 540);
+  const isMobilePortrait = !isSoftLandscape && vw <= vh && (isCoarse || vw <= 760);
+
+  let padL = 0;
+  let padR = 0;
+  let padT = 0;
+  let padB = 0;
+  if (stageShell) {
+    const cs = window.getComputedStyle(stageShell);
+    padL = parseFloat(cs.paddingLeft) || 0;
+    padR = parseFloat(cs.paddingRight) || 0;
+    padT = parseFloat(cs.paddingTop) || 0;
+    padB = parseFloat(cs.paddingBottom) || 0;
+  }
+
+  if (canvasFrame) {
+    let frameW;
+    let frameH;
+    if (isSoftLandscape) {
+      const availW = Math.max(240, vh - padL - padR - 4);
+      const availH = Math.max(160, vw - padT - padB - 4);
+      frameW = Math.floor(Math.min(availW, availH * 1.5));
+      frameH = Math.floor(frameW / 1.5);
+    } else if (isMobileLandscape) {
+      const availW = Math.max(240, vw - padL - padR - 4);
+      const availH = Math.max(160, vh - padT - padB - 4);
+      frameW = Math.floor(Math.min(availW, availH * 1.5));
+      frameH = Math.floor(frameW / 1.5);
+    } else if (isMobilePortrait) {
+      const availW = Math.max(240, vw);
+      const maxH = Math.max(160, Math.floor(vh * 0.56));
+      frameW = Math.floor(Math.min(availW, maxH * 1.5));
+      frameH = Math.floor(frameW / 1.5);
+    } else {
+      const availW = Math.max(320, vw - 24);
+      const availH = Math.max(220, vh - 46);
+      frameW = Math.floor(Math.min(1320, availW, availH * 1.5));
+      frameH = Math.floor(frameW / 1.5);
+    }
+    canvasFrame.style.width = `${frameW}px`;
+    canvasFrame.style.height = `${frameH}px`;
+  }
+
+  if (touchBtnFs) {
+    if (isSoftLandscape) {
+      touchBtnFs.style.display = '';
+      touchBtnFs.textContent = '↺ 切回竖屏';
+    } else if (isMobilePortrait) {
+      touchBtnFs.style.display = '';
+      touchBtnFs.textContent = '↻ 旋转横屏';
+    } else {
+      const canSafeFs =
+        !isVideoFullscreenRiskBrowser() &&
+        Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      if (!canSafeFs) {
+        touchBtnFs.style.display = 'none';
+      } else {
+        touchBtnFs.style.display = '';
+        touchBtnFs.textContent = document.fullscreenElement || document.webkitFullscreenElement ? '⛶ 退出' : '⛶ 全屏';
+      }
+    }
+  }
+
+  syncCanvasDpr();
+}
+
+function scheduleViewportSync() {
+  syncViewportLayout();
+  viewportResyncFrames = 24;
+}
+
+syncViewportLayout();
+window.addEventListener('resize', scheduleViewportSync);
+window.addEventListener('orientationchange', scheduleViewportSync);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewportLayout);
+  window.visualViewport.addEventListener('scroll', syncViewportLayout);
+}
 
 let debugEnabled = false;
 let devlogOpen = false;
@@ -230,41 +358,50 @@ if (contrastToggle) {
   });
 }
 
-async function enterFullscreenLandscape() {
+async function enterSafeNativeFullscreen() {
+  if (isVideoFullscreenRiskBrowser()) return false;
   try {
     const el = document.documentElement;
     if (!document.fullscreenElement && el.requestFullscreen) {
       await el.requestFullscreen();
+      return true;
     } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
       el.webkitRequestFullscreen();
+      return true;
     }
   } catch {
     // ignore fullscreen denial in restricted webviews
   }
-  try {
-    if (screen.orientation && screen.orientation.lock) {
-      await screen.orientation.lock('landscape');
-    }
-  } catch {
-    // ignore orientation lock failure (iOS / WeChat without fullscreen)
-  }
+  return false;
 }
 
 if (btnForceLandscape) {
-  btnForceLandscape.addEventListener('click', async () => {
+  btnForceLandscape.addEventListener('click', () => {
     audio.unlock();
-    await enterFullscreenLandscape();
+    // Always use safe in-page 90-degree landscape rotation so WeChat / iOS / portrait-locked phones
+    // instantly turn landscape WITHOUT triggering Chinese browsers' video-fullscreen brightness/volume hijack!
+    setSoftLandscapeMode(true);
   });
 }
 if (btnAllowPortrait) {
   btnAllowPortrait.addEventListener('click', () => {
     audio.unlock();
     document.body.classList.add('portrait-allowed');
+    syncViewportLayout();
   });
 }
 if (touchBtnFs) {
   touchBtnFs.addEventListener('click', async () => {
     audio.unlock();
+    if (document.body.classList.contains('soft-landscape')) {
+      setSoftLandscapeMode(false);
+      return;
+    }
+    const { vw, vh } = getViewportSize();
+    if (vw <= vh) {
+      setSoftLandscapeMode(true);
+      return;
+    }
     if (document.fullscreenElement) {
       try {
         await document.exitFullscreen();
@@ -272,13 +409,12 @@ if (touchBtnFs) {
         // ignore
       }
     } else {
-      await enterFullscreenLandscape();
+      await enterSafeNativeFullscreen();
     }
+    scheduleViewportSync();
   });
-  document.addEventListener('fullscreenchange', () => {
-    touchBtnFs.textContent = document.fullscreenElement ? '⛶ 退出' : '⛶ 全屏';
-    syncCanvasDpr();
-  });
+  document.addEventListener('fullscreenchange', scheduleViewportSync);
+  document.addEventListener('webkitfullscreenchange', scheduleViewportSync);
 }
 
 if (touchBtnMute) {
@@ -1204,6 +1340,13 @@ function loop(nowMs) {
   requestAnimationFrame(loop);
   const rawDt = Math.min(T.MAX_FRAME_DT, Math.max(0, (nowMs - lastTimeMs) / 1000));
   lastTimeMs = nowMs;
+
+  if (viewportResyncFrames > 0) {
+    viewportResyncFrames -= 1;
+    if (viewportResyncFrames === 22 || viewportResyncFrames === 12 || viewportResyncFrames === 0) {
+      syncViewportLayout();
+    }
+  }
 
   if (rawDt > 0) {
     const instFps = 1 / rawDt;

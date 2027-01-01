@@ -35,10 +35,20 @@ export function createInput(canvas, onFirstGesture) {
   let mouseAttackHeld = false;
   let kbAttackHeld = false;
   let touchDeckEl = null;
+  let softLandscape = false;
 
   function isTouchDeckVisible() {
     if (!touchDeckEl) return false;
     return window.getComputedStyle(touchDeckEl).display !== 'none';
+  }
+
+  function isDomUiTarget(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    return Boolean(
+      target.closest(
+        'button, a, input, textarea, select, label, #devlog-drawer, #pause-overlay, #difficulty-overlay, #touch-deck, #rotate-overlay, #png-modal'
+      )
+    );
   }
 
   function notifyGesture() {
@@ -51,13 +61,23 @@ export function createInput(canvas, onFirstGesture) {
   function screenToWorld(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) {
-      return { x: pointerX, y: pointerY };
+      return { x: pointerX, y: pointerY, inside: false };
     }
-    const x = ((clientX - rect.left) / rect.width) * T.WORLD_W;
-    const y = ((clientY - rect.top) / rect.height) * T.WORLD_H;
+    let normX;
+    let normY;
+    if (softLandscape) {
+      // .stage-shell is rotated +90deg clockwise: portrait +Y -> game +X, portrait -X -> game +Y
+      normX = (clientY - rect.top) / rect.height;
+      normY = (rect.right - clientX) / rect.width;
+    } else {
+      normX = (clientX - rect.left) / rect.width;
+      normY = (clientY - rect.top) / rect.height;
+    }
+    const inside = normX >= 0 && normX <= 1 && normY >= 0 && normY <= 1;
     return {
-      x: clamp(x, 0, T.WORLD_W),
-      y: clamp(y, 0, T.WORLD_H),
+      x: clamp(normX * T.WORLD_W, 0, T.WORLD_W),
+      y: clamp(normY * T.WORLD_H, 0, T.WORLD_H),
+      inside,
     };
   }
 
@@ -66,9 +86,13 @@ export function createInput(canvas, onFirstGesture) {
     pointerX = pos.x;
     pointerY = pos.y;
     pointerMoved = true;
+    return pos;
   }
 
   function onContextMenu(e) {
+    // Block browser right-click menu across the whole play viewport (including PC black sidebars!),
+    // while keeping native right-click / long-press save inside PNG preview modal & DOM overlays.
+    if (isDomUiTarget(e.target)) return;
     e.preventDefault();
   }
 
@@ -87,20 +111,27 @@ export function createInput(canvas, onFirstGesture) {
   }
 
   function onPointerDown(e) {
+    // Let DOM buttons, drawers, pause/pact overlays, touch-deck controls, and PNG modal handle clicks natively
+    if (isDomUiTarget(e.target)) return;
+
     notifyGesture();
-    updatePointer(e);
+    const pos = updatePointer(e);
 
     // On mobile phones where the touch deck is visible, canvas taps ONLY click UI
     // (on desktop 2-in-1 touchscreen laptops, allow normal attacks!).
     if (e.pointerType === 'touch' && isTouchDeckVisible()) {
       e.preventDefault();
-      uiClicks.push({ x: pointerX, y: pointerY });
+      if (pos.inside) {
+        uiClicks.push({ x: pointerX, y: pointerY });
+      }
       return;
     }
 
     if (e.button === 0 || e.pointerType === 'touch') {
       e.preventDefault();
-      uiClicks.push({ x: pointerX, y: pointerY });
+      if (pos.inside) {
+        uiClicks.push({ x: pointerX, y: pointerY });
+      }
       // Recover if a prior mouseAttackHeld ever leaked across focus loss
       if (mouseAttackHeld && performance.now() - attackDownMs > 2800) {
         mouseAttackHeld = false;
@@ -331,8 +362,10 @@ export function createInput(canvas, onFirstGesture) {
         stickOriginY = e.clientY;
         if (stickBase) {
           stickBase.classList.add('active');
-          stickBase.style.left = `${e.clientX - rect.left}px`;
-          stickBase.style.top = `${e.clientY - rect.top}px`;
+          const localX = softLandscape ? e.clientY - rect.top : e.clientX - rect.left;
+          const localY = softLandscape ? rect.right - e.clientX : e.clientY - rect.top;
+          stickBase.style.left = `${localX}px`;
+          stickBase.style.top = `${localY}px`;
         }
         try {
           stickZone.setPointerCapture(e.pointerId);
@@ -344,8 +377,10 @@ export function createInput(canvas, onFirstGesture) {
       stickZone.addEventListener('pointermove', (e) => {
         if (e.pointerId !== stickPointerId) return;
         e.preventDefault();
-        const dx = e.clientX - stickOriginX;
-        const dy = e.clientY - stickOriginY;
+        const rawDx = e.clientX - stickOriginX;
+        const rawDy = e.clientY - stickOriginY;
+        const dx = softLandscape ? rawDy : rawDx;
+        const dy = softLandscape ? -rawDx : rawDy;
         const dist = Math.hypot(dx, dy);
         const clamped = Math.min(maxR, dist);
         const nx = dist > 6 ? dx / dist : 0;
@@ -428,11 +463,30 @@ export function createInput(canvas, onFirstGesture) {
     bindTapBtn(btnUlt, () => {
       ultPressed = true;
     });
+
+    // Block native mobile browser scroll / pull-to-refresh / edge gestures on the touch deck
+    const blockTouchScroll = (e) => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('.tutil-btn')) {
+        return;
+      }
+      e.preventDefault();
+    };
+    if (touchDeckEl) {
+      touchDeckEl.addEventListener('touchmove', blockTouchScroll, { passive: false });
+    }
+    if (stickZone) {
+      stickZone.addEventListener('touchmove', blockTouchScroll, { passive: false });
+    }
   }
 
-  canvas.addEventListener('contextmenu', onContextMenu);
-  canvas.addEventListener('pointermove', onPointerMove);
-  canvas.addEventListener('pointerdown', onPointerDown);
+  function blockCanvasTouchMove(e) {
+    e.preventDefault();
+  }
+
+  window.addEventListener('contextmenu', onContextMenu);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('touchmove', blockCanvasTouchMove, { passive: false });
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerCancel);
   window.addEventListener('blur', clearTransient);
@@ -442,6 +496,13 @@ export function createInput(canvas, onFirstGesture) {
   return {
     screenToWorld,
     bindTouchDeck,
+
+    setSoftLandscape(enabled) {
+      softLandscape = Boolean(enabled);
+      touchMoveX = 0;
+      touchMoveY = 0;
+      stickPointerId = null;
+    },
 
     getPointer() {
       return { x: pointerX, y: pointerY, moved: pointerMoved };
@@ -513,9 +574,10 @@ export function createInput(canvas, onFirstGesture) {
     },
 
     destroy() {
-      canvas.removeEventListener('contextmenu', onContextMenu);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('contextmenu', onContextMenu);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('touchmove', blockCanvasTouchMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
       window.removeEventListener('blur', clearTransient);

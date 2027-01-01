@@ -5,6 +5,8 @@
   --tactile-yellow: #FFD21E;
   --signal-magenta: #FF2E63;
   --shinkansen-cyan: #00D1FF;
+  --app-w: 100vw;
+  --app-h: 100vh;
 }
 
 * {
@@ -21,25 +23,36 @@ body {
   color: var(--tile-gray);
   font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .stage-shell {
+  position: relative;
   width: 100%;
-  height: 100dvh;
+  width: var(--app-w, 100%);
+  height: 100%;
+  height: var(--app-h, 100vh);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 10px;
+  cursor: crosshair;
+  overflow: hidden;
 }
 
 .canvas-frame {
   position: relative;
-  width: min(1320px, calc(100vw - 24px), calc((100dvh - 46px) * 1.5));
+  width: min(1320px, calc(100vw - 24px), calc((100vh - 46px) * 1.5));
+  width: min(1320px, calc(var(--app-w, 100vw) - 24px), calc((var(--app-h, 100vh) - 46px) * 1.5));
+  max-width: 100%;
+  max-height: 100%;
   aspect-ratio: 3 / 2;
+  flex-shrink: 0;
   border: 4px solid #090A0D;
   outline: 2px solid #F3EFE6;
   background: #F3EFE6;
@@ -51,6 +64,8 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   touch-action: none;
   cursor: crosshair;
   transition: filter 0.18s ease;
@@ -313,13 +328,14 @@ body {
 /* WeChat / Mobile PNG Long-Press Save Modal */
 .png-modal {
   display: none;
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 40;
   background: rgba(8, 10, 15, 0.92);
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
+  cursor: default;
 }
 
 .png-modal.open {
@@ -327,12 +343,13 @@ body {
 }
 
 .png-modal-card {
-  width: min(94vw, 680px);
+  width: min(94%, 680px);
+  max-height: 94%;
   background: #141B2D;
   border: 3px solid var(--tactile-yellow);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 10px;
 }
 
@@ -344,12 +361,15 @@ body {
   font-size: 13px;
   font-weight: 900;
   color: var(--tactile-yellow);
+  flex-shrink: 0;
 }
 
 .png-modal-img {
   display: block;
   width: 100%;
+  max-height: calc(100% - 42px);
   height: auto;
+  object-fit: contain;
   border: 2px solid #090A0D;
   user-select: auto;
   -webkit-user-select: auto;
@@ -365,6 +385,7 @@ body {
   justify-content: center;
   padding: 20px;
   background: rgba(9, 10, 13, 0.78);
+  cursor: default;
 }
 
 .pause-overlay.open {
@@ -380,6 +401,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 12px;
+  cursor: default;
   background:
     repeating-linear-gradient(
       -28deg,
@@ -1126,6 +1148,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
+  cursor: default;
 }
 
 .rotate-card {
@@ -1253,14 +1276,14 @@ body {
   }
 
   .stage-shell {
-    padding: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     gap: 0;
     background: radial-gradient(circle at center, #141926 0%, #080A0F 100%);
   }
 
   .canvas-frame {
-    width: min(100vw, calc(100dvh * 1.5));
-    height: min(100dvh, calc(100vw / 1.5));
+    width: min(var(--app-w, 100vw), calc(var(--app-h, 100vh) * 1.5));
+    height: min(var(--app-h, 100vh), calc(var(--app-w, 100vw) / 1.5));
     border-top: none;
     border-bottom: none;
     border-left: 3px solid var(--tactile-yellow);
@@ -1277,11 +1300,11 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    position: fixed;
+    position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 15;
-    padding: 4px max(8px, env(safe-area-inset-right, 8px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 8px));
+    padding: calc(4px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 8px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 8px));
   }
 
   /* Hide combat stick/buttons cleanly on Draft, Result & Tutorial Graduation menus! */
@@ -1326,8 +1349,8 @@ body {
 
   .touch-stick-zone {
     pointer-events: auto;
-    max-width: min(30vw, 220px);
-    height: min(64dvh, 220px);
+    max-width: min(30%, 220px);
+    height: min(64%, 220px);
     opacity: 0.78;
   }
 
@@ -1348,7 +1371,7 @@ body {
   .touch-actions {
     pointer-events: auto;
     width: 176px;
-    height: min(64dvh, 210px);
+    height: min(64%, 210px);
     opacity: 0.84;
   }
 
@@ -1395,4 +1418,169 @@ body {
   .tbtn-ult .tbtn-k {
     font-size: 12px;
   }
+}
+
+/* Soft 90-degree In-Page Landscape Mode (100% immune to WeChat/iOS orientation-lock denial & Chinese browser video-fullscreen brightness hijack!) */
+body.soft-landscape .rotate-overlay {
+  display: none !important;
+}
+
+body.soft-landscape .hud-bar {
+  display: none !important;
+}
+
+body.soft-landscape .stage-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--app-h, 100vh);
+  height: var(--app-w, 100vw);
+  padding: env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) env(safe-area-inset-top, 0px);
+  gap: 0;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, #141926 0%, #080A0F 100%);
+  transform-origin: top left;
+  transform: translateX(var(--app-w, 100vw)) rotate(90deg);
+  overflow: hidden;
+}
+
+body.soft-landscape .canvas-frame {
+  width: min(var(--app-h, 100vh), calc(var(--app-w, 100vw) * 1.5));
+  height: min(var(--app-w, 100vw), calc(var(--app-h, 100vh) / 1.5));
+  max-width: 100%;
+  max-height: 100%;
+  border-top: none;
+  border-bottom: none;
+  border-left: 3px solid var(--tactile-yellow);
+  border-right: 3px solid var(--tactile-yellow);
+  outline: none;
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.85);
+}
+
+body.soft-landscape .touch-deck {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  border-top: none;
+  background: transparent;
+  pointer-events: none;
+  z-index: 15;
+  padding: calc(4px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px)) calc(8px + env(safe-area-inset-top, 0px));
+}
+
+body.soft-landscape[data-screen="draft"] .touch-controls-row,
+body.soft-landscape[data-screen="result"] .touch-controls-row,
+body.soft-landscape[data-screen="tutorial_done"] .touch-controls-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.soft-landscape[data-screen="draft"] .touch-stick-zone,
+body.soft-landscape[data-screen="draft"] .touch-actions,
+body.soft-landscape[data-screen="result"] .touch-stick-zone,
+body.soft-landscape[data-screen="result"] .touch-actions,
+body.soft-landscape[data-screen="tutorial_done"] .touch-stick-zone,
+body.soft-landscape[data-screen="tutorial_done"] .touch-actions {
+  pointer-events: none;
+}
+
+body.soft-landscape .touch-util-bar {
+  justify-content: flex-start;
+  padding: 2px 0 0;
+  gap: 6px;
+}
+
+body.soft-landscape .tutil-btn {
+  pointer-events: auto;
+  opacity: 0.82;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+body.soft-landscape .tutil-fs {
+  border-color: var(--tactile-yellow);
+  color: var(--tactile-yellow);
+}
+
+body.soft-landscape .touch-controls-row {
+  align-items: flex-end;
+  transition: opacity 0.14s ease;
+}
+
+body.soft-landscape .touch-stick-zone {
+  pointer-events: auto;
+  max-width: min(30%, 220px);
+  height: min(64%, 220px);
+  opacity: 0.78;
+}
+
+body.soft-landscape .stick-hint {
+  display: none;
+}
+
+body.soft-landscape .touch-stick-base {
+  width: 96px;
+  height: 96px;
+}
+
+body.soft-landscape .touch-stick-knob {
+  width: 42px;
+  height: 42px;
+}
+
+body.soft-landscape .touch-actions {
+  pointer-events: auto;
+  width: 176px;
+  height: min(64%, 210px);
+  opacity: 0.84;
+}
+
+body.soft-landscape .tbtn-attack {
+  right: 6px;
+  bottom: 8px;
+  width: 78px;
+  height: 78px;
+}
+
+body.soft-landscape .tbtn-attack .tbtn-k {
+  font-size: 22px;
+}
+
+body.soft-landscape .tbtn-dash {
+  right: 94px;
+  bottom: 22px;
+  width: 62px;
+  height: 62px;
+}
+
+body.soft-landscape .tbtn-dash .tbtn-k {
+  font-size: 18px;
+}
+
+body.soft-landscape .tbtn-parry {
+  right: 14px;
+  bottom: 96px;
+  width: 60px;
+  height: 60px;
+}
+
+body.soft-landscape .tbtn-parry .tbtn-k {
+  font-size: 17px;
+}
+
+body.soft-landscape .tbtn-ult {
+  right: 88px;
+  bottom: 96px;
+  width: 54px;
+  height: 54px;
+}
+
+body.soft-landscape .tbtn-ult .tbtn-k {
+  font-size: 12px;
 }
