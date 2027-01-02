@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+  <defs>
+    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="3" cy="3" r="1.8" fill="#0B0E14" fill-opacity="0.22"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="360" fill="#0B0E14"/>
+  <polygon points="0,0 380,0 260,360 0,360" fill="#FFD21E"/>
+  <polygon points="0,0 380,0 260,360 0,360" fill="url(#ht)"/>
+  <g fill="#FFFFFF" fill-opacity="0.12">
+    <polygon points="340,180 600,10 600,72"/>
+    <polygon points="340,180 600,150 600,210"/>
+    <polygon points="340,180 600,285 600,350"/>
+  </g>
+  <!-- Dramatic low-angle Trigger Station Attendant snapping crisp white glove! -->
+  <g transform="translate(230, 198)">
+    <!-- Billowing black coat & sharp white anime fold slashes -->
+    <path d="M-190,170 L-112,22 L72,6 L146,170 Z" fill="#0B0E14" stroke="#FFFFFF" stroke-width="5"/>
+    <polygon points="-14,34 20,34 28,166 -22,166" fill="#00D1FF" stroke="#0B0E14" stroke-width="4.5"/>
+    <path d="M-84,66 L-30,40 M-100,124 L-40,94" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <!-- Angular Trigger jawline & shadow brim -->
+    <path d="M-56,-46 L74,-58 L62,20 L8,52 L-48,26 Z" fill="#F5F0E2" stroke="#0B0E14" stroke-width="7"/>
+    <path d="M-76,-76 L98,-92 L88,-16 L-64,0 Z" fill="#0B0E14"/>
+    <!-- Iconic White Peaked Station Cap -->
+    <path d="M-116,-88 L-86,-162 L92,-180 L114,-98 L88,-70 L-96,-52 Z" fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="-104,-78 98,-100 94,-80 -98,-58" fill="#0B0E14"/>
+    <polygon points="-98,-62 94,-84 92,-72 -96,-50" fill="#FFD21E" stroke="#0B0E14" stroke-width="3"/>
+    <polygon points="-6,-142 32,-146 28,-108 -2,-104" fill="#FFD21E" stroke="#0B0E14" stroke-width="4"/>
+    <path d="M-88,-58 L122,-84 L138,-56 L-36,-36 Z" fill="#0B0E14"/>
+    <!-- Fierce Electric-Cyan Eye + 4-Point Starburst -->
+    <polygon points="-6,-32 62,-42 50,-14 0,-14" fill="#00D1FF"/>
+    <polygon points="28,-94 34,-26 106,-22 34,-14 28,54 22,-14 -50,-22 22,-26" fill="#FFFFFF" stroke="#00D1FF" stroke-width="2.5"/>
+    <path d="M-14,18 Q12,24 38,10" fill="none" stroke="#0B0E14" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- FOREGROUND: Giant White Pusher Glove Snapping Tight! -->
+  <g transform="translate(454, 212) rotate(-14)">
+    <path d="M-66,58 L-48,-24 C-44,-46 -22,-48 -18,-24 L-12,-66 C-6,-84 16,-80 18,-58 L24,-64 C32,-80 50,-74 50,-50 L58,-46 C72,-54 84,-40 74,-18 L48,58 Z"
+          fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+    <line x1="-42" y1="36" x2="40" y2="36" stroke="#0B0E14" stroke-width="5"/>
+    <!-- Snap Spark! -->
+    <polygon points="-84,-24 -52,-38 -64,-68 -36,-44 -14,-74 -22,-36 10,-28 -26,-16 -22,16 -46,-12" fill="#FFD21E" stroke="#0B0E14" stroke-width="4"/>
+  </g>
+</svg>

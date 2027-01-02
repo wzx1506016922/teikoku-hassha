@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+  <defs>
+    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="3" cy="3" r="1.8" fill="#0B0E14" fill-opacity="0.18"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="360" fill="#F5F0E2"/>
+  <polygon points="0,0 320,0 245,360 0,360" fill="#00D1FF"/>
+  <polygon points="0,0 320,0 245,360 0,360" fill="url(#ht)"/>
+  <!-- RIGHT: Gleaming Innocent Japanese Vending Machine trembling in fear! -->
+  <g transform="translate(384, 34) rotate(3)">
+    <rect x="8" y="8" width="174" height="292" fill="#0B0E14"/>
+    <rect x="0" y="0" width="174" height="292" fill="#E9EEF5" stroke="#0B0E14" stroke-width="8"/>
+    <rect x="16" y="18" width="142" height="140" fill="#FFF9E6" stroke="#0B0E14" stroke-width="6"/>
+    <!-- Drink cans -->
+    <g stroke="#0B0E14" stroke-width="3">
+      <rect x="28" y="34" width="22" height="36" fill="#00A8E8"/>
+      <rect x="60" y="34" width="22" height="36" fill="#FF2E63"/>
+      <rect x="92" y="34" width="22" height="36" fill="#FFD21E"/>
+      <rect x="124" y="34" width="22" height="36" fill="#2EE58D"/>
+      <rect x="28" y="102" width="22" height="36" fill="#FF7A00"/>
+      <rect x="60" y="102" width="22" height="36" fill="#00D1FF"/>
+      <rect x="92" y="102" width="22" height="36" fill="#FF2E63"/>
+      <rect x="124" y="102" width="22" height="36" fill="#FFD21E"/>
+    </g>
+    <rect x="18" y="218" width="138" height="48" fill="#141B2D" stroke="#0B0E14" stroke-width="5"/>
+    <!-- Sweating vending machine! -->
+    <path d="M-22,42 L-32,62 A10,10 0 1,0 -12,62 Z" fill="#00D1FF" stroke="#0B0E14" stroke-width="4"/>
+  </g>
+  <!-- LEFT: Hero's Giant White Glove Crushing a Sparking Yellow Beer Crate! -->
+  <g transform="translate(178, 224) rotate(-8)">
+    <rect x="-112" y="-76" width="224" height="152" fill="#FFD21E" stroke="#0B0E14" stroke-width="9"/>
+    <rect x="-92" y="-56" width="184" height="112" fill="#C67D3B" stroke="#0B0E14" stroke-width="6"/>
+    <!-- Bottles cracking -->
+    <g fill="#2A9D8F" stroke="#0B0E14" stroke-width="5">
+      <circle cx="-54" cy="-14" r="24"/>
+      <circle cx="0" cy="-14" r="24"/>
+      <circle cx="54" cy="-14" r="24"/>
+      <circle cx="-30" cy="30" r="24"/>
+      <circle cx="30" cy="30" r="24"/>
+    </g>
+    <!-- Giant White Glove Gripping Top Rim with Cracks! -->
+    <path d="M-96,-116 L84,-116 L96,-48 C78,-36 58,-48 52,-68 L34,-46 C16,-36 0,-48 -4,-68 L-24,-46 C-42,-36 -58,-48 -62,-68 L-96,-52 Z"
+          fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
+    <!-- Crack Sparks -->
+    <polyline points="-80,20 -18,-8 12,18 76,-28" fill="none" stroke="#FF2E63" stroke-width="8" stroke-linecap="round"/>
+    <polygon points="102,-62 128,-88 118,-54 152,-52 120,-34 134,-6 106,-28 84,-14 96,-44" fill="#FFD21E" stroke="#0B0E14" stroke-width="4"/>
+  </g>
+</svg>

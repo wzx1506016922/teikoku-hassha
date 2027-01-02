@@ -1,6 +1,38 @@
 import { T } from './tuning.js';
 import { COLORS, clamp } from './defs.js';
 
+// Preload Poster-Grade Trigger Flat-Vector SVGs (100% identical illustration quality to Newspaper Scoops & Cut-ins!)
+const COMIC_ART_URLS = Object.freeze({
+  clock_panic: './assets/comics/comic-clock-jam.svg',
+  crowd_jam: './assets/scoops/scoop-bulldoze.svg',
+  chief_sweat: './assets/radio/radio-panic.svg',
+  chief_warn: './assets/radio/radio-gruff.svg',
+  chief_pale: './assets/radio/radio-panic.svg',
+  chief_shout: './assets/radio/radio-panic.svg',
+  chief_panic_noir: './assets/radio/radio-panic.svg',
+  red_button: './assets/comics/comic-red-button.svg',
+  hero_glove: './assets/comics/comic-hero-glove.svg',
+  hero_crate: './assets/comics/comic-hero-crate.svg',
+  hero_shades: './assets/scoops/scoop-parry.svg',
+  hero_breakout: './assets/cutins/cutin-ult.svg',
+  shibuya_x: './assets/comics/comic-shibuya-noir.svg',
+  champagne_glint: './assets/cutins/cutin-champagne.svg',
+  hero_noir: './assets/scoops/scoop-parry.svg',
+  hero_towel: './assets/comics/comic-hakone-towel.svg',
+  hakone_left_train: './assets/scoops/scoop-hakone.svg',
+  okami_glint: './assets/comics/comic-okami-boss.svg',
+});
+
+const COMIC_IMAGES = {};
+if (typeof Image !== 'undefined') {
+  for (const [key, src] of Object.entries(COMIC_ART_URLS)) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    COMIC_IMAGES[key] = img;
+  }
+}
+
 export const COMIC_EPISODES = Object.freeze({
   opening_prelude: {
     id: 'opening_prelude',
@@ -463,172 +495,40 @@ export function getComicSkipBox() {
   return { x: T.WORLD_W - 166, y: T.WORLD_H - 42, w: 146, h: 30 };
 }
 
-function drawPanelArt(ctx, art, cx, cy, t, pal) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  const bob = Math.sin(t * 5) * 3;
+function drawPanelArt(ctx, art, minX, minY, boxW, boxH, t, pal, enterAge) {
+  const img = COMIC_IMAGES[art];
+  if (img && img.complete && img.naturalWidth > 0) {
+    // Cover-fit poster SVG inside the slanted polygon with gentle anime Ken Burns drift!
+    const zoom = 1.05 + Math.sin(t * 1.4) * 0.02 + Math.max(0, 0.08 - enterAge * 0.28);
+    const driftX = Math.sin(t * 1.1) * 4;
+    const driftY = Math.cos(t * 0.9) * 3;
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const scale = Math.max(boxW / iw, boxH / ih) * zoom;
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = minX + (boxW - dw) * 0.5 + driftX;
+    // Slight upward framing bias so characters' faces stay cleanly above the bottom dialogue bar!
+    const dy = minY + (boxH - dh) * 0.36 + driftY;
+    ctx.drawImage(img, dx, dy, dw, dh);
 
-  // Dynamic manga halftone speedlines backdrop
-  ctx.strokeStyle = pal.paper === '#151822' ? 'rgba(255,210,30,0.14)' : 'rgba(9,10,13,0.10)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 8; i++) {
-    const ang = (i / 8) * Math.PI * 2 + t * 0.25;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(ang) * 45, Math.sin(ang) * 30);
-    ctx.lineTo(Math.cos(ang) * 210, Math.sin(ang) * 140);
-    ctx.stroke();
-  }
-
-  if (art === 'clock_panic') {
-    ctx.fillStyle = '#090A0D';
-    ctx.beginPath();
-    ctx.arc(0, -14, 52, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FAF8F2';
-    ctx.beginPath();
-    ctx.arc(0, -14, 44, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = pal.pop;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(-10, -48);
-    ctx.moveTo(0, -14);
-    ctx.lineTo(28, -22 + Math.sin(t * 14) * 3);
-    ctx.stroke();
-    ctx.fillStyle = pal.pop;
-    ctx.font = '900 18px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('23:58!!', 0, 52);
-  } else if (art === 'crowd_jam') {
-    ctx.fillStyle = '#252B3B';
-    ctx.fillRect(-100, -56, 200, 96);
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(-100, -56, 200, 96);
-    for (let k = -2; k <= 2; k++) {
-      ctx.fillStyle = k % 2 === 0 ? '#FAF8F2' : '#FFD21E';
-      ctx.beginPath();
-      ctx.arc(k * 34 + Math.sin(t * 14 + k) * 3, -12, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  } else if (art === 'chief_sweat' || art === 'chief_warn' || art === 'chief_pale' || art === 'chief_shout' || art === 'chief_panic_noir') {
-    // Expressive Trigger-style panicked Stationmaster silhouette!
-    ctx.translate(0, bob);
-    ctx.fillStyle = art === 'chief_pale' ? '#DDE4EE' : '#26304A';
-    ctx.strokeStyle = pal.ink;
-    ctx.lineWidth = 3;
-    ctx.fillRect(-34, -14, 68, 56);
-    ctx.strokeRect(-34, -14, 68, 56);
-    ctx.fillStyle = art === 'chief_pale' ? '#EDF2F7' : '#FFE4CC';
-    ctx.beginPath();
-    ctx.arc(0, -34, 24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // Stationmaster cap
-    ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-28, -58, 56, 16);
-    ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(-8, -54, 16, 8);
-    // Sweat drop!
-    ctx.fillStyle = COLORS.cyan;
-    ctx.beginPath();
-    ctx.arc(32, -36 + ((t * 28) % 18), 5.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (art === 'red_button') {
-    ctx.fillStyle = '#181E2E';
-    ctx.fillRect(-58, -10, 116, 52);
-    ctx.fillStyle = COLORS.magenta;
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.ellipse(0, -14 + Math.sin(t * 14) * 3, 40, 22, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '900 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('紧急呼叫!', 0, -10);
-  } else if (art === 'hero_glove' || art === 'hero_crate' || art === 'hero_shades' || art === 'hero_breakout' || art === 'hero_noir' || art === 'hero_towel') {
-    // Protagonist cool silhouette + white glove + cyan shades glint!
-    ctx.translate(0, bob * 0.6);
-    ctx.fillStyle = art === 'hero_noir' ? '#FAF8F2' : '#0B0E14';
-    ctx.strokeStyle = art === 'hero_noir' ? '#090A0D' : pal.ink;
-    ctx.lineWidth = 3.5;
-    ctx.fillRect(-38, -12, 76, 62);
-    ctx.strokeRect(-38, -12, 76, 62);
-    // Cyan tie
-    ctx.fillStyle = COLORS.cyan;
-    ctx.fillRect(-6, -10, 12, 42);
-    // Head + crisp white cap
-    ctx.fillStyle = '#FFE8D6';
-    ctx.fillRect(-22, -46, 44, 34);
-    ctx.strokeRect(-22, -46, 44, 34);
-    ctx.fillStyle = '#FAF8F2';
-    ctx.fillRect(-28, -64, 56, 20);
-    ctx.strokeRect(-28, -64, 56, 20);
-    ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(-7, -60, 14, 9);
-    // Hakone folded white onsen towel on top of cap!
-    if (art === 'hero_towel') {
-      ctx.fillStyle = '#FAF8F2';
-      ctx.fillRect(-16, -74, 32, 10);
-      ctx.strokeRect(-16, -74, 32, 10);
-      ctx.fillStyle = '#C8372D';
-      ctx.fillRect(-16, -70, 32, 3);
-    }
-    // Blazing cyan shades glint!
-    ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-20, -38, 40, 12);
-    ctx.fillStyle = COLORS.cyan;
-    ctx.fillRect(-16 + ((t * 48) % 24), -36, 10, 8);
-    // Crisp white glove fist!
-    const fx = art === 'hero_breakout' ? 56 : 44;
-    ctx.fillStyle = '#FAF8F2';
-    ctx.beginPath();
-    ctx.arc(fx, 4, art === 'hero_breakout' ? 28 : 20, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Subtle dramatic comic impact overlay for breakout panels!
     if (art === 'hero_breakout') {
+      ctx.save();
       ctx.fillStyle = COLORS.yellow;
       ctx.strokeStyle = '#090A0D';
-      ctx.lineWidth = 5;
-      ctx.font = '900 42px sans-serif';
+      ctx.lineWidth = 6;
+      ctx.font = '900 44px sans-serif';
       ctx.textAlign = 'center';
-      ctx.strokeText('定刻発車!!', -20, 10);
-      ctx.fillText('定刻発車!!', -20, 10);
+      ctx.strokeText('23:59 · 定刻発車!!', minX + boxW * 0.5, minY + boxH * 0.48);
+      ctx.fillText('23:59 · 定刻発車!!', minX + boxW * 0.5, minY + boxH * 0.48);
+      ctx.restore();
     }
-  } else if (art === 'shibuya_x' || art === 'hakone_left_train') {
-    ctx.fillStyle = art === 'hakone_left_train' ? '#C8372D' : '#11141C';
-    ctx.fillRect(-108, -50, 216, 92);
-    ctx.strokeStyle = COLORS.yellow;
-    ctx.lineWidth = 3.5;
-    ctx.strokeRect(-108, -50, 216, 92);
-    ctx.fillStyle = COLORS.yellow;
-    ctx.font = '900 22px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(art === 'hakone_left_train' ? '◀ 箱根登山 · 左门塞人!!' : '✕ 涩谷全向十字路口', 0, 4);
-  } else if (art === 'champagne_glint' || art === 'okami_glint') {
-    ctx.fillStyle = art === 'okami_glint' ? '#8B1E2D' : '#FAF8F2';
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 3.5;
-    ctx.fillRect(-36, -12, 72, 60);
-    ctx.strokeRect(-36, -12, 72, 60);
-    ctx.fillStyle = COLORS.yellow;
-    ctx.beginPath();
-    ctx.arc(0, -34, 24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-18, -40, 36, 10);
-    ctx.fillStyle = art === 'okami_glint' ? COLORS.cyan : COLORS.magenta;
-    ctx.font = '900 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(art === 'okami_glint' ? '♨ 秘汤大女将' : '🥂 香槟塔夜王', 0, 56);
+    return;
   }
-
-  ctx.restore();
+  // Clean bold graphic fallback while SVG finishes decoding on first frame
+  ctx.fillStyle = pal.paper;
+  ctx.fillRect(minX, minY, boxW, boxH);
 }
 
 export function renderComicOverlay(ctx, cp, time) {
@@ -730,7 +630,11 @@ export function renderComicOverlay(ctx, cp, time) {
     ctx.fill();
     ctx.clip();
 
-    drawPanelArt(ctx, pan.art, cx, cy - 22, time, pal);
+    const pMinX = Math.min(...pan.poly.map((p) => p[0]));
+    const pMaxX = Math.max(...pan.poly.map((p) => p[0]));
+    const pMinY = Math.min(...pan.poly.map((p) => p[1]));
+    const pMaxY = Math.max(...pan.poly.map((p) => p[1]));
+    drawPanelArt(ctx, pan.art, pMinX, pMinY, pMaxX - pMinX, pMaxY - pMinY, time, pal, isCurrent ? cp.panelTimer : 1);
 
     // Dim non-active previous panels slightly so focus snaps 100% to active speaker!
     if (!isCurrent) {

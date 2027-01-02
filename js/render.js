@@ -38,8 +38,8 @@ export function getUiHitboxes(state) {
       { id: 'start_tutorial', x: 566, y: 74, w: 306, h: 82 },
       { id: 'open_difficulty', x: 46, y: 486, w: 326, h: 64 },
       { id: 'start_boss_rush', x: 590, y: 526, w: 284, h: 50 },
-      { id: 'open_comic_replay', x: 390, y: 530, w: 94, h: 42 },
-      { id: 'cycle_skin', x: 490, y: 530, w: 94, h: 42 },
+      { id: 'open_comic_replay', x: 390, y: 516, w: 94, h: 42 },
+      { id: 'cycle_skin', x: 490, y: 516, w: 94, h: 42 },
     ];
   }
   if (state.screen === 'tutorial_done') {
@@ -80,6 +80,7 @@ const SCOOP_ART_URLS = Object.freeze({
   parry: './assets/scoops/scoop-parry.svg',
   demo: './assets/scoops/scoop-demo.svg',
   hybrid: './assets/scoops/scoop-hybrid.svg',
+  hakone: './assets/scoops/scoop-hakone.svg',
   defeat: './assets/scoops/scoop-defeat.svg',
 });
 
@@ -90,6 +91,7 @@ const CUTIN_ART_URLS = Object.freeze({
   chief: './assets/cutins/cutin-chief.svg',
   giant: './assets/cutins/cutin-giant.svg',
   champagne: './assets/cutins/cutin-champagne.svg',
+  okami: './assets/comics/comic-okami-boss.svg',
 });
 const CUTIN_IMAGES = {};
 
@@ -10497,11 +10499,11 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
 
   // Bottom whisper strip
   ctx.fillStyle = '#090A0D';
-  ctx.fillRect(46, 566, 558, 24);
+  ctx.fillRect(46, 566, 538, 24);
   ctx.fillStyle = '#FAF8F2';
-  ctx.font = '800 11.5px sans-serif';
+  ctx.font = '800 11px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('可直接点击任意漫画分镜入口 · 或操控主角一拳轰碎入口发车 · 右上角翻阅「站务日志」', 56, 582);
+  ctx.fillText('直接点击任意分镜入口 · 或操控主角一拳轰碎发车 · 右上角翻阅「站务日志」', 56, 582);
 
   drawReticle(ctx, pointer, null);
   ctx.restore();
@@ -11092,7 +11094,7 @@ function getNewspaperReport(state) {
       headline: `箱根温泉观光号外！神秘白手套强行西行，带着一整车社畜公费泡汤准点抵达!!`,
       sub: `破浪击退秘汤极道大女将 · 累计左门塞人 ${state.doorKoCount} 名 · 账单 ${billStr}${skinLabel}`,
       quote: '「好小子，居然把一车加班狗反向拐去箱根泡温泉了……顺手给我带盒大涌谷黑鸡蛋回来!!」',
-      artKind: 'hybrid',
+      artKind: 'hakone',
       styleTag: '箱根号外 · 秘汤温泉特刊',
     };
   }

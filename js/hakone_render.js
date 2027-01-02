@@ -485,6 +485,68 @@ export function drawHakoneOverlays(ctx, state) {
   }
 }
 
+function drawTriggerHead(ctx, y, r, dir, hairCol, faceCol = '#F5F0E2', shades = false, glassesCol = null) {
+  // Angular Trigger jawline polygon (matches scoop/standee anime style!)
+  ctx.fillStyle = faceCol;
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.92, y - r * 0.55);
+  ctx.lineTo(r * 0.96, y - r * 0.62);
+  ctx.lineTo(r * 0.84, y + r * 0.58);
+  ctx.lineTo(dir * r * 0.15, y + r * 1.02);
+  ctx.lineTo(-r * 0.82, y + r * 0.58);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Spiky Trigger hair silhouette
+  ctx.fillStyle = hairCol;
+  ctx.beginPath();
+  ctx.moveTo(-r * 1.05, y - r * 0.2);
+  ctx.lineTo(-r * 0.85, y - r * 1.12);
+  ctx.lineTo(-r * 0.1, y - r * 1.02);
+  ctx.lineTo(r * 0.45, y - r * 1.2);
+  ctx.lineTo(r * 1.05, y - r * 0.3);
+  ctx.lineTo(r * 0.35, y - r * 0.58);
+  ctx.lineTo(-r * 0.35, y - r * 0.44);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  if (shades) {
+    ctx.fillStyle = '#0B0E14';
+    ctx.fillRect(-r * 0.72, y - r * 0.28, r * 1.44, r * 0.44);
+    ctx.fillStyle = glassesCol || COLORS.yellow;
+    ctx.fillRect(-r * 0.56, y - r * 0.2, r * 0.46, r * 0.24);
+    ctx.fillRect(r * 0.12, y - r * 0.2, r * 0.46, r * 0.24);
+  } else {
+    ctx.fillStyle = '#0B0E14';
+    ctx.fillRect(dir * r * 0.08 - 4, y - r * 0.12, 3.5, 4.5);
+    ctx.fillRect(dir * r * 0.45 - 2, y - r * 0.12, 3.5, 4.5);
+  }
+}
+
+function drawStridingFeet(ctx, time, id, shoeCol = '#0B0E14', isGeta = false) {
+  const step = Math.sin(time * 10 + (id || 0)) * 4.5;
+  ctx.fillStyle = shoeCol;
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 2.2;
+  if (isGeta) {
+    ctx.fillRect(-13, -5 + step * 0.5, 11, 6);
+    ctx.strokeRect(-13, -5 + step * 0.5, 11, 6);
+    ctx.fillRect(2, -5 - step * 0.5, 11, 6);
+    ctx.strokeRect(2, -5 - step * 0.5, 11, 6);
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(-7, -2 + step * 0.4, 7, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(7, -2 - step * 0.4, 7, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
 export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   const dir = e.facingX >= 0 ? 1 : -1;
   const flash = e.hitFlashTimer > 0;
@@ -500,10 +562,9 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
       ctx.strokeStyle = COLORS.cyan;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(0, -18, 28, 0, Math.PI * 2);
+      ctx.arc(0, -22, 30, 0, Math.PI * 2);
       ctx.stroke();
     } else if (e.aiState === 'windup' || e.aiState === 'attack') {
-      // Blazing red curling track arrow
       ctx.strokeStyle = COLORS.magenta;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -511,152 +572,204 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
       ctx.lineTo((e.attackDirX || dir) * 95, -8 + (e.attackDirY || 0) * 95);
       ctx.stroke();
     }
-    // Yukata kimono robe + wooden geta clogs
-    ctx.fillStyle = flash ? '#FFFFFF' : isBlue ? COLORS.cyan : '#E05A33';
-    ctx.strokeStyle = '#090A0D';
+    drawStridingFeet(ctx, time, e.id, '#9C6635', true);
+    // Tapered flared Yukata kimono standee + wide sleeves + diagonal collar!
+    ctx.fillStyle = flash ? '#FFFFFF' : isBlue ? COLORS.cyan : '#D94E28';
+    ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.8;
-    ctx.fillRect(-15, -36, 30, 32);
-    ctx.strokeRect(-15, -36, 30, 32);
-    // Obi sash
-    ctx.fillStyle = isBlue ? '#FFFFFF' : COLORS.yellow;
-    ctx.fillRect(-15, -20, 30, 7);
-    // Head + headband
-    ctx.fillStyle = '#FFE8D6';
     ctx.beginPath();
-    ctx.arc(0, -44, 11, 0, Math.PI * 2);
+    ctx.moveTo(-18, -5);
+    ctx.lineTo(-14, -38);
+    ctx.lineTo(14, -38);
+    ctx.lineTo(18, -5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Wooden geta clogs
-    ctx.fillStyle = '#8D5B34';
-    ctx.fillRect(-12, -4, 9, 6);
-    ctx.fillRect(3, -4, 9, 6);
+    // White kimono V-collar + Gold Obi Sash
+    ctx.fillStyle = '#FAF8F2';
+    ctx.beginPath();
+    ctx.moveTo(-8, -38);
+    ctx.lineTo(0, -26);
+    ctx.lineTo(8, -38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = isBlue ? '#FFFFFF' : COLORS.yellow;
+    ctx.fillRect(-15, -22, 30, 7);
+    ctx.strokeRect(-15, -22, 30, 7);
+    drawTriggerHead(ctx, -47, 11, dir, '#0B0E14', '#F5F0E2', false);
+    // White hachimaki twisted headband
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(-11, -54, 22, 4);
     if (isBlue) {
       ctx.fillStyle = COLORS.cyan;
-      ctx.font = '900 13px sans-serif';
+      ctx.strokeStyle = '#0B0E14';
+      ctx.lineWidth = 3;
+      ctx.font = '900 14px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('滑!!', 0, -60);
+      ctx.strokeText('滑!!', 0, -64);
+      ctx.fillText('滑!!', 0, -64);
     }
     ctx.restore();
     return true;
   }
 
   if (e.kind === 'tripod_railfan') {
-    // Tripod Railfan: dark photographer vest + giant 3-leg tripod shield in front!
     if (e.aiState === 'windup') {
-      // Red viewfinder cone!
       ctx.save();
       ctx.fillStyle = 'rgba(255, 46, 99, 0.22)';
       ctx.strokeStyle = COLORS.magenta;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.6;
       const ang = Math.atan2(e.attackDirY || 0, e.attackDirX || dir);
       ctx.beginPath();
-      ctx.moveTo(0, -24);
-      ctx.arc(0, -24, 165, ang - 0.52, ang + 0.52);
+      ctx.moveTo(0, -26);
+      ctx.arc(0, -26, 165, ang - 0.52, ang + 0.52);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
-    ctx.fillStyle = flash ? '#FFFFFF' : '#2C3A2F';
-    ctx.strokeStyle = '#090A0D';
+    drawStridingFeet(ctx, time, e.id, '#1F242D', false);
+    // Bulky Photographer Utility Vest (tapered anime jacket)
+    ctx.fillStyle = flash ? '#FFFFFF' : '#35453A';
+    ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.8;
-    ctx.fillRect(-16, -38, 32, 36);
-    ctx.strokeRect(-16, -38, 32, 36);
-    ctx.fillStyle = '#FFE8D6';
     ctx.beginPath();
-    ctx.arc(0, -46, 11, 0, Math.PI * 2);
+    ctx.moveTo(-19, -5);
+    ctx.lineTo(-16, -40);
+    ctx.lineTo(16, -40);
+    ctx.lineTo(19, -5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#576B5C';
+    ctx.fillRect(-13, -32, 10, 12);
+    ctx.fillRect(3, -32, 10, 12);
+    drawTriggerHead(ctx, -49, 11.5, dir, '#181C22', '#F5F0E2', true, '#00D1FF');
     if (!e.shieldBroken) {
-      // Metallic Tripod + Telephoto Camera Lens Shield!
+      // Heavy Metallic Tripod + Huge White-Ring Telephoto Lens Shield!
       ctx.strokeStyle = COLORS.yellow;
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.moveTo(dir * 18, -32);
-      ctx.lineTo(dir * 10, 0);
-      ctx.moveTo(dir * 18, -32);
-      ctx.lineTo(dir * 26, 0);
+      ctx.moveTo(dir * 18, -34);
+      ctx.lineTo(dir * 8, 0);
+      ctx.moveTo(dir * 18, -34);
+      ctx.lineTo(dir * 28, 0);
       ctx.stroke();
-      ctx.fillStyle = '#141822';
-      ctx.fillRect(dir * 12, -40, 16, 12);
-      ctx.strokeStyle = '#090A0D';
+      ctx.fillStyle = '#0B0E14';
+      ctx.fillRect(dir * 12, -43, 18, 14);
+      ctx.strokeStyle = '#FAF8F2';
       ctx.lineWidth = 2;
-      ctx.strokeRect(dir * 12, -40, 16, 12);
+      ctx.strokeRect(dir * 12, -43, 18, 14);
+      ctx.fillStyle = COLORS.cyan;
+      ctx.fillRect(dir * 26, -41, 4, 10);
     }
     ctx.restore();
     return true;
   }
 
   if (e.kind === 'selfie_tourist') {
+    drawStridingFeet(ctx, time, e.id, '#FF2E63', false);
     ctx.fillStyle = flash ? '#FFFFFF' : '#7B3E7E';
-    ctx.strokeStyle = '#090A0D';
+    ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.6;
-    ctx.fillRect(-13, -35, 26, 33);
-    ctx.strokeRect(-13, -35, 26, 33);
-    ctx.fillStyle = '#FFE8D6';
     ctx.beginPath();
-    ctx.arc(0, -43, 10, 0, Math.PI * 2);
+    ctx.moveTo(-14, -5);
+    ctx.lineTo(-12, -37);
+    ctx.lineTo(12, -37);
+    ctx.lineTo(14, -5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Bright Duty-Free Shopping Bag on off-hand
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-dir * 21, -24, 12, 16);
+    ctx.strokeRect(-dir * 21, -24, 12, 16);
+    drawTriggerHead(ctx, -46, 10.5, dir, '#3B1E3D', '#F5F0E2', true, '#FF2E63');
     if (!e.stickBroken) {
-      ctx.strokeStyle = '#DCE3F0';
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#0B0E14';
+      ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(dir * 10, -26);
-      ctx.lineTo(dir * 66, -38);
+      ctx.lineTo(dir * 68, -40);
+      ctx.stroke();
+      ctx.strokeStyle = '#E6ECF5';
+      ctx.lineWidth = 2.6;
       ctx.stroke();
       ctx.fillStyle = COLORS.cyan;
-      ctx.fillRect(dir * 62, -44, 8, 12);
+      ctx.fillRect(dir * 62, -47, 9, 14);
+      ctx.strokeStyle = '#0B0E14';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(dir * 62, -47, 9, 14);
     }
     ctx.restore();
     return true;
   }
 
   if (e.kind === 'onsen_monkey') {
-    const hop = Math.abs(Math.sin(time * 10 + e.id)) * 6;
+    const hop = Math.abs(Math.sin(time * 10 + e.id)) * 7;
     ctx.translate(0, -hop);
-    ctx.fillStyle = flash ? '#FFFFFF' : '#804B28';
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 2.6;
+    ctx.fillStyle = flash ? '#FFFFFF' : '#7A4726';
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 2.8;
+    // Hunched agile macaque torso + tail curl
     ctx.beginPath();
-    ctx.arc(0, -16, 14, 0, Math.PI * 2);
+    ctx.ellipse(0, -16, 15, 13, -0.2 * dir, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#E85D4A'; // Red macaque face!
     ctx.beginPath();
-    ctx.arc(dir * 4, -28, 9, 0, Math.PI * 2);
+    ctx.moveTo(-dir * 12, -14);
+    ctx.quadraticCurveTo(-dir * 26, -26, -dir * 22, -6);
+    ctx.stroke();
+    // Expressive red macaque face + fierce brows!
+    ctx.fillStyle = '#E85D4A';
+    ctx.beginPath();
+    ctx.arc(dir * 4, -30, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Cute tiny white onsen towel on head!
+    ctx.fillStyle = '#0B0E14';
+    ctx.fillRect(dir * 2, -33, 3, 3);
+    ctx.fillRect(dir * 7, -33, 3, 3);
+    // Cute folded white onsen towel on head!
     ctx.fillStyle = '#FAF8F2';
-    ctx.fillRect(-7, -40, 14, 5);
-    ctx.strokeRect(-7, -40, 14, 5);
+    ctx.fillRect(-7, -43, 16, 6);
+    ctx.strokeRect(-7, -43, 16, 6);
+    ctx.fillStyle = '#C8372D';
+    ctx.fillRect(-7, -40, 16, 2);
     ctx.restore();
     return true;
   }
 
   if (e.kind === 'tour_guide') {
+    drawStridingFeet(ctx, time, e.id, '#0B0E14', false);
     ctx.fillStyle = flash ? '#FFFFFF' : '#C8293B';
-    ctx.strokeStyle = '#090A0D';
+    ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.6;
-    ctx.fillRect(-13, -36, 26, 34);
-    ctx.strokeRect(-13, -36, 26, 34);
-    ctx.fillStyle = '#FFE8D6';
     ctx.beginPath();
-    ctx.arc(0, -44, 10, 0, Math.PI * 2);
+    ctx.moveTo(-15, -5);
+    ctx.lineTo(-12, -38);
+    ctx.lineTo(12, -38);
+    ctx.lineTo(15, -5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Tall tour pennant flag!
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-4, -36, 8, 16);
+    drawTriggerHead(ctx, -47, 10.5, dir, '#0B0E14', '#F5F0E2', false);
+    // Tour guide cap
+    ctx.fillStyle = '#C8293B';
+    ctx.fillRect(-10, -58, 20, 7);
+    ctx.strokeRect(-10, -58, 20, 7);
+    // Tall fluttering pennant flag!
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(dir * 12, -16);
-    ctx.lineTo(dir * 12, -74);
+    ctx.lineTo(dir * 12, -78);
     ctx.stroke();
     ctx.fillStyle = COLORS.yellow;
     ctx.beginPath();
-    ctx.moveTo(dir * 12, -74);
-    ctx.lineTo(dir * 40, -64);
+    ctx.moveTo(dir * 12, -78);
+    ctx.lineTo(dir * 46, -66 + Math.sin(time * 14) * 4);
     ctx.lineTo(dir * 12, -54);
     ctx.closePath();
     ctx.fill();
@@ -666,33 +779,38 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   }
 
   if (e.kind === 'ekiden_pacer') {
+    drawStridingFeet(ctx, time * 1.4, e.id, '#E63946', false);
     ctx.fillStyle = flash ? '#FFFFFF' : '#FAF8F2';
-    ctx.strokeStyle = '#090A0D';
+    ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.6;
-    ctx.fillRect(-12, -34, 24, 32);
-    ctx.strokeRect(-12, -34, 24, 32);
-    // Bright crimson relay sash (襷)!
+    ctx.beginPath();
+    ctx.moveTo(-13, -5);
+    ctx.lineTo(-11, -36);
+    ctx.lineTo(11, -36);
+    ctx.lineTo(13, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.strokeStyle = '#E63946';
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(-10, -32);
-    ctx.lineTo(10, -6);
+    ctx.moveTo(-10, -34);
+    ctx.lineTo(10, -8);
     ctx.stroke();
-    ctx.fillStyle = '#FFE8D6';
-    ctx.beginPath();
-    ctx.arc(0, -42, 9.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    drawTriggerHead(ctx, -45, 10, dir, '#0B0E14', '#F5F0E2', false);
     ctx.fillStyle = COLORS.yellow;
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 3;
     ctx.font = '900 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🎽接棒员!', 0, -56);
+    ctx.strokeText('🎽接棒员!', 0, -60);
+    ctx.fillText('🎽接棒员!', 0, -60);
     ctx.restore();
     return true;
   }
 
   if (e.isEkidenBoss) {
-    // MID BOSS: HAKONE EKIDEN CAPTAIN (箱根驿传 · 铁脚团长!)
+    // MID BOSS: HAKONE EKIDEN CAPTAIN (Trigger Athletic Standee!)
     if (e.aiState === 'windup' && e.bossAttackKind === 'sprint_lane') {
       ctx.save();
       ctx.fillStyle = 'rgba(255, 46, 99, 0.22)';
@@ -702,91 +820,107 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
       ctx.strokeRect((e.attackDirX || dir) > 0 ? 0 : -520, -28, 520, 44);
       ctx.restore();
     }
+    drawStridingFeet(ctx, time * 1.5, e.id, '#FFD21E', false);
+    // Broad athletic tapered runner torso
     ctx.fillStyle = flash ? '#FFFFFF' : '#1E2A47';
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 3.2;
-    ctx.fillRect(-20, -56, 40, 52);
-    ctx.strokeRect(-20, -56, 40, 52);
-    // Fluttering Vermilion Relay Sash (襷)
-    ctx.strokeStyle = '#E63946';
-    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 3.4;
     ctx.beginPath();
-    ctx.moveTo(-18, -54);
-    ctx.lineTo(18, -14);
-    ctx.stroke();
-    // Trailing sash ribbon
-    ctx.beginPath();
-    ctx.moveTo(-dir * 18, -42);
-    ctx.quadraticCurveTo(-dir * 42, -52 + Math.sin(time * 16) * 8, -dir * 58, -36);
-    ctx.stroke();
-    // Head + crisp white marathon headband
-    ctx.fillStyle = '#FFE8D6';
-    ctx.beginPath();
-    ctx.arc(0, -68, 15, 0, Math.PI * 2);
+    ctx.moveTo(-18, -6);
+    ctx.lineTo(-24, -58);
+    ctx.lineTo(24, -58);
+    ctx.lineTo(18, -6);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Bib number patch
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(-10, -40, 20, 15);
+    ctx.fillStyle = '#0B0E14';
+    ctx.font = '900 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('01', 0, -29);
+    // Blazing Vermilion Relay Sash (襷) + flowing animated tail!
+    ctx.strokeStyle = '#E63946';
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(-20, -56);
+    ctx.lineTo(20, -14);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-dir * 18, -44);
+    ctx.quadraticCurveTo(-dir * 46, -56 + Math.sin(time * 18) * 9, -dir * 66, -36);
+    ctx.stroke();
+    drawTriggerHead(ctx, -70, 15, dir, '#0B0E14', '#F5F0E2', false);
+    // Crisp White Marathon Headband with rising sun dot!
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(-15, -75, 30, 6);
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-16, -79, 32, 7);
+    ctx.strokeRect(-16, -79, 32, 7);
     ctx.fillStyle = '#E63946';
-    ctx.fillRect(-4, -75, 8, 6);
+    ctx.beginPath();
+    ctx.arc(0, -75.5, 3, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
     return true;
   }
 
   if (e.isOkamiBoss) {
-    // FINALE BOSS: HAKONE ONSEN OKAMI (秘汤旅馆 · 极道大女将!)
+    // FINALE BOSS: HAKONE ONSEN OKAMI (Regal Ukiyo-e × Trigger Paper Standee!)
     const p2 = e.bossPhase === 2;
-    // Kimono body (Phase 1 regal crimson; Phase 2 ukiyo-e Great Wave blue-indigo!)
+    drawStridingFeet(ctx, time, e.id, '#C8372D', true);
+    // Flowing flared kimono + wide hanging furisode sleeves!
     ctx.fillStyle = flash ? '#FFFFFF' : p2 ? '#123A5C' : '#8B1E2D';
-    ctx.strokeStyle = '#090A0D';
+    ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(-26, -2);
-    ctx.lineTo(-20, -64);
-    ctx.lineTo(20, -64);
-    ctx.lineTo(26, -2);
+    ctx.moveTo(-30, -4);
+    ctx.lineTo(-22, -66);
+    ctx.lineTo(22, -66);
+    ctx.lineTo(30, -4);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Gold obi sash + wave pattern in Phase 2
+    // Crisp white inner kimono collar & wide gold obi!
+    ctx.fillStyle = '#FAF8F2';
+    ctx.beginPath();
+    ctx.moveTo(-12, -66);
+    ctx.lineTo(0, -46);
+    ctx.lineTo(12, -66);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(-21, -38, 42, 11);
-    ctx.strokeRect(-21, -38, 42, 11);
+    ctx.fillRect(-23, -40, 46, 13);
+    ctx.strokeRect(-23, -40, 46, 13);
     if (p2) {
       ctx.strokeStyle = '#FAF8F2';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.arc(-6, -18, 10, Math.PI, 0);
-      ctx.arc(10, -16, 8, Math.PI, 0);
+      ctx.arc(-8, -18, 11, Math.PI, 0);
+      ctx.arc(11, -16, 9, Math.PI, 0);
       ctx.stroke();
     }
-    // Head + traditional bun + gold kanzashi hairpin + boss shades!
-    ctx.fillStyle = '#FFE8D6';
+    // Traditional Updo Bun + Giant Gold Kanzashi Hairpin!
+    ctx.fillStyle = '#0B0E14';
     ctx.beginPath();
-    ctx.arc(0, -76, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#090A0D';
-    ctx.beginPath();
-    ctx.arc(0, -90, 10, 0, Math.PI * 2);
+    ctx.arc(0, -96, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = COLORS.yellow;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(-16, -92);
-    ctx.lineTo(16, -86);
+    ctx.moveTo(-22, -100);
+    ctx.lineTo(22, -92);
     ctx.stroke();
-    // Stern sunglasses
-    ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-11, -80, 22, 6);
+    drawTriggerHead(ctx, -80, 15.5, dir, '#0B0E14', '#F5F0E2', true, COLORS.yellow);
     // Massive Lacquered Cedar Bath Tub Weapon held in front!
     ctx.fillStyle = '#C67D3B';
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 3;
-    ctx.fillRect(dir * 14, -48, 28, 22);
-    ctx.strokeRect(dir * 14, -48, 28, 22);
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 3.2;
+    ctx.fillRect(dir * 14, -52, 32, 24);
+    ctx.strokeRect(dir * 14, -52, 32, 24);
     ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(dir * 14, -42, 28, 4);
+    ctx.fillRect(dir * 14, -44, 32, 5);
     ctx.restore();
     return true;
   }

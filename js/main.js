@@ -202,9 +202,11 @@ function syncViewportLayout() {
   }
 
   const isSoftLandscape = document.body.classList.contains('soft-landscape');
-  const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const isMobileLandscape = !isSoftLandscape && vw > vh && (isCoarse || vh <= 540);
-  const isMobilePortrait = !isSoftLandscape && vw <= vh && (isCoarse || vw <= 760);
+  const isTouchMobile = Boolean(
+    window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  );
+  const isMobileLandscape = !isSoftLandscape && vw > vh && isTouchMobile;
+  const isMobilePortrait = !isSoftLandscape && vw <= vh && isTouchMobile;
 
   let padL = 0;
   let padR = 0;

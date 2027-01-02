@@ -1232,8 +1232,8 @@ body {
   cursor: pointer;
 }
 
-/* Portrait Mobile fallback (only active if user clicks '先竖屏预览') */
-@media (pointer: coarse) and (orientation: portrait), (max-width: 760px) and (orientation: portrait) {
+/* Portrait Mobile fallback (STRICTLY touch-only mobile devices: never leaks onto desktop PC!) */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
   body:not(.portrait-allowed) .rotate-overlay {
     display: flex;
   }
@@ -1269,8 +1269,8 @@ body {
   }
 }
 
-/* Landscape Mobile / iPad Touch (DEFAULT RECOMMENDED MOBILE MODE): Full-height 3:2 Canvas + Handheld Side Grip Controls! */
-@media (pointer: coarse) and (orientation: landscape), (max-height: 540px) and (orientation: landscape) {
+/* Landscape Mobile / iPad Touch (STRICTLY touch-only mobile devices: never leaks onto desktop PC!) */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
   .rotate-overlay {
     display: none !important;
   }
