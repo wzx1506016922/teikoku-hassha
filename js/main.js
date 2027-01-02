@@ -87,7 +87,7 @@ const comicPlayer = createComicPlayer();
 const input = createInput(canvas, () => audio.unlock());
 
 const META_STORAGE_KEY = 'teikoku_v14_meta_v1';
-let comicShelfCursor = 0;
+let uiInputLockTimer = 0;
 
 function loadV14Meta() {
   try {
@@ -406,7 +406,6 @@ let lastTimeMs = performance.now();
 let fpsSmooth = 60;
 let lastRenderedStation = 0;
 let prevScreen = state.screen;
-let uiInputLockTimer = 0;
 
 const CONTRAST_MODES = [
   { id: 'standard', label: '标准', cls: '' },
