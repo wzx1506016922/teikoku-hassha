@@ -601,6 +601,96 @@ function drawStridingFeet(ctx, time, id, shoeCol = '#0B0E14', isGeta = false) {
   }
 }
 
+function drawMuscularArm(ctx, sx, sy, ex, ey, hx, hy, armW, skinCol, tattooCol = null) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Thick black Trigger outer ink silhouette
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = armW + 5.5;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy);
+  ctx.lineTo(ex, ey);
+  ctx.lineTo(hx, hy);
+  ctx.stroke();
+  // Muscular fill
+  ctx.strokeStyle = skinCol;
+  ctx.lineWidth = armW;
+  ctx.stroke();
+  // Optional Ukiyo-e upper-arm sleeve tattoo band!
+  if (tattooCol) {
+    ctx.strokeStyle = tattooCol;
+    ctx.lineWidth = armW - 1;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + (ex - sx) * 0.72, sy + (ey - sy) * 0.72);
+    ctx.stroke();
+    if (tattooCol === '#164A72') {
+      ctx.strokeStyle = '#FAF8F2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx + (ex - sx) * 0.42, sy + (ey - sy) * 0.42, 3.2, Math.PI, 0);
+      ctx.stroke();
+    }
+  }
+  // Blocky clenched anime fist!
+  ctx.fillStyle = skinCol;
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.arc(hx, hy, armW * 0.68, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGiantCedarTub(ctx, x, y, rot = 0, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(scale, scale);
+  // Foaming turquoise hot-spring water rim inside top of tub
+  ctx.fillStyle = '#32C8E8';
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, -16, 26, 7.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Tapered massive hinoki cedar tub body
+  ctx.fillStyle = '#C67D3B';
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-27, -16);
+  ctx.lineTo(27, -16);
+  ctx.lineTo(22, 18);
+  ctx.lineTo(-22, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Vertical cedar stave lines
+  ctx.strokeStyle = '#7A441C';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-12, -14);
+  ctx.lineTo(-10, 16);
+  ctx.moveTo(0, -14);
+  ctx.lineTo(0, 16);
+  ctx.moveTo(12, -14);
+  ctx.lineTo(10, 16);
+  ctx.stroke();
+  // Twin bold gold metal hoops
+  ctx.fillStyle = COLORS.yellow;
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-26, -6, 52, 5.5);
+  ctx.strokeRect(-26, -6, 52, 5.5);
+  ctx.fillRect(-24, 6, 48, 5.5);
+  ctx.strokeRect(-24, 6, 48, 5.5);
+  ctx.restore();
+}
+
 export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   const dir = e.facingX >= 0 ? 1 : -1;
   const flash = e.hitFlashTimer > 0;
@@ -864,8 +954,12 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   }
 
   if (e.isEkidenBoss) {
-    // MID BOSS: HAKONE EKIDEN CAPTAIN (Trigger Athletic Standee! Accurate rotated telegraph is drawn on floor layer in render.js!)
+    // MID BOSS: HAKONE EKIDEN CAPTAIN (Trigger Athletic Standee w/ Pumping Runner Arms!)
+    const pump = Math.sin(time * 16 + e.id) * 10;
+    const armSkin = flash ? '#FFFFFF' : '#F2D4B7';
     drawStridingFeet(ctx, time * 1.5, e.id, '#FFD21E', false);
+    // Back pumping runner arm
+    drawMuscularArm(ctx, -dir * 20, -52, -dir * 32, -36 - pump * 0.5, -dir * 18, -28 - pump, 7.5, armSkin);
     // Broad athletic tapered runner torso
     ctx.fillStyle = flash ? '#FFFFFF' : '#1E2A47';
     ctx.strokeStyle = '#0B0E14';
@@ -907,14 +1001,30 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
     ctx.beginPath();
     ctx.arc(0, -75.5, 3, 0, Math.PI * 2);
     ctx.fill();
+    // Front pumping runner arm!
+    drawMuscularArm(ctx, dir * 20, -52, dir * 34, -36 + pump * 0.5, dir * 24, -26 + pump, 8, armSkin);
     ctx.restore();
     return true;
   }
 
   if (e.isOkamiBoss) {
-    // FINALE BOSS: 大涌谷秘汤 · 浮世绘番长 (Yakuza Bathhouse Boss: Phase 1 Open Haori -> Phase 2 Full Shirtless Ukiyo-e Wave & Koi Tattoo + White Waist Bath Towel!)
+    // FINALE BOSS: 大涌谷秘汤 · 浮世绘番长 (Yakuza Bathhouse Boss w/ Sculpted Muscular Arms & Dynamic Giant Tub Posing!)
     const p2 = e.bossPhase === 2;
+    const isWindup = e.aiState === 'windup';
+    const isAttack = e.aiState === 'attack';
+    const armSkin = flash ? '#FFFFFF' : '#F0C9A4';
+    const armTattoo = flash ? null : p2 ? '#164A72' : '#8B1E2D';
+    const swing = Math.sin(time * 8 + e.id) * 6;
     drawStridingFeet(ctx, time, e.id, '#B8743B', true);
+
+    // Back muscular arm (raises overhead during windup, swings boldly in stride!)
+    if (isWindup) {
+      drawMuscularArm(ctx, -dir * 28, -68, -dir * 42, -96, -dir * 16, -118, 10.5, armSkin, armTattoo);
+    } else if (isAttack) {
+      drawMuscularArm(ctx, -dir * 28, -68, -dir * 44, -56, -dir * 38, -32, 10.5, armSkin, armTattoo);
+    } else {
+      drawMuscularArm(ctx, -dir * 28, -68, -dir * 42, -48 - swing * 0.4, -dir * 36, -26 - swing, 10.5, armSkin, armTattoo);
+    }
 
     // Muscular bare calves above wooden geta
     ctx.fillStyle = flash ? '#FFFFFF' : '#EFC6A0';
@@ -937,7 +1047,6 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Crimson towel stripe & side knot
     ctx.fillStyle = '#C8372D';
     ctx.fillRect(-23, -24, 46, 5.5);
     ctx.fillStyle = '#FAF8F2';
@@ -961,7 +1070,6 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
     if (!flash) {
       ctx.fillStyle = '#164A72';
       if (p2) {
-        // Phase 2: HAORI SHED! Full chest & massive shoulders blazing with Ukiyo-e tattoos!
         ctx.beginPath();
         ctx.moveTo(-29, -71);
         ctx.lineTo(-4, -71);
@@ -976,7 +1084,6 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
         ctx.lineTo(20, -43);
         ctx.closePath();
         ctx.fill();
-        // White wave crest lines & glowing crimson koi across chest!
         ctx.strokeStyle = '#FAF8F2';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
@@ -987,7 +1094,6 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
         ctx.beginPath();
         ctx.ellipse(dir * 14, -55, 7.5, 4.5, dir * 0.4, 0, Math.PI * 2);
         ctx.fill();
-        // Steaming hot-spring aura wisps rising off shoulders in P2!
         ctx.strokeStyle = 'rgba(250, 248, 242, 0.8)';
         ctx.lineWidth = 2.4;
         const steamOff = Math.sin(time * 8) * 3;
@@ -998,14 +1104,12 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
         ctx.quadraticCurveTo(32 - steamOff, -86, 24, -96);
         ctx.stroke();
       } else {
-        // Phase 1: Center-chest tattoo peeking out between half-open Vermilion Hotel Haori!
         ctx.fillRect(-10, -68, 20, 24);
         ctx.strokeStyle = '#FAF8F2';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(0, -56, 7, Math.PI, 0);
         ctx.stroke();
-        // Half-open Vermilion Haori flung over shoulders (drops in Phase 2!)
         ctx.fillStyle = '#8B1E2D';
         ctx.strokeStyle = '#0B0E14';
         ctx.lineWidth = 3;
@@ -1031,9 +1135,8 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
       }
     }
 
-    // Fierce Bancho Head (swept-back black regent hair + gold-rimmed shades!)
+    // Fierce Bancho Head + Neatly Folded White Onsen Towel on Top!
     drawTriggerHead(ctx, -87, 15.5, dir, '#0B0E14', '#F0C9A4', true, COLORS.yellow);
-    // Hilariously neat folded white red-stripe onsen towel balanced on top of Bancho's hair!
     ctx.fillStyle = '#FAF8F2';
     ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.4;
@@ -1042,14 +1145,26 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
     ctx.fillStyle = '#C8372D';
     ctx.fillRect(-12, -106, 24, 2.8);
 
-    // Massive Gold-Banded Cedar Bath Tub Weapon hoisted in front!
-    ctx.fillStyle = '#C67D3B';
-    ctx.strokeStyle = '#0B0E14';
-    ctx.lineWidth = 3.2;
-    ctx.fillRect(dir * 16, -60, 34, 26);
-    ctx.strokeRect(dir * 16, -60, 34, 26);
-    ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(dir * 16, -51, 34, 5.5);
+    // DYNAMIC GIANT CEDAR BATH TUB + SCULPTED MUSCULAR FRONT ARM GRIPPING IT!
+    if (isWindup) {
+      // Overhead trembling heave before giant smash!
+      const jitter = Math.sin(time * 55) * 2.5;
+      drawGiantCedarTub(ctx, dir * 4 + jitter, -128, -dir * 0.14, 1.15);
+      drawMuscularArm(ctx, dir * 28, -68, dir * 44, -96, dir * 22, -118, 11, armSkin, armTattoo);
+    } else if (isAttack) {
+      // Full violent forward smash follow-through with manga motion arc!
+      drawGiantCedarTub(ctx, dir * 48, -36, dir * 0.42, 1.18);
+      drawMuscularArm(ctx, dir * 28, -68, dir * 46, -54, dir * 36, -34, 11, armSkin, armTattoo);
+      ctx.strokeStyle = COLORS.yellow;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(dir * 18, -58, 52, dir > 0 ? -1.1 : Math.PI - 0.5, dir > 0 ? 0.5 : Math.PI + 1.1);
+      ctx.stroke();
+    } else {
+      // Imposing Yakuza shoulder-hoist stride — giant bath tub perched high on his muscular shoulder!
+      drawGiantCedarTub(ctx, dir * 34, -92 + swing * 0.25, -dir * 0.22, 1.1);
+      drawMuscularArm(ctx, dir * 28, -68, dir * 48, -60, dir * 38, -80 + swing * 0.25, 11, armSkin, armTattoo);
+    }
     ctx.restore();
     return true;
   }
