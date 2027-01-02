@@ -34,18 +34,19 @@ import {
 
 export function getUiHitboxes(state) {
   if (state.screen === 'title') {
-    // Asymmetric wild Jump Comic-Panel & Torn-Sticker Portal layout (center open for playable hero!)
+    // Clean 4-Portal Manga Cover + Unified Right-Bottom Training Lab + Full-Width JR Station Utility Bar!
     return [
-      { id: 'start_mainline', x: 46, y: 292, w: 326, h: 174 },
-      { id: 'start_blitz', x: 562, y: 186, w: 316, h: 152 },
-      { id: 'start_sandbox', x: 590, y: 394, w: 284, h: 122 },
-      { id: 'start_tutorial', x: 566, y: 74, w: 306, h: 82 },
-      { id: 'open_difficulty', x: 46, y: 486, w: 326, h: 64 },
-      { id: 'start_boss_rush', x: 590, y: 526, w: 284, h: 50 },
-      { id: 'open_wardrobe', x: 390, y: 472, w: 94, h: 40 },
-      { id: 'open_codex', x: 490, y: 472, w: 94, h: 40 },
-      { id: 'open_comic_replay', x: 390, y: 518, w: 94, h: 40 },
-      { id: 'start_dojo', x: 490, y: 518, w: 94, h: 40 },
+      { id: 'start_mainline', x: 42, y: 268, w: 336, h: 174 },
+      { id: 'start_blitz', x: 572, y: 84, w: 318, h: 132 },
+      { id: 'start_sandbox', x: 584, y: 482, w: 294, h: 34 },
+      { id: 'start_tutorial', x: 584, y: 404, w: 294, h: 34 },
+      { id: 'open_difficulty', x: 42, y: 458, w: 336, h: 66 },
+      { id: 'start_boss_rush', x: 582, y: 232, w: 308, h: 118 },
+      { id: 'open_wardrobe', x: 56, y: 551, w: 196, h: 34 },
+      { id: 'open_codex', x: 264, y: 551, w: 196, h: 34 },
+      { id: 'open_comic_replay', x: 472, y: 551, w: 196, h: 34 },
+      { id: 'start_dojo', x: 584, y: 443, w: 294, h: 34 },
+      { id: 'open_settings', x: 680, y: 551, w: 196, h: 34 },
     ];
   }
   if (state.screen === 'tutorial_done') {
@@ -628,11 +629,20 @@ export function renderFrame(
   drawGrabThrowAim(ctx, state);
 
   // Dash afterimages, geometric floor dust puffs, bespoke skin motifs & ground-level blast rings (STRICT Z-ORDER: never block actors!)
-  drawDustPuffs(ctx, vfx.dustPuffs);
-  drawSkinParticles(ctx, vfx.skinParticles);
-  drawAfterimages(ctx, vfx.afterimages);
-  drawRings(ctx, vfx.rings);
-  drawPolyBursts(ctx, vfx.polyBursts);
+  const cleanVfxMode = Boolean(state.settings && state.settings.cleanVfx);
+  if (!cleanVfxMode) {
+    drawDustPuffs(ctx, vfx.dustPuffs);
+    drawSkinParticles(ctx, vfx.skinParticles);
+    drawAfterimages(ctx, vfx.afterimages);
+    drawRings(ctx, vfx.rings);
+    drawPolyBursts(ctx, vfx.polyBursts);
+  } else {
+    // Clean VFX esports mode: keep subtle tactical rings only, hide all heavy floor clutter!
+    ctx.save();
+    ctx.globalAlpha = 0.48;
+    drawRings(ctx, vfx.rings);
+    ctx.restore();
+  }
   drawPickups(ctx, state.pickups, state.time);
 
   // Depth-sorted entities (props, train grab-poles, enemies, player) by ground y
@@ -774,11 +784,21 @@ export function renderFrame(
 
   // Crisp foreground VFX (Bleach drybrush ink arcs + JJK Black Flash lightning + Shunpo trail + Speech Bubbles!)
   // NOTE: Blast rings & poly bursts were moved UNDER entities for 50ms combat clarity; glints punch ON TOP!
-  drawShunpoTrails(ctx, vfx.shunpoTrails);
-  drawSlashArcs(ctx, vfx.slashArcs);
-  drawBlackFlashes(ctx, vfx.blackFlashes);
-  drawStarbursts(ctx, vfx.starbursts);
-  drawParticles(ctx, vfx.particles, Boolean(state.settings && state.settings.cleanVfx));
+  if (!cleanVfxMode) {
+    drawShunpoTrails(ctx, vfx.shunpoTrails);
+    drawSlashArcs(ctx, vfx.slashArcs);
+    drawBlackFlashes(ctx, vfx.blackFlashes);
+    drawStarbursts(ctx, vfx.starbursts);
+    drawParticles(ctx, vfx.particles, false);
+  } else {
+    // Clean VFX esports mode: sleek translucent slashes/shunpo trails, zero screen-cluttering lightning/starbursts!
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    drawShunpoTrails(ctx, vfx.shunpoTrails);
+    drawSlashArcs(ctx, vfx.slashArcs);
+    ctx.restore();
+    drawParticles(ctx, vfx.particles, true);
+  }
   drawArmorShards(ctx, vfx.armorShards);
   drawHighPriorityGlints(ctx, state);
   drawStationAtmosphere(ctx, state, true);
@@ -787,7 +807,9 @@ export function renderFrame(
   drawShunpoPrompt(ctx, state, pointer);
 
   // Dynamic Shonen Jump outer-edge action speedlines (ベタフラッシュ) during Dash / Charge / High Combo!
-  drawActionSpeedlines(ctx, state);
+  if (!cleanVfxMode) {
+    drawActionSpeedlines(ctx, state);
+  }
 
   // Foreground swaying commuter handstraps inside the speeding Train Car!
   if (state.stageType === 'train_car') {
@@ -796,11 +818,30 @@ export function renderFrame(
 
   // Promare Color Clash frame speedlines & banner when 200% train dispatch triggers!
   if (state.colorRushTimer > 0) {
-    drawColorRushOverlay(ctx, state);
+    if (!cleanVfxMode) {
+      drawColorRushOverlay(ctx, state);
+    } else {
+      // Clean VFX mode: minimal razor-thin top-border indicator only (zero radial glare!)
+      ctx.save();
+      ctx.fillStyle = COLORS.cyan;
+      ctx.fillRect(0, T.TOP_HUD_H, T.WORLD_W, 4);
+      ctx.fillStyle = '#090A0D';
+      ctx.fillRect(T.WORLD_W * 0.5 - 88, T.TOP_HUD_H + 4, 176, 20);
+      ctx.strokeStyle = COLORS.yellow;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(T.WORLD_W * 0.5 - 88, T.TOP_HUD_H + 4, 176, 20);
+      ctx.fillStyle = COLORS.yellow;
+      ctx.font = '900 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`★ 彩页爆发 ${state.colorRushTimer.toFixed(1)}s`, T.WORLD_W * 0.5, T.TOP_HUD_H + 18);
+      ctx.restore();
+    }
   }
 
-  // Oversized manga SFX break past the panel borders (破框拟声词!)
-  drawComicTexts(ctx, vfx.comicTexts);
+  // Oversized manga SFX break past the panel borders (破框拟声词 — trimmed in Clean VFX mode!)
+  if (!cleanVfxMode) {
+    drawComicTexts(ctx, vfx.comicTexts);
+  }
 
   // Dynamic railway-manga aim reticle
   drawReticle(ctx, pointer, state);
@@ -811,8 +852,14 @@ export function renderFrame(
 
   ctx.restore();
 
-  // Live non-blocking Shonen Jump combat cut-in manga panel (Parry Eye / Door Clamp / Wall Splat / Color Clash!)
-  if (vfx.mangaPanel && vfx.mangaPanel.timer > 0 && vfx.ultCutinTimer <= 0 && !(vfx.bossCutin && vfx.bossCutin.timer > 0)) {
+  // Live non-blocking Shonen Jump combat cut-in manga panel (suppressed in Clean VFX mode!)
+  if (
+    !cleanVfxMode &&
+    vfx.mangaPanel &&
+    vfx.mangaPanel.timer > 0 &&
+    vfx.ultCutinTimer <= 0 &&
+    !(vfx.bossCutin && vfx.bossCutin.timer > 0)
+  ) {
     drawMangaCutinPanel(ctx, vfx);
   }
 
@@ -9511,14 +9558,15 @@ function drawArmorShards(ctx, shards) {
 
 function drawParticles(ctx, particles, cleanVfx = false) {
   if (cleanVfx && particles.length > 0) {
-    // Crisp anti-glare reduced density mode (render half of tiny sparks)
-    for (let i = 0; i < particles.length; i += 2) {
+    // Crisp anti-glare reduced density mode (render 1/4 of sparks cleanly)
+    for (let i = 0; i < particles.length; i += 4) {
       const pt = particles[i];
       const t = pt.life / pt.maxLife;
       ctx.save();
+      ctx.globalAlpha = 0.72;
       ctx.translate(pt.x, pt.y);
       ctx.fillStyle = pt.color;
-      const sz = Math.max(2, pt.size * t);
+      const sz = Math.max(2, pt.size * t * 0.8);
       ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
       ctx.restore();
     }
@@ -10841,17 +10889,18 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
     const titleDm = getDifficultyMeta(state.hardMode, state.hardPacts);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#090A0D';
-    ctx.font = '900 26px sans-serif';
-    ctx.fillText(titleDm.enabled ? '终电 6 站 · 噩梦' : '终电 6 站主线', -hw + 14, -14);
-    ctx.font = '800 12.5px sans-serif';
+    ctx.font = '900 25px sans-serif';
+    ctx.fillText(titleDm.enabled ? '终电 6 站 · 噩梦' : '终电 6 站主线', -hw + 14, -14, 186);
+    ctx.font = '800 12px sans-serif';
     ctx.fillText(
       titleDm.enabled
-        ? `已启用：${titleDm.badge}（账单 ×${titleDm.billMult.toFixed(2)}）`
+        ? `已启用：${titleDm.badge}（×${titleDm.billMult.toFixed(2)}）`
         : '随机异象 · 12s 急刹车厢战',
       -hw + 14,
-      14
+      14,
+      180
     );
-    ctx.fillText('3 大 Boss · 5 风格深夜早报头版', -hw + 14, 34);
+    ctx.fillText('湘南×新宿×箱根 3 线分歧', -hw + 14, 34, 180);
 
     // Bottom CTA tag
     ctx.fillStyle = '#090A0D';
@@ -10939,100 +10988,98 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
     ctx.restore();
   }
 
-  // --- PORTAL 3 (Bottom-Right): Skewed Cyan '試運転' Railway Maintenance Tag (-6.5 deg!) ---
-  if (!sh || sh.boxId !== boxes[2].id) {
-    const b = boxes[2];
+  // --- PORTAL 3 (Mid-Right): Full Dramatic Purple-Gold 'BOSS RUSH' Tournament Panel (boxes[5])! ---
+  if (boxes[5] && (!sh || sh.boxId !== boxes[5].id)) {
+    const b = boxes[5];
     const hov =
       isHovered(b, pointer) ||
-      (th && Math.hypot(th.x - (b.x + b.w * 0.5), th.y - (b.y + b.h * 0.5)) < 120);
+      (th && Math.hypot(th.x - (b.x + b.w * 0.5), th.y - (b.y + b.h * 0.5)) < 110);
     const cx = b.x + b.w * 0.5;
     const cy = b.y + b.h * 0.5;
     const hw = b.w * 0.5;
     const hh = b.h * 0.5;
-
     ctx.save();
     ctx.translate(cx, cy + (hov ? -5 : 0));
-    ctx.rotate(hov ? -0.02 : -0.105);
-
+    ctx.rotate(hov ? 0.008 : -0.022);
     ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-hw + 6, -hh + 6, b.w, b.h);
-    ctx.fillStyle = hov ? COLORS.cyan : '#FAF8F2';
+    ctx.fillRect(-hw + 7, -hh + 7, b.w, b.h);
+    ctx.fillStyle = hov ? COLORS.yellow : '#211229';
     ctx.fillRect(-hw, -hh, b.w, b.h);
-
-    ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-hw, -hh, b.w, 24);
-    ctx.fillStyle = COLORS.cyan;
-    ctx.font = '900 11.5px monospace';
+    // Bold purple-magenta header ribbon
+    ctx.fillStyle = hov ? '#090A0D' : '#A832D8';
+    ctx.fillRect(-hw, -hh, b.w, 26);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.font = '900 11.5px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('試運転 LAB · 03  [ 按 3 ]', -hw + 10, -hh + 16);
+    ctx.fillText('🏆 全国终电大会 · 03  [ 按 5 ]', -hw + 12, -hh + 18);
 
-    ctx.fillStyle = '#090A0D';
+    ctx.fillStyle = hov ? '#090A0D' : COLORS.yellow;
     ctx.font = '900 22px sans-serif';
-    ctx.fillText('自由沙盒 · 练手', -hw + 14, -4);
+    ctx.fillText('6大Boss连战 · BOSS RUSH', -hw + 14, 0);
+    ctx.fillStyle = hov ? '#1A1F2B' : '#F2D6FF';
     ctx.font = '800 11.5px sans-serif';
-    ctx.fillText('1~9/K 刷怪与3Boss · 0 异象 · T 车厢', -hw + 14, 20);
-    ctx.fillText('无限制练习瞬步押込 & 乱斗球', -hw + 14, 40);
+    ctx.fillText('开局3连抽神装 · 东京×新宿×箱根全Boss竞速!', -hw + 14, 24);
+    ctx.fillStyle = hov ? '#090A0D' : COLORS.cyan;
+    ctx.font = '800 10.5px sans-serif';
+    ctx.fillText('每轮回血+双护卫 · 逐轮升压挑战极限操作', -hw + 14, 43);
 
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = hov ? 4.8 : 3.5;
+    ctx.strokeStyle = hov ? '#090A0D' : '#D966FF';
+    ctx.lineWidth = hov ? 5 : 3.5;
     ctx.strokeRect(-hw, -hh, b.w, b.h);
     ctx.restore();
   }
 
-  // --- PORTAL 4 (Top-Right): Emerald-Yellow Japanese Beginner Mark '🔰 新人研修' Onboarding Ticket! ---
-  if (boxes[3] && (!sh || sh.boxId !== boxes[3].id)) {
-    const b = boxes[3];
-    const hov =
-      isHovered(b, pointer) ||
-      (th && Math.hypot(th.x - (b.x + b.w * 0.5), th.y - (b.y + b.h * 0.5)) < 115);
-    const cx = b.x + b.w * 0.5;
-    const cy = b.y + b.h * 0.5;
-    const hw = b.w * 0.5;
-    const hh = b.h * 0.5;
-
+  // --- PORTAL 4 (Bottom-Right): Unified '試運転 · 研修站台' Lab Panel holding Tutorial / Dojo / Sandbox tickets! ---
+  {
+    const labX = 572;
+    const labY = 368;
+    const labW = 318;
+    const labH = 156;
     ctx.save();
-    ctx.translate(cx, cy + (hov ? -4 : 0));
-    ctx.rotate(hov ? 0.01 : -0.025);
-
     ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-hw + 6, -hh + 6, b.w, b.h);
-    ctx.fillStyle = hov ? '#34E89E' : '#FAF8F2';
-    ctx.fillRect(-hw, -hh, b.w, b.h);
-
-    // Left Japanese Shoshinsha (初心者マーク) yellow-green chevron badge!
-    ctx.fillStyle = '#1EA866';
-    ctx.fillRect(-hw, -hh, 54, b.h);
-    ctx.fillStyle = COLORS.yellow;
-    ctx.beginPath();
-    ctx.moveTo(-hw + 12, -hh + 18);
-    ctx.lineTo(-hw + 27, -hh + 32);
-    ctx.lineTo(-hw + 27, hh - 16);
-    ctx.lineTo(-hw + 12, hh - 30);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#34E89E';
-    ctx.beginPath();
-    ctx.moveTo(-hw + 42, -hh + 18);
-    ctx.lineTo(-hw + 27, -hh + 32);
-    ctx.lineTo(-hw + 27, hh - 16);
-    ctx.lineTo(-hw + 42, hh - 30);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(-hw, -hh, 54, b.h);
-
+    ctx.fillRect(labX + 6, labY + 6, labW, labH);
+    ctx.fillStyle = '#F4EEE0';
+    ctx.fillRect(labX, labY, labW, labH);
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(labX, labY, labW, 28);
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = '900 12px monospace';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#090A0D';
-    ctx.font = '900 19px sans-serif';
-    ctx.fillText('新人研修 · 1分钟教学', -hw + 66, -6);
-    ctx.font = '800 11.5px sans-serif';
-    ctx.fillStyle = hov ? '#090A0D' : '#3C4454';
-    ctx.fillText('三段推 · 蓄力破盾 · 当身绝闪 [按 4]', -hw + 66, 18);
-
+    ctx.fillText('試運転 LAB // 研修与练手站台', labX + 12, labY + 19);
     ctx.strokeStyle = '#090A0D';
-    ctx.lineWidth = hov ? 4.8 : 3.5;
-    ctx.strokeRect(-hw, -hh, b.w, b.h);
+    ctx.lineWidth = 3.5;
+    ctx.strokeRect(labX, labY, labW, labH);
+
+    const labItems = [
+      { box: boxes[3], accent: '#1EA866', tag: '按4', title: '🔰 新人研修 · 1分钟教学' },
+      { box: boxes[9], accent: COLORS.magenta, tag: '按6', title: '🥋 试车道场 · 毫秒弹反练手' },
+      { box: boxes[2], accent: COLORS.cyan, tag: '按3', title: '🧪 自由沙盒 · 全怪道具测试' },
+    ];
+    for (let i = 0; i < labItems.length; i++) {
+      const it = labItems[i];
+      const b = it.box;
+      if (!b || (sh && sh.boxId === b.id)) continue;
+      const hov =
+        isHovered(b, pointer) ||
+        (th && Math.hypot(th.x - (b.x + b.w * 0.5), th.y - (b.y + b.h * 0.5)) < 46);
+      ctx.save();
+      ctx.fillStyle = hov ? COLORS.yellow : '#141822';
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = it.accent;
+      ctx.fillRect(b.x, b.y, 10, b.h);
+      ctx.strokeStyle = '#090A0D';
+      ctx.lineWidth = hov ? 3 : 2.2;
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = hov ? '#090A0D' : '#FAF8F2';
+      ctx.font = '900 12.5px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(it.title, b.x + 18, b.y + 21);
+      ctx.fillStyle = hov ? '#090A0D' : COLORS.yellow;
+      ctx.font = '900 10.5px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`[${it.tag}] ▶`, b.x + b.w - 10, b.y + 21);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -11094,101 +11141,49 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
     ctx.restore();
   }
 
-  // v1.4 BOSS RUSH Portal (boxes[5]) + Comic Shelf (boxes[6]) + Skin Wardrobe (boxes[7])!
-  if (boxes[5] && !sh) {
-    const b = boxes[5];
-    const hov = isHovered(b, pointer);
+  // --- BOTTOM FULL-WIDTH JR STATION UTILITY BAR (Wardrobe/Badges · Codex · Comics · Settings) ---
+  if (!sh) {
+    const dockX = 42;
+    const dockY = 544;
+    const dockW = 848;
+    const dockH = 48;
     ctx.save();
-    ctx.translate(b.x + b.w * 0.5, b.y + b.h * 0.5 + (hov ? -2 : 0));
-    ctx.rotate(hov ? 0.008 : 0.018);
     ctx.fillStyle = '#090A0D';
-    ctx.fillRect(-b.w * 0.5 + 4, -b.h * 0.5 + 4, b.w, b.h);
-    ctx.fillStyle = hov ? COLORS.yellow : '#241326';
-    ctx.fillRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
-    ctx.strokeStyle = hov ? '#090A0D' : '#D966FF';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
-    ctx.fillStyle = hov ? '#090A0D' : COLORS.yellow;
-    ctx.font = '900 14.5px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🏆 6大Boss连战 · BOSS RUSH [5]', 0, -2);
-    ctx.fillStyle = hov ? '#181E2E' : '#F3C8FF';
-    ctx.font = '800 10.5px sans-serif';
-    ctx.fillText('开局3连抽神装 · 东京×新宿×箱根全Boss高强竞速!', 0, 15);
-    ctx.restore();
-  }
-  if (boxes[6] && !sh) {
-    const b = boxes[6];
-    const hov = isHovered(b, pointer);
+    ctx.fillRect(dockX + 5, dockY + 5, dockW, dockH);
+    ctx.fillStyle = '#121620';
+    ctx.fillRect(dockX, dockY, dockW, dockH);
+    ctx.strokeStyle = COLORS.yellow;
+    ctx.lineWidth = 2.8;
+    ctx.strokeRect(dockX, dockY, dockW, dockH);
+
     const badge = BADGE_BY_ID[state.equippedBadge] || BADGE_CHARMS[0];
     const skCnt = state.unlockedSkins ? state.unlockedSkins.size : 1;
-    ctx.save();
-    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = hov ? '#090A0D' : COLORS.yellow;
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = hov ? '#090A0D' : COLORS.yellow;
-    ctx.font = '900 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${badge.icon} 工牌/换装`, b.x + b.w * 0.5, b.y + 17);
-    ctx.fillStyle = hov ? '#181E2E' : '#E8E4D8';
-    ctx.font = '700 9px sans-serif';
-    ctx.fillText(`制服${skCnt}/${PLAYER_SKINS.length}`, b.x + b.w * 0.5, b.y + 32);
-    ctx.restore();
-  }
-  if (boxes[7] && !sh) {
-    const b = boxes[7];
-    const hov = isHovered(b, pointer);
-    ctx.save();
-    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = hov ? '#090A0D' : '#22D98A';
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = hov ? '#090A0D' : '#22D98A';
-    ctx.font = '900 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('📖 乘客图鉴', b.x + b.w * 0.5, b.y + 17);
-    ctx.fillStyle = hov ? '#181E2E' : '#B7C3DA';
-    ctx.font = '700 9px sans-serif';
-    ctx.fillText('档案·融合表', b.x + b.w * 0.5, b.y + 32);
-    ctx.restore();
-  }
-  if (boxes[8] && !sh) {
-    const b = boxes[8];
-    const hov = isHovered(b, pointer);
-    ctx.save();
-    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = hov ? '#090A0D' : COLORS.cyan;
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = hov ? '#090A0D' : COLORS.cyan;
-    ctx.font = '900 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('📚 漫画刊', b.x + b.w * 0.5, b.y + 17);
-    ctx.fillStyle = hov ? '#181E2E' : '#B7C3DA';
-    ctx.font = '700 9px sans-serif';
-    ctx.fillText('重播剧情', b.x + b.w * 0.5, b.y + 32);
-    ctx.restore();
-  }
-  if (boxes[9] && !sh) {
-    const b = boxes[9];
-    const hov = isHovered(b, pointer);
-    ctx.save();
-    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = hov ? '#090A0D' : COLORS.magenta;
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = hov ? '#090A0D' : COLORS.magenta;
-    ctx.font = '900 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🥋 试车道场', b.x + b.w * 0.5, b.y + 17);
-    ctx.fillStyle = hov ? '#181E2E' : '#F4C2D0';
-    ctx.font = '700 9px sans-serif';
-    ctx.fillText('毫秒弹反练手', b.x + b.w * 0.5, b.y + 32);
+    const dockTabs = [
+      { box: boxes[6], accent: COLORS.yellow, label: `${badge.icon} 工牌 · 换装 (${skCnt}/${PLAYER_SKINS.length})` },
+      { box: boxes[7], accent: '#22D98A', label: '📖 乘客图鉴 · 融合表' },
+      { box: boxes[8], accent: COLORS.cyan, label: '📚 末班车漫画刊' },
+      { box: boxes[10], accent: COLORS.magenta, label: '⚙ 设置 · 存档码 [O]' },
+    ];
+    for (let i = 0; i < dockTabs.length; i++) {
+      const dt = dockTabs[i];
+      const b = dt.box;
+      if (!b) continue;
+      const hov = isHovered(b, pointer);
+      ctx.save();
+      ctx.translate(b.x + b.w * 0.5, b.y + b.h * 0.5);
+      ctx.transform(1, 0, -0.1, 1, 0, 0);
+      ctx.fillStyle = hov ? dt.accent : '#1A202E';
+      ctx.fillRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
+      ctx.strokeStyle = hov ? '#090A0D' : dt.accent;
+      ctx.lineWidth = hov ? 3 : 2.2;
+      ctx.strokeRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
+      ctx.transform(1, 0, 0.1, 1, 0, 0);
+      ctx.fillStyle = hov ? '#090A0D' : '#FAF8F2';
+      ctx.font = '900 12.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(dt.label, 0, 5, b.w - 14);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -11368,15 +11363,19 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
       T.WORLD_H - 10
     );
     ctx.restore();
+  } else {
+    // Clean bottom ticker whisper when player has no records yet (never overlaps bottom JR dock!)
+    ctx.save();
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(0, T.WORLD_H - 28, T.WORLD_W, 28);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(0, T.WORLD_H - 28, T.WORLD_W, 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FAF8F2';
+    ctx.font = '800 11.5px sans-serif';
+    ctx.fillText('直接点击任意漫画分镜 · 或操控站务员一拳轰碎发车 · 右上角切换护眼/设置/日志', T.WORLD_W * 0.5, T.WORLD_H - 10);
+    ctx.restore();
   }
-
-  // Bottom whisper strip
-  ctx.fillStyle = '#090A0D';
-  ctx.fillRect(46, 566, 538, 24);
-  ctx.fillStyle = '#FAF8F2';
-  ctx.font = '800 11px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('直接点击任意分镜入口 · 或操控主角一拳轰碎发车 · 右上角翻阅「站务日志」', 56, 582);
 
   drawReticle(ctx, pointer, null);
   ctx.restore();

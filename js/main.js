@@ -1282,6 +1282,11 @@ function updateTitlePlayableHero(rawDt) {
           openComic(epId, null, { fromShelf: true });
           return;
         }
+        if (boxes[i].id === 'open_settings') {
+          audio.playDraftPick();
+          metaUi.openSettings();
+          return;
+        }
         const mode =
           boxes[i].id === 'start_mainline'
             ? 'mainline'
@@ -1341,6 +1346,11 @@ function handleMenuAndDraftInput() {
             openComic(epId, null, { fromShelf: true });
             return true;
           }
+          if (boxes[j].id === 'open_settings') {
+            audio.playDraftPick();
+            metaUi.openSettings();
+            return true;
+          }
           const mode =
             boxes[j].id === 'start_mainline'
               ? 'mainline'
@@ -1378,6 +1388,10 @@ function handleMenuAndDraftInput() {
       }
       if (code === 'Digit5' && boxes[5]) {
         triggerTitlePortalSmash('boss_rush', boxes[5]);
+        return true;
+      }
+      if (code === 'Digit6' && boxes[9]) {
+        triggerTitlePortalSmash('dojo', boxes[9]);
         return true;
       }
     }

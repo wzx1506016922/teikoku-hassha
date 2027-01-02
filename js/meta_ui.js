@@ -203,6 +203,7 @@ export function createMetaUi({ state, input, audio, onSaveMeta, onSettingsChange
 
   let activeModal = null; // 'settings' | 'wardrobe' | 'codex' | 'breakdown' | null
   let rebindingAction = null;
+  let settingsTab = 'visual'; // 'visual' | 'keys' | 'save'
   let codexTab = 'passengers';
   let saveMsg = '';
 
@@ -250,67 +251,102 @@ export function createMetaUi({ state, input, audio, onSaveMeta, onSettingsChange
       { label: '关闭震动', val: 0 },
     ];
     const bindRows = [
-      { id: 'attack', label: '轻推 / 蓄力重推 (辅助键盘)' },
-      { id: 'parry', label: '当身弹反 / 拎起甩飞 (辅助键盘)' },
+      { id: 'attack', label: '轻推 / 蓄力重推（键盘辅助）' },
+      { id: 'parry', label: '当身弹反 / 拎起甩飞（键盘辅助）' },
       { id: 'dash', label: '滑步冲刺' },
       { id: 'ult', label: '超载发车大招' },
     ];
 
-    body.innerHTML = `
-      <div class="meta-section">
-        <div class="meta-sec-title">画面与手感微调（零光污染兜底）</div>
-        <div class="meta-row">
-          <span>屏幕震动强度</span>
-          <div class="meta-seg">
-            ${shakeOpts
+    let tabHtml = '';
+    if (settingsTab === 'visual') {
+      tabHtml = `
+        <div class="meta-section">
+          <div class="meta-sec-title">01 // 画面可读性与防光污染设置</div>
+          <div class="meta-row">
+            <div>
+              <div class="meta-row-main">屏幕震动强度</div>
+              <div class="meta-row-sub">调整重推、破甲与爆破时的镜头冲击感</div>
+            </div>
+            <div class="meta-seg">
+              ${shakeOpts
+                .map(
+                  (o) =>
+                    `<button type="button" class="meta-pill ${s.shakeScale === o.val ? 'active' : ''}" data-shake="${o.val}">${o.label}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="meta-row">
+            <div>
+              <div class="meta-row-main">特效简洁档（电竞抗光污染模式）</div>
+              <div class="meta-row-sub">关闭彩页爆发全屏光效、残影、星芒、多边形爆破、破框拟声词与闪白，仅保留清晰预警！</div>
+            </div>
+            <button type="button" class="meta-stamp-btn ${s.cleanVfx ? 'active' : ''}" data-toggle="cleanVfx">${s.cleanVfx ? '✓ 押印 · 已开启' : '标准特效'}</button>
+          </div>
+          <div class="meta-row">
+            <div>
+              <div class="meta-row-main">实战显示弹反毫秒时序条</div>
+              <div class="meta-row-sub">在普通/高难模式中也开启道场同款「偏早/完美/偏晚 ms」精准刻度尺</div>
+            </div>
+            <button type="button" class="meta-stamp-btn ${s.showTimingBar ? 'active' : ''}" data-toggle="showTimingBar">${s.showTimingBar ? '✓ 押印 · 已开启' : '仅道场显示'}</button>
+          </div>
+        </div>
+      `;
+    } else if (settingsTab === 'keys') {
+      tabHtml = `
+        <div class="meta-section">
+          <div class="meta-sec-title">02 // 键盘自定义改键（鼠标左/右键始终有效）</div>
+          <div class="meta-bind-grid">
+            ${bindRows
               .map(
-                (o) =>
-                  `<button type="button" class="meta-pill ${s.shakeScale === o.val ? 'active' : ''}" data-shake="${o.val}">${o.label}</button>`
+                (r) => `
+              <div class="meta-bind-item">
+                <span>${r.label}</span>
+                <button type="button" class="meta-key-btn ${rebindingAction === r.id ? 'listening' : ''}" data-rebind="${r.id}">
+                  ${rebindingAction === r.id ? '请按任意键...' : formatKeyCode(kb[r.id])}
+                </button>
+              </div>`
               )
               .join('')}
           </div>
+          <div class="meta-row" style="margin-top:6px;">
+            <span class="meta-hint">移动键固定为 WASD / 方向键 · 改键时按 ESC 可取消</span>
+            <button type="button" class="meta-pill" data-reset-keys="1">↺ 恢复默认键位</button>
+          </div>
         </div>
-        <div class="meta-row">
-          <span>抗光污染简洁特效档（关闭全屏闪白并减半粒子）</span>
-          <button type="button" class="meta-pill ${s.cleanVfx ? 'active' : ''}" data-toggle="cleanVfx">${s.cleanVfx ? '已开启' : '标准'}</button>
+      `;
+    } else {
+      tabHtml = `
+        <div class="meta-section">
+          <div class="meta-sec-title">03 // 工牌云存档码（跨设备 / 换浏览器一键同步）</div>
+          <div class="meta-row-sub">可将皮肤、工牌挂件、奇葩乘客图鉴、漫画解锁与神罚通关记录导出为一段纯文本码。</div>
+          <textarea id="save-code-input" class="meta-textarea" rows="4" placeholder="点击「生成并复制」导出存档码，或将旧设备存档码粘贴到此点击「导入合并」..."></textarea>
+          <div class="meta-save-actions">
+            <button type="button" class="meta-btn meta-btn-main" id="btn-export-save">📋 生成并复制存档码</button>
+            <button type="button" class="meta-btn meta-btn-sub" id="btn-import-save">📥 导入并合并存档</button>
+          </div>
+          <div id="save-code-status" class="meta-status">${saveMsg}</div>
         </div>
-        <div class="meta-row">
-          <span>实战显示弹反毫秒时序条（硬核练手推荐）</span>
-          <button type="button" class="meta-pill ${s.showTimingBar ? 'active' : ''}" data-toggle="showTimingBar">${s.showTimingBar ? '已开启' : '仅道场'}</button>
-        </div>
-      </div>
+      `;
+    }
 
-      <div class="meta-section">
-        <div class="meta-sec-title">键盘自定义改键（鼠标左/右键始终保留）</div>
-        <div class="meta-bind-grid">
-          ${bindRows
-            .map(
-              (r) => `
-            <div class="meta-bind-item">
-              <span>${r.label}</span>
-              <button type="button" class="meta-key-btn ${rebindingAction === r.id ? 'listening' : ''}" data-rebind="${r.id}">
-                ${rebindingAction === r.id ? '请按任意键...' : formatKeyCode(kb[r.id])}
-              </button>
-            </div>`
-            )
-            .join('')}
-        </div>
-        <div class="meta-row" style="margin-top:8px;">
-          <span class="meta-hint">WASD / 方向键固定移动</span>
-          <button type="button" class="meta-pill" data-reset-keys="1">↺ 恢复默认键位</button>
-        </div>
+    body.innerHTML = `
+      <div class="meta-tabs">
+        <button type="button" class="meta-tab ${settingsTab === 'visual' ? 'active' : ''}" data-stab="visual"><span>01 画面与手感</span></button>
+        <button type="button" class="meta-tab ${settingsTab === 'keys' ? 'active' : ''}" data-stab="keys"><span>02 键盘改键</span></button>
+        <button type="button" class="meta-tab ${settingsTab === 'save' ? 'active' : ''}" data-stab="save"><span>03 工牌存档码</span></button>
       </div>
-
-      <div class="meta-section">
-        <div class="meta-sec-title">工牌云存档码（跨设备 / 换浏览器一键同步皮肤、挂件与战绩）</div>
-        <textarea id="save-code-input" class="meta-textarea" rows="3" placeholder="点击「生成并复制」导出存档码，或将旧设备存档码粘贴到此点击「导入合并」..."></textarea>
-        <div class="meta-save-actions">
-          <button type="button" class="meta-btn meta-btn-main" id="btn-export-save">📋 生成并复制存档码</button>
-          <button type="button" class="meta-btn meta-btn-sub" id="btn-import-save">📥 导入并合并存档</button>
-        </div>
-        <div id="save-code-status" class="meta-status">${saveMsg}</div>
-      </div>
+      ${tabHtml}
     `;
+
+    body.querySelectorAll('[data-stab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.playDraftPick();
+        settingsTab = btn.dataset.stab;
+        rebindingAction = null;
+        renderSettings();
+      });
+    });
 
     body.querySelectorAll('[data-shake]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -404,9 +440,9 @@ export function createMetaUi({ state, input, audio, onSaveMeta, onSettingsChange
             const unlocked = ownedBadges.has(b.id);
             const equipped = state.equippedBadge === b.id;
             return `
-              <button type="button" class="meta-item-card ${equipped ? 'equipped' : ''} ${unlocked ? '' : 'locked'}" data-badge="${b.id}" ${unlocked ? '' : 'disabled'}>
+              <button type="button" class="meta-item-card ${equipped ? 'equipped' : ''} ${unlocked ? '' : 'locked'}" style="${unlocked ? `border-left:6px solid ${b.accent}` : ''}" data-badge="${b.id}" ${unlocked ? '' : 'disabled'}>
                 <div class="meta-item-top">
-                  <span class="meta-item-name" style="color:${unlocked ? b.accent : '#7A869E'}">${b.icon} ${b.name}</span>
+                  <span class="meta-item-name" style="${equipped ? `color:${b.accent}` : ''}">${b.icon} ${b.name}</span>
                   <span class="meta-tag">${equipped ? '已佩戴' : unlocked ? '点击佩戴' : '未解锁'}</span>
                 </div>
                 <div class="meta-item-desc">${unlocked ? b.effect : '🔒 ' + b.unlockHint}</div>
@@ -520,9 +556,9 @@ export function createMetaUi({ state, input, audio, onSaveMeta, onSettingsChange
               .join(' + ');
             const active = unlockedSyn.has(syn.id) || (syn.requires || []).every((pid) => state.perks && state.perks.has(pid));
             return `
-              <div class="meta-item-card ${active ? 'equipped' : ''}">
+              <div class="meta-item-card ${active ? 'equipped' : ''}" style="border-left:6px solid ${syn.color || '#FF2E63'}">
                 <div class="meta-item-top">
-                  <span class="meta-item-name" style="color:${syn.color || '#FFD21E'}">⚡ ${syn.name}</span>
+                  <span class="meta-item-name" style="${active ? `color:${syn.color || '#FFD21E'}` : ''}">⚡ ${syn.name}</span>
                   <span class="meta-tag">${active ? '已触发过' : '配方'}</span>
                 </div>
                 <div class="meta-item-desc"><b>组合：</b>${reqNames}<br/>${syn.desc || syn.short || ''}</div>
@@ -533,9 +569,9 @@ export function createMetaUi({ state, input, audio, onSaveMeta, onSettingsChange
     }
 
     body.innerHTML = `
-      <div class="codex-tabs">
-        <button type="button" class="meta-pill ${codexTab === 'passengers' ? 'active' : ''}" data-ctab="passengers">📖 奇葩乘客档案 (${seenCount}/${CODEX_DOSSIERS.length})</button>
-        <button type="button" class="meta-pill ${codexTab === 'synergies' ? 'active' : ''}" data-ctab="synergies">⚡ 跨流派融合配方 (${CROSS_SYNERGIES.length})</button>
+      <div class="meta-tabs">
+        <button type="button" class="meta-tab ${codexTab === 'passengers' ? 'active' : ''}" data-ctab="passengers"><span>📖 奇葩乘客档案 (${seenCount}/${CODEX_DOSSIERS.length})</span></button>
+        <button type="button" class="meta-tab ${codexTab === 'synergies' ? 'active' : ''}" data-ctab="synergies"><span>⚡ 跨流派融合配方 (${CROSS_SYNERGIES.length})</span></button>
       </div>
       ${contentHtml}
     `;
