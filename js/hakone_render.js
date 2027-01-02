@@ -132,52 +132,106 @@ export function drawHakoneFloorAndTerrain(ctx, state) {
     ctx.restore();
   }
 
-  // 3. ST-04W & Sulfur Geysers (White -> Yellow -> Red Friendly-Fire Eruption!)
+  // 3. ST-04W & Volcanic Sulfur Geysers (High-Contrast Obsidian Vent + Violet-Magenta Charge + Crimson Danger + Teal-White Steam Pillar!)
   if (ht.geysers && ht.geysers.length > 0) {
     for (let i = 0; i < ht.geysers.length; i++) {
       const g = ht.geysers[i];
       ctx.save();
       ctx.translate(g.x, g.y);
-      // Volcanic stone vent ring
-      ctx.fillStyle = '#5C544B';
+
+      // Dark obsidian volcanic stone crater (unmistakable against cream washi floor & yellow beer puddles!)
+      ctx.fillStyle = '#241E2B';
       ctx.strokeStyle = '#090A0D';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 24, 14, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      // Glowing volcanic fissure core
+      ctx.fillStyle = g.phase === 'red' || g.phase === 'erupt' ? '#FF2E63' : '#C84BFF';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       if (g.phase === 'yellow') {
-        ctx.fillStyle = 'rgba(255, 210, 30, 0.22)';
-        ctx.strokeStyle = COLORS.yellow;
-        ctx.lineWidth = 3;
+        // Phase 1 Charging: HIGH-CONTRAST Electric Violet-Magenta Ring + Converging Target Circle (ZERO yellow-beer confusion!)
+        const chargeProg = clamp(1 - g.timer / 1.05, 0, 1);
+        ctx.fillStyle = 'rgba(138, 28, 212, 0.24)';
         ctx.beginPath();
         ctx.arc(0, 0, g.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-      } else if (g.phase === 'red') {
-        ctx.fillStyle = 'rgba(255, 46, 99, 0.34)';
-        ctx.strokeStyle = COLORS.magenta;
-        ctx.lineWidth = 4;
+
+        // Thick black outer shadow + bright neon purple dashed perimeter
+        ctx.strokeStyle = '#090A0D';
+        ctx.lineWidth = 6;
+        ctx.setLineDash([12, 7]);
         ctx.beginPath();
         ctx.arc(0, 0, g.r, 0, Math.PI * 2);
-        ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = COLORS.yellow;
-        ctx.font = '900 12px sans-serif';
+        ctx.strokeStyle = '#E040FB';
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Expanding inner pressure ring racing outward toward rim!
+        ctx.strokeStyle = '#FAF8F2';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 + (g.r - 14) * chargeProg, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#090A0D';
+        ctx.fillRect(-30, -g.r - 22, 60, 16);
+        ctx.strokeStyle = '#E040FB';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(-30, -g.r - 22, 60, 16);
+        ctx.fillStyle = '#F5B8FF';
+        ctx.font = '900 10.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('♨ 即将喷发!!', 0, -g.r - 6);
-      } else if (g.phase === 'erupt') {
-        // Towering white-gold volcanic steam pillar!
-        ctx.fillStyle = 'rgba(255, 250, 238, 0.85)';
-        ctx.strokeStyle = '#FF7A00';
-        ctx.lineWidth = 3.5;
-        ctx.fillRect(-g.r * 0.72, -210, g.r * 1.44, 215);
-        ctx.strokeRect(-g.r * 0.72, -210, g.r * 1.44, 215);
-        ctx.fillStyle = 'rgba(255, 210, 30, 0.35)';
+        ctx.fillText('♨ 硫磺蓄压', 0, -g.r - 10);
+      } else if (g.phase === 'red') {
+        // Phase 2 Imminent Eruption: Flashing Crimson-Black Danger Zone!
+        const blink = Math.floor(t * 22) % 2 === 0;
+        ctx.fillStyle = blink ? 'rgba(255, 30, 80, 0.44)' : 'rgba(180, 14, 60, 0.36)';
         ctx.beginPath();
-        ctx.arc(0, 0, g.r * 1.1, 0, Math.PI * 2);
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#090A0D';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = blink ? '#FFFFFF' : '#FF2E63';
+        ctx.lineWidth = 3.8;
+        ctx.stroke();
+
+        // Bold high-contrast pill warning
+        ctx.fillStyle = '#090A0D';
+        ctx.fillRect(-44, -g.r - 24, 88, 19);
+        ctx.strokeStyle = '#FF2E63';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-44, -g.r - 24, 88, 19);
+        ctx.fillStyle = blink ? '#FFFFFF' : '#FF2E63';
+        ctx.font = '900 11.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('♨ 即将喷发!!', 0, -g.r - 11);
+      } else if (g.phase === 'erupt') {
+        // Towering black-outlined Volcanic Teal-White Steam Geyser + Crimson Base Shockwave!
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.36)';
+        ctx.strokeStyle = '#090A0D';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r * 1.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(232, 252, 255, 0.92)';
+        ctx.strokeStyle = '#090A0D';
+        ctx.lineWidth = 4;
+        ctx.fillRect(-g.r * 0.68, -220, g.r * 1.36, 224);
+        ctx.strokeRect(-g.r * 0.68, -220, g.r * 1.36, 224);
+        ctx.fillStyle = 'rgba(180, 46, 255, 0.32)';
+        ctx.fillRect(-g.r * 0.32, -216, g.r * 0.64, 218);
       }
       ctx.restore();
     }
@@ -810,16 +864,7 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   }
 
   if (e.isEkidenBoss) {
-    // MID BOSS: HAKONE EKIDEN CAPTAIN (Trigger Athletic Standee!)
-    if (e.aiState === 'windup' && e.bossAttackKind === 'sprint_lane') {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 46, 99, 0.22)';
-      ctx.fillRect((e.attackDirX || dir) > 0 ? 0 : -520, -28, 520, 44);
-      ctx.strokeStyle = COLORS.magenta;
-      ctx.lineWidth = 3;
-      ctx.strokeRect((e.attackDirX || dir) > 0 ? 0 : -520, -28, 520, 44);
-      ctx.restore();
-    }
+    // MID BOSS: HAKONE EKIDEN CAPTAIN (Trigger Athletic Standee! Accurate rotated telegraph is drawn on floor layer in render.js!)
     drawStridingFeet(ctx, time * 1.5, e.id, '#FFD21E', false);
     // Broad athletic tapered runner torso
     ctx.fillStyle = flash ? '#FFFFFF' : '#1E2A47';

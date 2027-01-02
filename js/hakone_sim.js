@@ -754,13 +754,13 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
   boss.squashX += (1 - boss.squashX) * Math.min(1, dt * 12);
   boss.squashY += (1 - boss.squashY) * Math.min(1, dt * 12);
 
-  const p2Threshold = hard ? 0.65 : 0.5;
+  const p2Threshold = hard ? 0.66 : 0.56;
   if (boss.bossPhase === 1 && boss.hp <= boss.maxHp * p2Threshold) {
     boss.bossPhase = 2;
-    boss.armor = Math.max(boss.armor, 6);
-    boss.maxArmor = Math.max(boss.maxArmor, 6);
+    boss.armor = Math.max(boss.armor, 8);
+    boss.maxArmor = Math.max(boss.maxArmor, 10);
     boss.aiState = 'chase';
-    boss.attackCooldown = 0.42;
+    boss.attackCooldown = 0.28;
     state.bossPhase2BannerTimer = 2.8;
     state.bossPhase2BannerText = '汤けむり大喷发!! 秘汤极道女帝模式!!';
     events.push({ type: 'boss_phase2', bossKind: 'boss_onsen_okami', x: boss.x, y: boss.y });
@@ -771,9 +771,9 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
     boss.vx *= Math.max(0, 1 - 6 * dt);
     boss.vy *= Math.max(0, 1 - 6 * dt);
     if (boss.bossStaggerTimer <= 0) {
-      boss.armor = boss.bossPhase === 2 ? 6 : 5;
+      boss.armor = boss.bossPhase === 2 ? 8 : 6;
       boss.aiState = 'chase';
-      boss.attackCooldown = 0.45;
+      boss.attackCooldown = 0.34;
     }
     return;
   }
@@ -783,20 +783,22 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
 
   if (boss.aiState === 'chase') {
     boss.attackCooldown -= dt;
-    const spd = (boss.bossPhase === 2 ? 128 : 108) * (hard ? 1.1 : 1.0);
-    boss.vx += (toP.x * spd - boss.vx) * Math.min(1, dt * 6);
-    boss.vy += (toP.y * spd - boss.vy) * Math.min(1, dt * 6);
+    const spd = (boss.bossPhase === 2 ? 152 : 124) * (hard ? 1.12 : 1.0);
+    boss.vx += (toP.x * spd - boss.vx) * Math.min(1, dt * 7);
+    boss.vy += (toP.y * spd - boss.vy) * Math.min(1, dt * 7);
 
     if (boss.attackCooldown <= 0) {
       boss.bossAttackCounter = (boss.bossAttackCounter || 0) + 1;
-      const mod = boss.bossAttackCounter % 3;
+      const mod = boss.bossAttackCounter % 4;
       if (boss.bossPhase === 2) {
-        boss.bossAttackKind = mod === 0 ? 'onsen_tsunami' : mod === 1 ? 'geyser_wave' : 'tub_slam';
+        boss.bossAttackKind =
+          mod === 0 ? 'onsen_tsunami' : mod === 1 ? 'geyser_wave' : mod === 2 ? 'towel_whip' : 'tub_slam';
       } else {
         boss.bossAttackKind = mod === 0 ? 'egg_kaiseki' : mod === 1 ? 'tub_slam' : 'towel_whip';
       }
+      boss.bossChargeChainLeft = boss.bossAttackKind === 'towel_whip' ? 2 : 1;
       boss.aiState = 'windup';
-      boss.aiTimer = (boss.bossAttackKind === 'onsen_tsunami' ? 0.72 : 0.5) * (hard ? 0.88 : 1.0);
+      boss.aiTimer = (boss.bossAttackKind === 'onsen_tsunami' ? 0.64 : 0.44) * (hard ? 0.86 : 1.0);
       boss.attackDirX = toP.x;
       boss.attackDirY = toP.y;
       boss.attackHitPlayer = false;
@@ -814,9 +816,9 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
       boss.aiState = 'attack';
       boss.attackHitPlayer = false;
       if (boss.bossAttackKind === 'tub_slam') {
-        // Giant cedar bath tub slam — leaves a kickable physical tub crate right on the floor!
-        boss.aiTimer = 0.26;
-        const slamR = 128;
+        // Giant cedar bath tub smash (148px AoE + P2 6-way radial scalding steam bolts!)
+        boss.aiTimer = 0.24;
+        const slamR = 148;
         const dP = Math.hypot(p.x - boss.x, p.y - boss.y);
         if (dP <= slamR + p.r) {
           const isParry =
@@ -834,50 +836,125 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
             h.hurtPlayerFromThreat(state, boss.x, boss.y, -1, 0, events);
           }
         }
-        const tubX = clamp(boss.x + boss.attackDirX * 58, arena.minX + 60, arena.maxX - 60);
-        const tubY = clamp(boss.y + boss.attackDirY * 58, arena.minY + 60, arena.maxY - 60);
+        if (boss.bossPhase === 2) {
+          for (let k = 0; k < 6; k++) {
+            const ang = (k / 6) * Math.PI * 2 + 0.25;
+            state.projectiles.push({
+              id: state.nextId++,
+              kind: 'enemy_can',
+              hostile: true,
+              x: boss.x,
+              y: boss.y,
+              vx: Math.cos(ang) * 440,
+              vy: Math.sin(ang) * 440,
+              r: 11,
+              damage: 1,
+              kb: 400,
+              life: 2.1,
+              hitIds: new Set(),
+            });
+          }
+        }
+        const tubX = clamp(boss.x + boss.attackDirX * 62, arena.minX + 60, arena.maxX - 60);
+        const tubY = clamp(boss.y + boss.attackDirY * 62, arena.minY + 60, arena.maxY - 60);
         const tub = h.spawnCrate(state, tubX, tubY);
         if (tub) tub.isOnsenTub = true;
         events.push({ type: 'boss_slam', x: boss.x, y: boss.y, radius: slamR });
       } else if (boss.bossAttackKind === 'towel_whip') {
-        boss.vx = boss.attackDirX * 620;
-        boss.vy = boss.attackDirY * 620;
-        boss.aiTimer = 0.28;
-      } else if (boss.bossAttackKind === 'egg_kaiseki') {
+        const dashSpd = (boss.bossPhase === 2 ? 820 : 740) * (hard ? 1.08 : 1.0);
+        boss.vx = boss.attackDirX * dashSpd;
+        boss.vy = boss.attackDirY * dashSpd;
         boss.aiTimer = 0.3;
-        for (let k = -2; k <= 2; k++) {
-          const ang = Math.atan2(toP.y, toP.x) + k * 0.26;
-          spawnBlackEgg(state, boss.x, boss.y, Math.cos(ang) * 340, Math.sin(ang) * 340, false);
+        if (boss.bossPhase === 2) {
+          // Toss 2 scalding side eggs during Phase 2 whip rush!
+          const baseA = Math.atan2(boss.attackDirY, boss.attackDirX);
+          spawnBlackEgg(state, boss.x, boss.y, Math.cos(baseA + 0.48) * 320, Math.sin(baseA + 0.48) * 320, false);
+          spawnBlackEgg(state, boss.x, boss.y, Math.cos(baseA - 0.48) * 320, Math.sin(baseA - 0.48) * 320, false);
         }
+      } else if (boss.bossAttackKind === 'egg_kaiseki') {
+        boss.aiTimer = 0.24;
+        for (let k = -2; k <= 2; k++) {
+          const ang = Math.atan2(toP.y, toP.x) + k * 0.22;
+          spawnBlackEgg(state, boss.x, boss.y, Math.cos(ang) * 390, Math.sin(ang) * 390, false);
+        }
+        // Lead-predicted kettle egg toward player's stride!
+        const leadX = clamp(p.x + p.vx * 0.35, arena.minX + 50, arena.maxX - 50);
+        const leadY = clamp(p.y + p.vy * 0.35, arena.minY + 50, arena.maxY - 50);
+        spawnBlackEgg(state, boss.x, boss.y, (leadX - boss.x) / 0.52, (leadY - boss.y) / 0.52, false);
       } else if (boss.bossAttackKind === 'geyser_wave') {
-        boss.aiTimer = 0.32;
+        boss.aiTimer = 0.24;
         if (!state.hakoneTerrain.geysers) state.hakoneTerrain.geysers = [];
-        for (let k = 0; k < 4; k++) {
+        // 5 targeted volcanic geysers bracketing player's live arena zone!
+        const offsets = [
+          [0, 0],
+          [-135, -75],
+          [-135, 75],
+          [120, -68],
+          [120, 68],
+        ];
+        for (let k = 0; k < offsets.length; k++) {
           state.hakoneTerrain.geysers.push({
             id: state.nextId++,
-            x: clamp(arena.maxX - 120 - k * 165, arena.minX + 70, arena.maxX - 70),
-            y: clamp(p.y + (k % 2 === 0 ? -45 : 45), arena.minY + 65, arena.maxY - 65),
-            r: 52,
+            x: clamp(p.x + offsets[k][0], arena.minX + 70, arena.maxX - 70),
+            y: clamp(p.y + offsets[k][1], arena.minY + 65, arena.maxY - 65),
+            r: 56,
             phase: 'yellow',
-            timer: 0.72 + k * 0.28,
+            timer: 0.68 + k * 0.14,
             oneShot: true,
           });
         }
+        // Immediately follow up geyser field with a whip lunge!
+        boss.bossAttackKind = 'towel_whip';
+        boss.bossChargeChainLeft = 1;
+        boss.aiState = 'windup';
+        boss.aiTimer = 0.38;
+        boss.attackDirX = toP.x;
+        boss.attackDirY = toP.y;
+        return;
       } else if (boss.bossAttackKind === 'onsen_tsunami') {
-        boss.aiTimer = 0.45;
+        boss.aiTimer = 0.34;
         state.hakoneTerrain.onsenWave = {
           x: arena.maxX - 24,
-          halfW: 36,
-          speed: hard ? 430 : 385,
+          halfW: 38,
+          speed: hard ? 520 : 460,
           hitPlayer: false,
         };
+        if (!state.hakoneTerrain.geysers) state.hakoneTerrain.geysers = [];
+        state.hakoneTerrain.geysers.push({
+          id: state.nextId++,
+          x: clamp(p.x - 95, arena.minX + 80, arena.maxX - 90),
+          y: clamp(p.y - 80, arena.minY + 65, arena.maxY - 65),
+          r: 52,
+          phase: 'yellow',
+          timer: 0.78,
+          oneShot: true,
+        });
+        state.hakoneTerrain.geysers.push({
+          id: state.nextId++,
+          x: clamp(p.x - 95, arena.minX + 80, arena.maxX - 90),
+          y: clamp(p.y + 80, arena.minY + 65, arena.maxY - 65),
+          r: 52,
+          phase: 'yellow',
+          timer: 0.96,
+          oneShot: true,
+        });
       }
     }
   } else if (boss.aiState === 'attack') {
     boss.aiTimer -= dt;
     if (boss.aiTimer <= 0) {
-      boss.aiState = 'recovery';
-      boss.aiTimer = 0.44;
+      boss.bossChargeChainLeft = Math.max(0, (boss.bossChargeChainLeft || 1) - 1);
+      if (boss.bossAttackKind === 'towel_whip' && boss.bossChargeChainLeft > 0) {
+        const nextDir = normalize(p.x - boss.x, p.y - boss.y, -1, 0);
+        boss.attackDirX = nextDir.x;
+        boss.attackDirY = nextDir.y;
+        boss.aiState = 'windup';
+        boss.aiTimer = hard ? 0.24 : 0.3;
+        boss.attackHitPlayer = false;
+      } else {
+        boss.aiState = 'recovery';
+        boss.aiTimer = boss.bossPhase === 2 ? 0.24 : 0.32;
+      }
     }
   } else if (boss.aiState === 'recovery') {
     boss.vx *= Math.max(0, 1 - 10 * dt);
@@ -885,7 +962,7 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
     boss.aiTimer -= dt;
     if (boss.aiTimer <= 0) {
       boss.aiState = 'chase';
-      boss.attackCooldown = (boss.bossPhase === 2 ? 0.38 : 0.6) * (hard ? 0.84 : 1.0);
+      boss.attackCooldown = (boss.bossPhase === 2 ? 0.26 : 0.42) * (hard ? 0.84 : 1.0);
     }
   }
 }

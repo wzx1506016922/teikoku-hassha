@@ -2289,14 +2289,24 @@ export function updateVfx(vfx, rawDt, state = null) {
         isMidBoss: e.isMidBoss,
         isUmbrellaBoss: Boolean(e.isUmbrellaBoss),
         isChampagneBoss: Boolean(e.isChampagneBoss),
-        title: e.isUmbrellaBoss
+        isEkidenBoss: Boolean(e.isEkidenBoss),
+        isOkamiBoss: Boolean(e.isOkamiBoss),
+        title: e.isEkidenBoss
+          ? '箱根驿传 · 铁脚团长'
+          : e.isOkamiBoss
+          ? '大涌谷秘汤 · 极道大女将'
+          : e.isUmbrellaBoss
           ? '暴雨 · 透明巨伞剑豪'
           : e.isChampagneBoss
           ? '歌舞伎町 · 香槟塔夜王'
           : e.isMidBoss
           ? '暴走 · 末班醉酒课长'
           : '暴走 · 黄金周返乡巨汉',
-        sub: e.isUmbrellaBoss
+        sub: e.isEkidenBoss
+          ? '箱根中 Boss // 山登り 5区 · 往路冲线'
+          : e.isOkamiBoss
+          ? '箱根终极 Boss // 汤けむり大喷发 · 秘汤女帝'
+          : e.isUmbrellaBoss
           ? '中 Boss 1 // 透明巨伞居合'
           : e.isChampagneBoss
           ? '新宿终极 Boss // 300万黄金香槟塔'

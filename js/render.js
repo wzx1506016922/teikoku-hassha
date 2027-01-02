@@ -91,6 +91,7 @@ const CUTIN_ART_URLS = Object.freeze({
   chief: './assets/cutins/cutin-chief.svg',
   giant: './assets/cutins/cutin-giant.svg',
   champagne: './assets/cutins/cutin-champagne.svg',
+  ekiden: './assets/cutins/cutin-ekiden.svg',
   okami: './assets/comics/comic-okami-boss.svg',
 });
 const CUTIN_IMAGES = {};
@@ -3153,7 +3154,158 @@ function drawEnemyTelegraphs(ctx, state) {
     const progress = clamp(1 - e.aiTimer / def.windupSec, 0, 1);
 
     ctx.save();
-    if (e.isUmbrellaBoss) {
+    if (e.isEkidenBoss) {
+      if (e.bossAttackKind === 'cup_rain') {
+        // 4-way water-cup fan telegraph matching actual projectile angles!
+        const pFan = clamp(1 - e.aiTimer / 0.48, 0, 1);
+        const angle = Math.atan2(e.attackDirY, e.attackDirX);
+        ctx.translate(e.x, e.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(0, 209, 255, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 265 * pFan, -0.44, 0.44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = pFan > 0.7 ? COLORS.yellow : COLORS.cyan;
+        ctx.lineWidth = 2.8;
+        for (let k = -1; k <= 2; k++) {
+          const a = (k - 0.5) * 0.24;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * 265, Math.sin(a) * 265);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#090A0D';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 265, -0.44, 0.44);
+        ctx.stroke();
+      } else {
+        // Rotated sprint_lane / switchback_cut dash corridor matching exact dash velocity * 0.44s!
+        const pDash = clamp(1 - e.aiTimer / 0.48, 0, 1);
+        const dashSpd = e.bossPhase === 2 ? 960 : 840;
+        const len = Math.min(460, dashSpd * 0.44);
+        const angle = Math.atan2(e.attackDirY, e.attackDirX);
+        ctx.translate(e.x, e.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(230, 57, 70, 0.2)';
+        ctx.fillRect(0, -e.r * 0.92, len, e.r * 1.84);
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.46)';
+        ctx.fillRect(0, -e.r * 0.92, len * pDash, e.r * 1.84);
+        ctx.strokeStyle = pDash > 0.7 ? COLORS.yellow : COLORS.magenta;
+        ctx.lineWidth = 3.5;
+        ctx.strokeRect(0, -e.r * 0.92, len, e.r * 1.84);
+        // Track-lane center stripe + chevrons
+        ctx.strokeStyle = '#FAF8F2';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([16, 10]);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    } else if (e.isOkamiBoss) {
+      if (e.bossAttackKind === 'tub_slam') {
+        // Exact 148px Cedar Bath Tub Slam AoE (+ 6-ray P2 scalding bolt markers!)
+        const pSlam = clamp(1 - e.aiTimer / 0.46, 0, 1);
+        const slamR = 148;
+        ctx.fillStyle = 'rgba(200, 55, 45, 0.18)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, slamR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.38)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, slamR * pSlam, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pSlam > 0.7 ? COLORS.yellow : COLORS.magenta;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, slamR, 0, Math.PI * 2);
+        ctx.stroke();
+        if (e.bossPhase === 2) {
+          ctx.strokeStyle = COLORS.yellow;
+          ctx.lineWidth = 2.6;
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2 + 0.25;
+            ctx.beginPath();
+            ctx.moveTo(e.x + Math.cos(a) * (e.r + 8), e.y + Math.sin(a) * (e.r + 8));
+            ctx.lineTo(e.x + Math.cos(a) * (slamR + 48 * pSlam), e.y + Math.sin(a) * (slamR + 48 * pSlam));
+            ctx.stroke();
+          }
+        }
+      } else if (e.bossAttackKind === 'egg_kaiseki') {
+        // 5-way Volcanic Black Egg fan telegraph
+        const pFan = clamp(1 - e.aiTimer / 0.46, 0, 1);
+        const angle = Math.atan2(e.attackDirY, e.attackDirX);
+        ctx.translate(e.x, e.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(224, 64, 251, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 250 * pFan, -0.52, 0.52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = pFan > 0.7 ? COLORS.yellow : '#E040FB';
+        ctx.lineWidth = 2.8;
+        for (let k = -2; k <= 2; k++) {
+          const a = k * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * 250, Math.sin(a) * 250);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#090A0D';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 250, -0.52, 0.52);
+        ctx.stroke();
+      } else if (e.bossAttackKind === 'onsen_tsunami') {
+        // Full-height right-wall Tsunami Wave sweep warning!
+        const pWave = clamp(1 - e.aiTimer / 0.64, 0, 1);
+        const y0 = T.TOP_HUD_H + 34;
+        const h = T.WORLD_H - T.WALL_PAD - y0;
+        const rx = T.WORLD_W - T.WALL_PAD - 96;
+        ctx.fillStyle = `rgba(0, 184, 234, ${0.18 + pWave * 0.28})`;
+        ctx.fillRect(rx, y0, 96, h);
+        ctx.strokeStyle = pWave > 0.7 ? COLORS.yellow : COLORS.cyan;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(rx, y0, 96, h);
+        ctx.fillStyle = '#090A0D';
+        ctx.fillRect(rx - 140, y0 + h * 0.5 - 18, 132, 34);
+        ctx.strokeStyle = COLORS.cyan;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rx - 140, y0 + h * 0.5 - 18, 132, 34);
+        ctx.fillStyle = COLORS.cyan;
+        ctx.font = '900 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('◀ 🌊 海啸来袭!!', rx - 74, y0 + h * 0.5 + 4);
+      } else if (e.bossAttackKind === 'geyser_wave') {
+        // Volcanic tremor summon aura around Okami
+        const pSum = clamp(1 - e.aiTimer / 0.44, 0, 1);
+        ctx.strokeStyle = '#E040FB';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r + 18 + pSum * 64, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // towel_whip 2-hit lunging snap lane matching exact lunge distance!
+        const pWhip = clamp(1 - e.aiTimer / 0.44, 0, 1);
+        const dashSpd = e.bossPhase === 2 ? 820 : 740;
+        const len = dashSpd * 0.3;
+        const angle = Math.atan2(e.attackDirY, e.attackDirX);
+        ctx.translate(e.x, e.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(200, 55, 45, 0.2)';
+        ctx.fillRect(0, -e.r * 0.9, len, e.r * 1.8);
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.46)';
+        ctx.fillRect(0, -e.r * 0.9, len * pWhip, e.r * 1.8);
+        ctx.strokeStyle = pWhip > 0.7 ? COLORS.yellow : COLORS.magenta;
+        ctx.lineWidth = 3.5;
+        ctx.strokeRect(0, -e.r * 0.9, len, e.r * 1.8);
+      }
+    } else if (e.isUmbrellaBoss) {
       if (e.bossAttackKind === 'water_fan') {
         const pFan = clamp(1 - e.aiTimer / T.UMBRELLA_WATER_WINDUP, 0, 1);
         const angle = Math.atan2(e.attackDirY, e.attackDirX);
@@ -6595,6 +6747,11 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   const fizzOn = p.demoOverdriveTimer > 0;
   const colorRush = Boolean(state && state.colorRushTimer > 0);
   const nightMode = isNightBranch(state);
+  const skinId = (state && state.equippedSkin) || 'default';
+  const isUmbrellaSkin = skinId === 'umbrella_coat';
+  const isNightKingSkin = skinId === 'night_king';
+  const isOnsenSkin = skinId === 'onsen_haori';
+  const isGodExSkin = skinId === 'god_ex_gloves';
 
   // Layer 1: Ground shadow (Daylight: cast ink shadow; Night Branch: clean subtle Cyan grounding ring!)
   if (nightMode) {
@@ -6625,15 +6782,35 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
     ctx.restore();
   }
 
-  // Layer 5: 4-point soft-physics lanyard (Jet-Black normally -> Pure Snow-White Film-Negative on Night Branch -> Promare Neon in Color Clash!)
+  // Layer 5: 4-point soft-physics lanyard / sash tail tailored to the equipped bespoke outfit!
   if (vfx && vfx.playerRibbon.length > 1) {
-    drawSoftRibbon(
-      ctx,
-      vfx.playerRibbon,
-      colorRush ? COLORS.cyan : nightMode ? '#FAF8F2' : '#090A0D',
-      colorRush ? COLORS.magenta : nightMode ? COLORS.cyan : COLORS.yellow,
-      colorRush ? 7.5 : 6
-    );
+    const ribMain = colorRush
+      ? COLORS.cyan
+      : isUmbrellaSkin
+      ? '#0E4C6E'
+      : isNightKingSkin
+      ? '#FAF8F2'
+      : isOnsenSkin
+      ? '#C8372D'
+      : isGodExSkin
+      ? '#C81D45'
+      : nightMode
+      ? '#FAF8F2'
+      : '#090A0D';
+    const ribTrim = colorRush
+      ? COLORS.magenta
+      : isUmbrellaSkin
+      ? '#00D1FF'
+      : isNightKingSkin
+      ? COLORS.yellow
+      : isOnsenSkin
+      ? COLORS.yellow
+      : isGodExSkin
+      ? COLORS.yellow
+      : nightMode
+      ? COLORS.cyan
+      : COLORS.yellow;
+    drawSoftRibbon(ctx, vfx.playerRibbon, ribMain, ribTrim, colorRush ? 7.5 : isGodExSkin ? 7 : 6);
   }
 
   ctx.save();
@@ -6657,80 +6834,315 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   ctx.save();
   ctx.scale(faceX, 1);
 
-  // Dynamic fluttering split railway coat tail (Jet-Black in daylight -> Crisp Film-Negative White Coat on Shinjuku Night Branch!)
+  // Dynamic fluttering coat tail / rain cape / tuxedo tails / haori hem / crimson dress cape!
   const coatFlap = Math.sin(time * 16 + stridePhase) * (3 + speedRatio * 4.5);
-  ctx.fillStyle = hurt ? COLORS.magenta : colorRush ? '#121D3A' : nightMode ? '#F2EFE6' : '#111319';
+  const tailFill = hurt
+    ? COLORS.magenta
+    : colorRush
+    ? '#121D3A'
+    : isUmbrellaSkin
+    ? '#0F4D6E'
+    : isNightKingSkin
+    ? '#FAF8F2'
+    : isOnsenSkin
+    ? '#96222E'
+    : isGodExSkin
+    ? '#B8163C'
+    : nightMode
+    ? '#F2EFE6'
+    : '#111319';
+  ctx.fillStyle = tailFill;
   ctx.strokeStyle = colorRush ? COLORS.cyan : COLORS.black;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(-7, -18);
-  ctx.lineTo(-19 - speedRatio * 5, -2 + coatFlap * 0.5);
-  ctx.lineTo(-7, -5 + coatFlap * 0.25);
-  ctx.lineTo(-12 - speedRatio * 3, 2);
-  ctx.lineTo(3, -8);
+  if (isUmbrellaSkin || isGodExSkin) {
+    // Sweeping full rain-trench / crimson dress cape flowing far behind!
+    ctx.moveTo(-6, -24);
+    ctx.lineTo(-24 - speedRatio * 6, -1 + coatFlap * 0.6);
+    ctx.lineTo(-10, 3 + coatFlap * 0.35);
+    ctx.lineTo(4, -7);
+  } else if (isNightKingSkin) {
+    // Sharp split white-gold tuxedo swallowtails!
+    ctx.moveTo(-7, -18);
+    ctx.lineTo(-22 - speedRatio * 5, 1 + coatFlap * 0.5);
+    ctx.lineTo(-11, -6 + coatFlap * 0.25);
+    ctx.lineTo(-16 - speedRatio * 4, 4 + coatFlap * 0.4);
+    ctx.lineTo(3, -8);
+  } else if (isOnsenSkin) {
+    // Flared traditional Haori kimono back hem!
+    ctx.moveTo(-8, -22);
+    ctx.lineTo(-21 - speedRatio * 4, -3 + coatFlap * 0.45);
+    ctx.lineTo(-4, -1 + coatFlap * 0.2);
+    ctx.lineTo(5, -9);
+  } else {
+    ctx.moveTo(-7, -18);
+    ctx.lineTo(-19 - speedRatio * 5, -2 + coatFlap * 0.5);
+    ctx.lineTo(-7, -5 + coatFlap * 0.25);
+    ctx.lineTo(-12 - speedRatio * 3, 2);
+    ctx.lineTo(3, -8);
+  }
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // Crisp manga fold highlight line on coat tail
-  ctx.strokeStyle = colorRush ? COLORS.yellow : nightMode ? 'rgba(9, 10, 13, 0.55)' : 'rgba(255, 255, 255, 0.72)';
-  ctx.lineWidth = 1.6;
+  // Bespoke fold/trim highlight line on coat tail
+  ctx.strokeStyle = colorRush
+    ? COLORS.yellow
+    : isUmbrellaSkin
+    ? '#00D1FF'
+    : isNightKingSkin || isGodExSkin || isOnsenSkin
+    ? COLORS.yellow
+    : nightMode
+    ? 'rgba(9, 10, 13, 0.55)'
+    : 'rgba(255, 255, 255, 0.72)';
+  ctx.lineWidth = isNightKingSkin || isGodExSkin ? 2.2 : 1.6;
   ctx.beginPath();
-  ctx.moveTo(-9, -14);
-  ctx.lineTo(-15 - speedRatio * 3, -3 + coatFlap * 0.35);
+  ctx.moveTo(-9, -15);
+  ctx.lineTo(-16 - speedRatio * 3, -2 + coatFlap * 0.35);
   ctx.stroke();
 
-  // Layer 2: Stark ink-black railway trousers (auto-flips to film-negative white trousers on Night Branch!)
-  drawUprightLegs(ctx, stridePhase, speedRatio, '#171920', '#07080B', 1.06);
+  // Layer 2: Bespoke Trousers & Footwear per Outfit!
+  const pantsCol = isUmbrellaSkin
+    ? '#0D2638'
+    : isNightKingSkin
+    ? '#14151D'
+    : isOnsenSkin
+    ? '#1B2D48'
+    : isGodExSkin
+    ? '#121218'
+    : '#171920';
+  const shoeCol = isUmbrellaSkin
+    ? '#00A8D6'
+    : isNightKingSkin
+    ? '#FAF8F2'
+    : isOnsenSkin
+    ? '#C98A4B'
+    : isGodExSkin
+    ? '#C81D45'
+    : '#07080B';
+  drawUprightLegs(ctx, stridePhase, speedRatio, pantsCol, shoeCol, 1.06);
 
-  // Layer 3: Railway coat (auto-flips to Film-Negative Snow-White Uniform on Night Branch via drawTaperedJacket!)
+  // Layer 3: FULL BESPOKE OUTFIT TORSO (real clothing swap — NOT a sticker on default!)
   ctx.save();
   ctx.translate(0, -23);
-  drawTaperedJacket(
-    ctx,
-    31,
-    19,
-    27,
-    hurt ? COLORS.magenta : colorRush ? '#10214A' : '#090A0D',
-    hurt ? null : colorRush ? '#204999' : '#181B22',
-    colorRush ? COLORS.cyan : '#FFFFFF'
-  );
-  // Razor-sharp manga fold highlight cuts slashing across coat!
-  ctx.strokeStyle = colorRush ? COLORS.yellow : nightMode ? '#090A0D' : '#FFFFFF';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(-12, -8);
-  ctx.lineTo(-5, 6);
-  ctx.lineTo(-9, 8);
-  ctx.moveTo(11, -6);
-  ctx.lineTo(6, 7);
-  ctx.stroke();
-  // Shoulder epaulets + popped collar (flips to jet-black collar on white negative coat!) + sharp cyan tie
-  ctx.fillStyle = COLORS.yellow;
-  ctx.fillRect(-14, -13, 6, 3);
-  ctx.fillRect(8, -13, 6, 3);
-  ctx.fillStyle = nightMode && !colorRush ? '#090A0D' : '#FFFFFF';
-  ctx.beginPath();
-  ctx.moveTo(-6, -13);
-  ctx.lineTo(9, -13);
-  ctx.lineTo(2, 1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = colorRush ? COLORS.magenta : COLORS.cyan;
-  ctx.fillRect(0, -11, 4.2, 17);
-  // Uniform waist belt + double-row brass buttons
-  ctx.fillStyle = '#090A0D';
-  ctx.fillRect(-10, 9, 20, 4);
-  ctx.fillStyle = COLORS.yellow;
-  ctx.fillRect(-2, 9.5, 5, 3);
-  ctx.fillRect(-7, -6, 3, 3);
-  ctx.fillRect(-7, 1, 3, 3);
-  ctx.fillRect(6, -6, 3, 3);
-  ctx.fillRect(6, 1, 3, 3);
+  if (isUmbrellaSkin) {
+    // 1. 晴天 · 巨伞青衣: Deep Teal Waterproof Trench Coat + Layered Rain Cape Shoulders + Cyan Trim!
+    drawTaperedJacket(
+      ctx,
+      33,
+      23,
+      28,
+      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#0E425E',
+      hurt ? null : '#1B688C',
+      '#00D1FF'
+    );
+    // Double-layered rain-cape shoulder mantle
+    ctx.fillStyle = '#092B3E';
+    ctx.strokeStyle = COLORS.black;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-17, -13);
+    ctx.lineTo(17, -13);
+    ctx.lineTo(20, -2);
+    ctx.lineTo(0, 2);
+    ctx.lineTo(-20, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Waterproof high zip collar + glowing cyan storm stripes
+    ctx.strokeStyle = '#00D1FF';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-18, -3);
+    ctx.lineTo(0, 1);
+    ctx.lineTo(18, -3);
+    ctx.moveTo(0, -12);
+    ctx.lineTo(0, 13);
+    ctx.stroke();
+    // Trench belt + silver buckle
+    ctx.fillStyle = '#071B26';
+    ctx.fillRect(-12, 7, 24, 4.5);
+    ctx.fillStyle = '#7CF3FF';
+    ctx.fillRect(-3, 7.5, 6, 3.5);
+  } else if (isNightKingSkin) {
+    // 2. 歌舞伎 · 夜王黑金装: Crisp Pure-White Tuxedo + Wide Gold Silk Lapels + Black Shirt + Crimson Rose Pin!
+    drawTaperedJacket(
+      ctx,
+      32,
+      20,
+      27,
+      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#FAF8F2',
+      hurt ? null : '#E4E0D4',
+      '#090A0D'
+    );
+    // Jet-black inner V-shirt + dazzling gold shawl lapels
+    ctx.fillStyle = '#0B0E14';
+    ctx.beginPath();
+    ctx.moveTo(-9, -13);
+    ctx.lineTo(9, -13);
+    ctx.lineTo(0, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = COLORS.yellow;
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-13, -13);
+    ctx.lineTo(-6, -13);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(-6, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(13, -13);
+    ctx.lineTo(6, -13);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(6, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Gold chain & crimson Kabukicho rose lapel pin!
+    ctx.strokeStyle = COLORS.yellow;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-5, -5);
+    ctx.quadraticCurveTo(0, 1, 5, -5);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.magenta;
+    ctx.beginPath();
+    ctx.arc(-9, -4, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  } else if (isOnsenSkin) {
+    // 3. 秘汤 · 温泉羽织: Vermilion-Crimson Traditional Haori Kimono + White Cross-Collar + Gold Obi + Wave Hem!
+    ctx.fillStyle = hurt ? COLORS.magenta : colorRush ? '#10214A' : '#9E2330';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, -13);
+    ctx.lineTo(16, -13);
+    ctx.lineTo(19, 14);
+    ctx.lineTo(-19, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Crisp snow-white inner yukata cross-collar (V-wrap)
+    ctx.fillStyle = '#FAF8F2';
+    ctx.beginPath();
+    ctx.moveTo(-10, -13);
+    ctx.lineTo(10, -13);
+    ctx.lineTo(1, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-8, -13);
+    ctx.lineTo(2, 1);
+    ctx.moveTo(8, -13);
+    ctx.lineTo(-2, -1);
+    ctx.stroke();
+    // Wide Gold-and-Black Traditional Obi Sash!
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-17, 2, 34, 8);
+    ctx.strokeRect(-17, 2, 34, 8);
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(-5, 3, 10, 6);
+    // Subtle white ukiyo-e wave crest accent along lower hem
+    ctx.strokeStyle = '#FAF8F2';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(-8, 13, 5, Math.PI, 0);
+    ctx.arc(4, 13, 5, Math.PI, 0);
+    ctx.stroke();
+  } else if (isGodExSkin) {
+    // 4. 神罚 · 赤金特级礼服: Obsidian-Black Imperial Dress Uniform + Wide Gold Tassel Epaulets + Crimson Sash & Double Gold Buttons!
+    drawTaperedJacket(
+      ctx,
+      33,
+      20,
+      28,
+      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#0A0A10',
+      hurt ? null : '#22121A',
+      COLORS.yellow
+    );
+    // Diagonal Crimson-Gold Ceremonial Sash across chest
+    ctx.strokeStyle = COLORS.magenta;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-13, -12);
+    ctx.lineTo(11, 12);
+    ctx.stroke();
+    // Wide Imperial Gold Epaulets + Double-Breasted Gold Dress Buttons
+    ctx.fillStyle = COLORS.yellow;
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(-17, -14, 9, 4.5);
+    ctx.strokeRect(-17, -14, 9, 4.5);
+    ctx.fillRect(8, -14, 9, 4.5);
+    ctx.strokeRect(8, -14, 9, 4.5);
+    ctx.fillStyle = '#FAF8F2';
+    ctx.beginPath();
+    ctx.moveTo(-6, -13);
+    ctx.lineTo(8, -13);
+    ctx.lineTo(1, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = COLORS.magenta;
+    ctx.fillRect(-0.5, -11, 4, 17);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-10, 8, 20, 4.5);
+    ctx.fillRect(-8, -6, 3.2, 3.2);
+    ctx.fillRect(-8, 1, 3.2, 3.2);
+    ctx.fillRect(6, -6, 3.2, 3.2);
+    ctx.fillRect(6, 1, 3.2, 3.2);
+  } else {
+    // Default: Classic Railway Attendant Uniform (auto-flips to Film-Negative Snow-White on Shinjuku Night Branch!)
+    drawTaperedJacket(
+      ctx,
+      31,
+      19,
+      27,
+      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#090A0D',
+      hurt ? null : colorRush ? '#204999' : '#181B22',
+      colorRush ? COLORS.cyan : '#FFFFFF'
+    );
+    ctx.strokeStyle = colorRush ? COLORS.yellow : nightMode ? '#090A0D' : '#FFFFFF';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-12, -8);
+    ctx.lineTo(-5, 6);
+    ctx.lineTo(-9, 8);
+    ctx.moveTo(11, -6);
+    ctx.lineTo(6, 7);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-14, -13, 6, 3);
+    ctx.fillRect(8, -13, 6, 3);
+    ctx.fillStyle = nightMode && !colorRush ? '#090A0D' : '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(-6, -13);
+    ctx.lineTo(9, -13);
+    ctx.lineTo(2, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = colorRush ? COLORS.magenta : COLORS.cyan;
+    ctx.fillRect(0, -11, 4.2, 17);
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(-10, 9, 20, 4);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-2, 9.5, 5, 3);
+    ctx.fillRect(-7, -6, 3, 3);
+    ctx.fillRect(-7, 1, 3, 3);
+    ctx.fillRect(6, -6, 3, 3);
+    ctx.fillRect(6, 1, 3, 3);
+  }
   ctx.restore();
 
   // Sharp angular manga jawline & fierce gleaming eyes peeking under pitch-black cap shadow!
   drawAnimeHead(ctx, 1, -39, 10.2, hurt ? COLORS.magenta : '#FAF7EE', null);
-  // Pitch-black dramatic cap-brim shadow across upper face
   ctx.fillStyle = '#0A0B0F';
   ctx.beginPath();
   ctx.moveTo(-9, -44);
@@ -6739,8 +7151,8 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   ctx.lineTo(-8, -38.5);
   ctx.closePath();
   ctx.fill();
-  // Fierce gleaming anime eye slit cutting through the brim shadow!
-  ctx.fillStyle = colorRush ? COLORS.yellow : '#FFFFFF';
+  // Bespoke eye glint color (restrained, zero screen glare!)
+  ctx.fillStyle = colorRush ? COLORS.yellow : isGodExSkin ? COLORS.magenta : '#FFFFFF';
   ctx.beginPath();
   ctx.moveTo(2, -40.5);
   ctx.lineTo(9, -41.5);
@@ -6748,13 +7160,37 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   ctx.lineTo(2.5, -39);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = colorRush ? COLORS.magenta : COLORS.cyan;
+  ctx.fillStyle = colorRush
+    ? COLORS.magenta
+    : isGodExSkin
+    ? COLORS.yellow
+    : isNightKingSkin
+    ? COLORS.yellow
+    : COLORS.cyan;
   ctx.fillRect(5.2, -40.8, 2.2, 2);
 
-  // Crisp Pure-White Peaked Station Cap + Ink Band + Safety-Yellow Rim + Crown Crease
+  // Bespoke Headwear per Outfit!
   ctx.strokeStyle = COLORS.black;
   ctx.lineWidth = 2.5;
-  ctx.fillStyle = hurt ? COLORS.magenta : '#FFFFFF';
+  const capTopFill = hurt
+    ? COLORS.magenta
+    : isUmbrellaSkin
+    ? '#0F4D6E'
+    : isNightKingSkin
+    ? '#111319'
+    : isGodExSkin
+    ? '#141219'
+    : '#FFFFFF';
+  const capBandFill = isUmbrellaSkin
+    ? '#071E2B'
+    : isNightKingSkin
+    ? '#24180A'
+    : isGodExSkin
+    ? '#B8163C'
+    : '#111319';
+  const capRimFill = isUmbrellaSkin ? COLORS.cyan : COLORS.yellow;
+
+  ctx.fillStyle = capTopFill;
   ctx.beginPath();
   ctx.moveTo(-13, -44);
   ctx.lineTo(-10, -55);
@@ -6763,19 +7199,17 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // Sharp ink crown crease line
-  ctx.strokeStyle = 'rgba(9, 10, 13, 0.35)';
+  ctx.strokeStyle = isNightKingSkin || isGodExSkin ? 'rgba(255, 210, 30, 0.45)' : 'rgba(9, 10, 13, 0.35)';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(-7, -51);
   ctx.lineTo(10, -49);
   ctx.stroke();
 
-  ctx.fillStyle = '#111319';
+  ctx.fillStyle = capBandFill;
   ctx.fillRect(-12, -47, 25, 4.2);
-  ctx.fillStyle = COLORS.yellow;
+  ctx.fillStyle = capRimFill;
   ctx.fillRect(-12, -44.2, 25, 2.5);
-  // Glossy black cap visor with crisp white shine tick
   ctx.fillStyle = COLORS.black;
   ctx.beginPath();
   ctx.moveTo(3, -43);
@@ -6784,18 +7218,28 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   ctx.lineTo(-3, -40.5);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = '#FFFFFF';
+  ctx.strokeStyle = isUmbrellaSkin ? COLORS.cyan : '#FFFFFF';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(8, -41.5);
   ctx.lineTo(15, -40);
   ctx.stroke();
-  // Golden railway emblem badge
-  ctx.fillStyle = COLORS.yellow;
+  ctx.fillStyle = isUmbrellaSkin ? COLORS.cyan : COLORS.yellow;
   ctx.fillRect(4, -52, 5.5, 5);
   ctx.strokeStyle = COLORS.black;
   ctx.lineWidth = 1.4;
   ctx.strokeRect(4, -52, 5.5, 5);
+
+  // Onsen Haori iconic neatly folded white hot-spring towel balanced right on top of the white cap!
+  if (isOnsenSkin) {
+    ctx.fillStyle = '#FAF8F2';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-7, -59, 16, 6);
+    ctx.strokeRect(-7, -59, 16, 6);
+    ctx.fillStyle = '#C8372D';
+    ctx.fillRect(-7, -56.5, 16, 2);
+  }
 
   ctx.restore(); // end flipX so blocky white pusher gloves aim freely in full 360 degrees!
 
@@ -6856,25 +7300,46 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
     : fizzOn && Math.floor(time * 18) % 2 === 0
     ? COLORS.yellow
     : '#FFFFFF';
-  const gloveStroke = colorRush ? COLORS.magenta : fizzOn ? COLORS.magenta : COLORS.black;
-  const gloveLW = colorRush ? 3.2 : fizzOn ? 3.0 : 2.5;
+  const gloveStroke = colorRush
+    ? COLORS.magenta
+    : fizzOn
+    ? COLORS.magenta
+    : isGodExSkin
+    ? COLORS.yellow
+    : isUmbrellaSkin
+    ? '#00A8D6'
+    : COLORS.black;
+  const gloveLW = colorRush ? 3.2 : fizzOn ? 3.0 : isGodExSkin ? 3.0 : 2.5;
 
   const lx = aimX * leftFwd - perpX * spread;
   const ly = liftY + aimY * leftFwd * 0.72 - perpY * spread * 0.72;
   const rx = aimX * rightFwd + perpX * spread;
   const ry = liftY + aimY * rightFwd * 0.72 + perpY * spread * 0.72;
 
-  // Jet-black manga uniform sleeves connecting shoulders to cuffed white gloves (blazing cyan in Color Clash!)
+  // Bespoke sleeves connecting shoulders to cuffed pusher gloves!
+  const sleeveFill = hurt
+    ? COLORS.magenta
+    : colorRush
+    ? COLORS.cyan
+    : isUmbrellaSkin
+    ? '#0F4D6E'
+    : isNightKingSkin
+    ? '#FAF8F2'
+    : isOnsenSkin
+    ? '#9E2330'
+    : isGodExSkin
+    ? '#161118'
+    : '#1C2029';
   ctx.strokeStyle = COLORS.black;
-  ctx.lineWidth = 7.5;
+  ctx.lineWidth = isOnsenSkin ? 10 : 7.5;
   ctx.beginPath();
   ctx.moveTo(-perpX * 9, -23);
   ctx.lineTo(lx, ly);
   ctx.moveTo(perpX * 9, -23);
   ctx.lineTo(rx, ry);
   ctx.stroke();
-  ctx.strokeStyle = hurt ? COLORS.magenta : colorRush ? COLORS.cyan : '#1C2029';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = sleeveFill;
+  ctx.lineWidth = isOnsenSkin ? 6.2 : 4;
   ctx.stroke();
 
   drawAnimeGlove(ctx, lx, ly, aimAng, gloveFill, gloveStroke, gloveLW, 1.0);
@@ -6975,10 +7440,6 @@ function drawPlayer(ctx, p, time, state, vfx) {
   }
 
   // Subtle clean cyan ring & mini badge when player holds a ☕ Caffeine Shield!
-  if (state && state.equippedSkin && state.equippedSkin !== 'default') {
-    const skin = SKIN_BY_ID[state.equippedSkin];
-    if (skin) drawSkinAccentsOnPlayer(ctx, skin, p.x, drawY, p.aimX, time);
-  }
   if ((p.shieldCharges || 0) > 0) {
     ctx.save();
     ctx.strokeStyle = 'rgba(0, 209, 255, 0.72)';
@@ -8317,28 +8778,44 @@ function drawStageTransition(ctx, tr) {
 function drawBossCutin(ctx, cutin) {
   // GUILTY GEAR / PERSONA 5 / YAKUZA SAKUGA BOSS INTRO CARD (cinema bars + scrolling caution tape + 破框 portrait!)
   const progress = 1 - clamp(cutin.timer / cutin.duration, 0, 1);
-  const accent = cutin.isUmbrellaBoss
+  const accent = cutin.isEkidenBoss
+    ? '#E63946'
+    : cutin.isOkamiBoss
+    ? '#C8372D'
+    : cutin.isUmbrellaBoss
     ? COLORS.cyan
     : cutin.isChampagneBoss
     ? COLORS.yellow
     : cutin.isMidBoss
     ? COLORS.yellow
     : COLORS.magenta;
-  const subAccent = cutin.isUmbrellaBoss
+  const subAccent = cutin.isEkidenBoss
+    ? COLORS.yellow
+    : cutin.isOkamiBoss
+    ? COLORS.yellow
+    : cutin.isUmbrellaBoss
     ? COLORS.yellow
     : cutin.isChampagneBoss
     ? COLORS.magenta
     : cutin.isMidBoss
     ? COLORS.magenta
     : COLORS.cyan;
-  const kanjiBg = cutin.isUmbrellaBoss
+  const kanjiBg = cutin.isEkidenBoss
+    ? '走'
+    : cutin.isOkamiBoss
+    ? '湯'
+    : cutin.isUmbrellaBoss
     ? '傘'
     : cutin.isChampagneBoss
     ? '酒'
     : cutin.isMidBoss
     ? '酔'
     : '荷';
-  const stampText = cutin.isUmbrellaBoss
+  const stampText = cutin.isEkidenBoss
+    ? '駅伝'
+    : cutin.isOkamiBoss
+    ? '秘湯'
+    : cutin.isUmbrellaBoss
     ? '居合'
     : cutin.isChampagneBoss
     ? '一番'
@@ -8408,7 +8885,11 @@ function drawBossCutin(ctx, cutin) {
 
   // OVERSIZED 破框 (Border-Breaking!) Boss Portrait Frame on Left with Sakuga Zoom Drift!
   const zoom = 1.0 + progress * 0.09;
-  const bossArtKey = cutin.isUmbrellaBoss
+  const bossArtKey = cutin.isEkidenBoss
+    ? 'ekiden'
+    : cutin.isOkamiBoss
+    ? 'okami'
+    : cutin.isUmbrellaBoss
     ? 'umbrella'
     : cutin.isChampagneBoss
     ? 'champagne'
