@@ -810,12 +810,25 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
 
   if (boss.bossStaggerTimer > 0) {
     boss.bossStaggerTimer = Math.max(0, boss.bossStaggerTimer - dt);
+    boss.stunTimer = boss.bossStaggerTimer;
     boss.vx *= Math.max(0, 1 - 6 * dt);
     boss.vy *= Math.max(0, 1 - 6 * dt);
     if (boss.bossStaggerTimer <= 0) {
       boss.armor = boss.bossPhase === 2 ? 8 : 6;
       boss.aiState = 'chase';
       boss.attackCooldown = 0.34;
+    }
+    return;
+  }
+
+  // Wall-bonk / knockback stun recovery (fixes permanent freeze when Okami hits top/side walls!)
+  if (boss.stunTimer > 0 || boss.aiState === 'stun') {
+    boss.stunTimer = Math.max(0, boss.stunTimer - dt);
+    boss.vx *= Math.max(0, 1 - 7 * dt);
+    boss.vy *= Math.max(0, 1 - 7 * dt);
+    if (boss.stunTimer <= 0) {
+      boss.aiState = 'chase';
+      boss.attackCooldown = 0.28;
     }
     return;
   }
