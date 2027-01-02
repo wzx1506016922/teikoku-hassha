@@ -5988,6 +5988,15 @@ function updatePendingDrops(state, dt, events) {
       const en = spawnEnemy(state, d.kind, d.x, d.y);
       en.z = 50;
       en.vz = -120;
+      if (d.kind === 'onsen_monkey') {
+        en.attackCooldown = 0.35 + ((en.id * 37) % 100) * 0.011;
+      }
+      if (d.alpha) {
+        en.monkeyAlpha = true;
+        en.hp = 4;
+        en.maxHp = 4;
+        en.r = 20;
+      }
     } else if (d.category === 'prop') {
       if (d.kind === 'crate') spawnCrate(state, d.x, d.y);
       else if (d.kind === 'vending') spawnVendingMachine(state, d.x, d.y);
@@ -6764,19 +6773,37 @@ function updateTrainCarStage(state, dt, events) {
   }
 
   if (evId === 'monkey_heist' && !state.trainCarDodgerCaught) {
-    const anyMonkey = state.enemies.some((en) => en.alive && en.kind === 'onsen_monkey');
-    if (!anyMonkey && state.trainCarTimer < T.TRAIN_CAR_DURATION_SEC - 1.2) {
+    if (state.trainCarKills >= 10) {
       state.trainCarDodgerCaught = true;
       state.repairBillYen += 250000;
       addUltCharge(state, 100);
       events.push({ type: 'golden_dodger_caught', x: 500, y: 320 });
-      events.push({ type: 'weather_callout', x: 480, y: 260, text: '🐒 野猴清光!! 额外白嫖免费批条!!', color: '#FFD21E' });
+      events.push({ type: 'weather_callout', x: 480, y: 260, text: '🐒 猴群溃逃!! 10 击退达标 · 白嫖免费批条!!', color: '#FFD21E' });
     }
   }
 
   const activeCount =
     state.enemies.length + state.pendingDrops.filter((d) => d.category === 'enemy').length;
-  if (activeCount < 2 && state.trainCarTimer > 3.2 && evId !== 'monkey_heist') {
+  if (evId === 'monkey_heist') {
+    // Keep pouring monkeys + occasional escorts into the carriage throughout the entire 12s!
+    if (activeCount < 4 && state.trainCarTimer > 1.8) {
+      const hasAlpha =
+        state.enemies.some((en) => en.alive && en.monkeyAlpha) ||
+        state.pendingDrops.some((d) => d.category === 'enemy' && d.alpha);
+      const waveBatch =
+        state.trainCarKills % 4 >= 2
+          ? ['onsen_monkey', 'onsen_monkey', 'yukata_curler']
+          : ['onsen_monkey', 'onsen_monkey', 'selfie_tourist'];
+      const beforeLen = state.pendingDrops.length;
+      queueWaveDrops(state, waveBatch, true);
+      if (!hasAlpha && state.pendingDrops.length > beforeLen) {
+        state.pendingDrops[beforeLen].alpha = true;
+      }
+      if (state.crates.length < 2) {
+        queuePropDrop(state, 'crate', 380 + ((state.nextId * 67) % 280), 255 + ((state.nextId * 43) % 170), false);
+      }
+    }
+  } else if (activeCount < 2 && state.trainCarTimer > 3.2) {
     const refill =
       evId === 'drunk_party'
         ? ['linked_drunks', 'phone_walker', 'door_rusher']

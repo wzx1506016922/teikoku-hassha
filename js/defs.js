@@ -486,7 +486,7 @@ export const TRAIN_CAR_EVENTS = Object.freeze([
     branch: 'hakone',
     name: '🐒 野猴劫车 · 黑蛋大乱斗',
     color: '#FF7A00',
-    sub: '6 只箱根野猴钻进车厢乱丢黑鸡蛋！12 秒内清完或弹回黑蛋轰走它们 → 额外白嫖免费批条!!',
+    sub: '源源不断的箱根野猴与领头金毛猴钻进车厢乱丢黑蛋！12 秒内击退 ≥ 10 人 → 白嫖免费批条 + 满气!!',
   },
 ]);
 

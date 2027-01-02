@@ -852,7 +852,8 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   if (e.kind === 'onsen_monkey') {
     const hop = Math.abs(Math.sin(time * 10 + e.id)) * 7;
     ctx.translate(0, -hop);
-    ctx.fillStyle = flash ? '#FFFFFF' : '#7A4726';
+    if (e.monkeyAlpha) ctx.scale(1.24, 1.24);
+    ctx.fillStyle = flash ? '#FFFFFF' : e.monkeyAlpha ? '#5A2E14' : '#7A4726';
     ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 2.8;
     // Hunched agile macaque torso + tail curl
@@ -873,12 +874,24 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
     ctx.fillStyle = '#0B0E14';
     ctx.fillRect(dir * 2, -33, 3, 3);
     ctx.fillRect(dir * 7, -33, 3, 3);
-    // Cute folded white onsen towel on head!
-    ctx.fillStyle = '#FAF8F2';
+    // Cute folded white onsen towel on head (Alpha Leader wears a blazing Gold-Red Crown Towel!)
+    ctx.fillStyle = e.monkeyAlpha ? COLORS.yellow : '#FAF8F2';
     ctx.fillRect(-7, -43, 16, 6);
     ctx.strokeRect(-7, -43, 16, 6);
     ctx.fillStyle = '#C8372D';
     ctx.fillRect(-7, -40, 16, 2);
+    if (e.monkeyAlpha) {
+      ctx.fillStyle = COLORS.yellow;
+      ctx.beginPath();
+      ctx.moveTo(-5, -43);
+      ctx.lineTo(-2, -50);
+      ctx.lineTo(1, -44);
+      ctx.lineTo(4, -50);
+      ctx.lineTo(7, -43);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
     return true;
   }

@@ -10024,10 +10024,15 @@ function drawHud(ctx, state, audioMuted, debugEnabled, bgmMuted = false, vfx = n
   if (state.stageType === 'train_car') {
     const carEv = TRAIN_CAR_EVENT_BY_ID[state.trainCarEvent];
     ctx.fillStyle = state.trainCarBrakeState !== 'none' ? COLORS.yellow : (carEv ? carEv.color : COLORS.cyan);
+    const monkeyGoal = state.trainCarEvent === 'monkey_heist';
+    const killText = monkeyGoal ? `击退 ${state.trainCarKills}/10` : `已清${state.trainCarKills}`;
+    const goalTag = state.trainCarDodgerCaught
+      ? monkeyGoal
+        ? ' [🐒达标·白嫖批条!]'
+        : ' [🎫已捕获!]'
+      : '';
     ctx.fillText(
-      `${carEv ? carEv.name : '车厢急刹突围'} 剩${state.trainCarTimer.toFixed(1)}s | 已清${state.trainCarKills}${
-        state.trainCarDodgerCaught ? ' [🎫已捕获!]' : ''
-      }`,
+      `${carEv ? carEv.name : '车厢急刹突围'} 剩${state.trainCarTimer.toFixed(1)}s | ${killText}${goalTag}`,
       ux + 52,
       25,
       uw - 60

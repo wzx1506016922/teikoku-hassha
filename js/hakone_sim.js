@@ -56,7 +56,7 @@ export function slapOrParryBlackEggs(state, cx, cy, radius, dirX, dirY, events, 
 }
 
 function detonateBlackEgg(state, egg, events, h) {
-  const blastR = egg.blue ? 102 : 76;
+  const blastR = egg.blue ? 84 : 74;
   const p = state.player;
   if (!egg.blue && p.iframeTimer <= 0 && distSq(p.x, p.y, egg.x, egg.y) <= (blastR + p.r * 0.6) * (blastR + p.r * 0.6)) {
     h.hurtPlayerFromThreat(state, egg.x, egg.y, -1, 0, events);
@@ -510,7 +510,11 @@ export function updateHakoneEnemyAI(state, e, dt, events, h) {
         const ty = p.y + (Math.random() - 0.5) * 40;
         const flight = 0.62;
         spawnBlackEgg(state, e.x, e.y, (tx - e.x) / flight, (ty - e.y) / flight, false);
-        e.aiTimer = 0.2;
+        // Agile recoil hop sideways/back after tossing so monkeys spread out naturally instead of stacking!
+        const sideSign = e.id % 2 === 0 ? 1 : -1;
+        e.vx = -e.attackDirX * 165 + -e.attackDirY * 145 * sideSign;
+        e.vy = -e.attackDirY * 165 + e.attackDirX * 145 * sideSign;
+        e.aiTimer = 0.22;
       } else if (e.kind === 'tour_guide') {
         if (e.tourAttackKind === 'flag_poke') {
           // Solo / Close-range Flagpole Jousting Thrust (parryable!)

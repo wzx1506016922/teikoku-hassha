@@ -686,15 +686,27 @@ export function startTrainCarStage(state, returnMode = 'draft', forcedEventId = 
     spawnEnemy(state, 'selfie_tourist', 555, 340);
     spawnEnemy(state, 'tripod_railfan', 720, 342);
   } else if (chosenEv === 'monkey_heist') {
-    // EVENT F (Hakone): 6 Thieving Onsen Monkeys! Clear them in 12s for a FREE BONUS DRAFT!
-    spawnCrate(state, 440, 342);
-    spawnCrate(state, 620, 342);
-    spawnEnemy(state, 'onsen_monkey', 410, 250);
-    spawnEnemy(state, 'onsen_monkey', 540, 255);
-    spawnEnemy(state, 'onsen_monkey', 680, 260);
-    spawnEnemy(state, 'onsen_monkey', 450, 435);
-    spawnEnemy(state, 'onsen_monkey', 610, 430);
-    spawnEnemy(state, 'onsen_monkey', 735, 345);
+    // EVENT F (Hakone): Escalating Thieving Monkey Wave! Staggered throwers + tough Alpha Monkey + close-pressure escort!
+    spawnCrate(state, 430, 342);
+    spawnCrate(state, 635, 342);
+    const m1 = spawnEnemy(state, 'onsen_monkey', 395, 240);
+    m1.attackCooldown = 0.25;
+    const m2 = spawnEnemy(state, 'onsen_monkey', 575, 245);
+    m2.attackCooldown = 0.78;
+    const m3 = spawnEnemy(state, 'onsen_monkey', 435, 442);
+    m3.attackCooldown = 1.28;
+    const m4 = spawnEnemy(state, 'onsen_monkey', 705, 432);
+    m4.attackCooldown = 1.75;
+    // Tough Alpha Leader Monkey (4 HP, larger, survives a single egg splash!)
+    const alpha = spawnEnemy(state, 'onsen_monkey', 740, 338);
+    alpha.monkeyAlpha = true;
+    alpha.hp = 4;
+    alpha.maxHp = 4;
+    alpha.r = 20;
+    alpha.attackCooldown = 0.55;
+    // Close-quarters rusher so player can't just stand still mashing right-click!
+    const escort = spawnEnemy(state, 'yukata_curler', 540, 342);
+    escort.attackCooldown = 0.65;
   } else {
     // EVENT D: Bidirectional Pinball Brake! High-elasticity grab poles + fast commuters!
     spawnCrate(state, 420, 240);
@@ -900,16 +912,16 @@ export function queueWaveDrops(state, enemyKinds, skipHardEscalation = false) {
       kind === 'boss_champagne_king' ||
       kind === 'boss_ekiden_captain' ||
       kind === 'boss_onsen_okami';
-    const rx =
-      state.doorSide === -1
-        ? isBossKind
-          ? 275
-          : 230 + ((i * 89 + state.nextId * 37) % 320)
-        : isBossKind
-        ? 665
-        : kind === 'door_rusher'
-        ? 640 + ((i * 53) % 130)
-        : 430 + ((i * 89 + state.nextId * 37) % 280);
+    const leftDoorPlatform = state.stageType !== 'train_car' && state.doorSide === -1;
+    const rx = leftDoorPlatform
+      ? isBossKind
+        ? 275
+        : 230 + ((i * 89 + state.nextId * 37) % 320)
+      : isBossKind
+      ? 665
+      : kind === 'door_rusher'
+      ? 640 + ((i * 53) % 130)
+      : 430 + ((i * 89 + state.nextId * 37) % 280);
     const ry = isBossKind
       ? T.TOP_HUD_H + (T.WORLD_H - T.WALL_PAD - T.TOP_HUD_H) * 0.5
       : clamp(laneY + (((state.nextId + i * 29) % 50) - 25), bounds.minY + 26, bounds.maxY - 26);
@@ -918,10 +930,9 @@ export function queueWaveDrops(state, enemyKinds, skipHardEscalation = false) {
       id: state.nextId++,
       category: 'enemy',
       kind,
-      x:
-        state.doorSide === -1
-          ? clamp(rx, bounds.minX + 36, Math.min(bounds.maxX - 90, 620))
-          : clamp(rx, Math.max(bounds.minX + 120, 320), bounds.maxX - 36),
+      x: leftDoorPlatform
+        ? clamp(rx, bounds.minX + 36, Math.min(bounds.maxX - 90, 620))
+        : clamp(rx, Math.max(bounds.minX + 120, 320), bounds.maxX - 36),
       y: ry,
       timer: T.SPAWN_TELEGRAPH_SEC + i * 0.08,
       duration: T.SPAWN_TELEGRAPH_SEC + i * 0.08,
