@@ -964,6 +964,24 @@ function triggerLeftExpressKO(state, enemy, events) {
   if (hasPerk(state, 'can_barrage')) {
     spawnCanBarrage(state, T.WALL_PAD + 18, enemy.y, 1, 0);
   }
+  if (ballKinds.includes('tour_guide')) {
+    const popX = doorEdgeX + inwardDir * 24;
+    let lostCount = 0;
+    for (let i = 0; i < state.enemies.length; i++) {
+      const en = state.enemies[i];
+      if (!en.alive || en.isBoss || en.grabbed || en.dying) continue;
+      if (en.ralliedTimer > 0 && distSq(popX, enemy.y, en.x, en.y) <= 420 * 420) {
+        en.ralliedTimer = 0;
+        en.stunTimer = Math.max(en.stunTimer, 1.6);
+        en.aiState = 'stun';
+        en.aiTimer = en.stunTimer;
+        lostCount += 1;
+      }
+    }
+    if (lostCount > 0) {
+      events.push({ type: 'weather_callout', x: popX, y: enemy.y - 20, text: `🚩 领队塞门!! 全团迷路眩晕 ×${lostCount}!`, color: '#00D1FF' });
+    }
+  }
   if (ballKinds.includes('megaphone_caller')) {
     for (let i = 0; i < state.enemies.length; i++) {
       const en = state.enemies[i];
@@ -1989,6 +2007,23 @@ function finalizeFloorKO(state, enemy, dirX, dirY, events) {
   }
   if (enemy.kind === 'can_tosser') {
     addFloorZone(state, { kind: 'foam', x: enemy.x, y: enemy.y, r: 44 });
+  } else if (enemy.kind === 'tour_guide') {
+    // Priority kill payoff: knocking out the Tour Guide confuses & stuns all nearby rallied tourists!
+    let lostCount = 0;
+    for (let i = 0; i < state.enemies.length; i++) {
+      const en = state.enemies[i];
+      if (!en.alive || en.isBoss || en.grabbed || en.dying) continue;
+      if (en.ralliedTimer > 0 && distSq(enemy.x, enemy.y, en.x, en.y) <= 380 * 380) {
+        en.ralliedTimer = 0;
+        en.stunTimer = Math.max(en.stunTimer, 1.6);
+        en.aiState = 'stun';
+        en.aiTimer = en.stunTimer;
+        lostCount += 1;
+      }
+    }
+    if (lostCount > 0) {
+      events.push({ type: 'weather_callout', x: enemy.x, y: enemy.y - 20, text: `🚩 领队飞了!! 全团迷路眩晕 ×${lostCount}!`, color: '#00D1FF' });
+    }
   } else if (enemy.kind === 'megaphone_caller') {
     // High-reward priority kill: exploding megaphone stuns nearby enemies & strips their rage buff!
     for (let i = 0; i < state.enemies.length; i++) {
@@ -2181,6 +2216,24 @@ function triggerDoorKO(state, enemy, events) {
   const inwardDir = state.doorSide === -1 ? 1 : -1;
   if (hasPerk(state, 'can_barrage')) {
     spawnCanBarrage(state, doorEdgeX + inwardDir * 18, enemy.y, inwardDir, 0);
+  }
+  if (ballKinds.includes('tour_guide')) {
+    const popX = doorEdgeX + inwardDir * 24;
+    let lostCount = 0;
+    for (let i = 0; i < state.enemies.length; i++) {
+      const en = state.enemies[i];
+      if (!en.alive || en.isBoss || en.grabbed || en.dying) continue;
+      if (en.ralliedTimer > 0 && distSq(popX, enemy.y, en.x, en.y) <= 420 * 420) {
+        en.ralliedTimer = 0;
+        en.stunTimer = Math.max(en.stunTimer, 1.6);
+        en.aiState = 'stun';
+        en.aiTimer = en.stunTimer;
+        lostCount += 1;
+      }
+    }
+    if (lostCount > 0) {
+      events.push({ type: 'weather_callout', x: popX, y: enemy.y - 20, text: `🚩 领队塞门!! 全团迷路眩晕 ×${lostCount}!`, color: '#00D1FF' });
+    }
   }
   if (ballKinds.includes('megaphone_caller')) {
     const popX = doorEdgeX + inwardDir * 24;
@@ -2639,6 +2692,7 @@ function hasImminentEnemyThreat(state) {
         (e.kind === 'door_rusher' ||
           e.kind === 'shoulder_checker' ||
           e.kind === 'yukata_curler' ||
+          (e.kind === 'tour_guide' && e.tourAttackKind === 'flag_poke') ||
           e.isEkidenBoss ||
           (e.isOkamiBoss && e.bossAttackKind === 'towel_whip') ||
           (e.isMidBoss && (e.bossAttackKind === 'zigzag' || e.bossAttackKind === 'iaido_lunge')) ||
@@ -2658,6 +2712,7 @@ function hasImminentEnemyThreat(state) {
         (e.kind === 'door_rusher' ||
           e.kind === 'shoulder_checker' ||
           e.kind === 'yukata_curler' ||
+          (e.kind === 'tour_guide' && e.tourAttackKind === 'flag_poke') ||
           e.isEkidenBoss ||
           (e.isOkamiBoss && e.bossAttackKind === 'towel_whip') ||
           (e.isMidBoss && (e.bossAttackKind === 'zigzag' || e.bossAttackKind === 'iaido_lunge')) ||

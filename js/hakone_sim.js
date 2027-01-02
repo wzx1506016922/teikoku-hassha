@@ -451,15 +451,37 @@ export function updateHakoneEnemyAI(state, e, dt, events, h) {
         e.attackHitPlayer = false;
       }
     } else if (e.kind === 'tour_guide') {
-      const desired = dist < 185 ? -0.6 : dist > 280 ? 1 : 0;
-      e.vx += (toP.x * 92 * speedMult * desired - e.vx) * Math.min(1, dt * 6);
-      e.vy += (toP.y * 92 * speedMult * desired - e.vy) * Math.min(1, dt * 6);
+      // Check if any non-boss allies are nearby to rally; if alone, close in aggressively to joust!
+      let nearbyAllies = 0;
+      for (let j = 0; j < state.enemies.length; j++) {
+        const ally = state.enemies[j];
+        if (!ally.alive || ally.id === e.id || ally.isBoss || ally.grabbed || ally.dying) continue;
+        if (distSq(e.x, e.y, ally.x, ally.y) <= 320 * 320) nearbyAllies += 1;
+      }
+      if (nearbyAllies > 0) {
+        // Active strafe while keeping support spacing (never stands frozen!)
+        const desired = dist < 175 ? -0.65 : dist > 270 ? 0.85 : 0;
+        const strafe = Math.sin(state.time * 3.0 + e.id) * 0.72;
+        const mv = normalize(toP.x * desired - toP.y * strafe, toP.y * desired + toP.x * strafe, -1, 0);
+        e.vx += (mv.x * 112 * speedMult - e.vx) * Math.min(1, dt * 6);
+        e.vy += (mv.y * 112 * speedMult - e.vy) * Math.min(1, dt * 6);
+      } else {
+        // Solo mode: march straight in to land a parryable Flagpole Jousting Thrust!
+        e.vx += (toP.x * 124 * speedMult - e.vx) * Math.min(1, dt * 6);
+        e.vy += (toP.y * 124 * speedMult - e.vy) * Math.min(1, dt * 6);
+      }
       if (e.attackCooldown <= 0) {
-        e.aiState = 'windup';
-        e.aiTimer = 0.62;
-        e.attackDirX = toP.x;
-        e.attackDirY = toP.y;
-        e.attackHitPlayer = false;
+        const canRally = nearbyAllies > 0 && dist > 135;
+        if (canRally || dist <= 220) {
+          e.tourAttackKind = canRally ? 'rally' : 'flag_poke';
+          e.aiState = 'windup';
+          e.aiTimer = (canRally ? 0.5 : 0.44) * (hard ? 0.86 : 1.0);
+          e.attackDirX = toP.x;
+          e.attackDirY = toP.y;
+          e.attackHitPlayer = false;
+          e.vx *= 0.25;
+          e.vy *= 0.25;
+        }
       }
     } else {
       const baseSpd = e.kind === 'tripod_railfan' ? 78 : e.kind === 'yukata_curler' ? 112 : 114;
@@ -490,16 +512,29 @@ export function updateHakoneEnemyAI(state, e, dt, events, h) {
         spawnBlackEgg(state, e.x, e.y, (tx - e.x) / flight, (ty - e.y) / flight, false);
         e.aiTimer = 0.2;
       } else if (e.kind === 'tour_guide') {
-        // Whistle rally nearby tourists!
-        for (let j = 0; j < state.enemies.length; j++) {
-          const ally = state.enemies[j];
-          if (!ally.alive || ally.id === e.id || ally.isBoss) continue;
-          if (distSq(e.x, e.y, ally.x, ally.y) <= 230 * 230) {
-            ally.ralliedTimer = 3.2;
+        if (e.tourAttackKind === 'flag_poke') {
+          // Solo / Close-range Flagpole Jousting Thrust (parryable!)
+          e.vx = e.attackDirX * 540;
+          e.vy = e.attackDirY * 540;
+          e.aiTimer = 0.26;
+          events.push({ type: 'weather_callout', x: e.x, y: e.y - 16, text: '🚩 导游旗突刺!!', color: '#FF2E63' });
+        } else {
+          // Whistle rally nearby tourists into an aggressive charge!
+          let rallied = 0;
+          for (let j = 0; j < state.enemies.length; j++) {
+            const ally = state.enemies[j];
+            if (!ally.alive || ally.id === e.id || ally.isBoss || ally.grabbed || ally.dying) continue;
+            if (distSq(e.x, e.y, ally.x, ally.y) <= 320 * 320) {
+              ally.ralliedTimer = 3.8;
+              ally.attackCooldown = Math.min(ally.attackCooldown || 0, 0.25);
+              rallied += 1;
+            }
           }
+          if (rallied > 0) {
+            events.push({ type: 'weather_callout', x: e.x, y: e.y - 16, text: `🚩 观光团集合冲锋 ×${rallied}!!`, color: '#FFD21E' });
+          }
+          e.aiTimer = 0.26;
         }
-        events.push({ type: 'weather_callout', x: e.x, y: e.y - 16, text: '🚩 观光团集合冲锋!!', color: '#FFD21E' });
-        e.aiTimer = 0.28;
       } else if (e.kind === 'yukata_curler') {
         const slipBoost = isInHakoneFootbath(state, e.x, e.y) || state.anomalyId === 'hydrangea_rain' ? 1.32 : 1.0;
         e.vx = e.attackDirX * 740 * slipBoost;
@@ -575,7 +610,14 @@ export function updateHakoneEnemyAI(state, e, dt, events, h) {
     e.aiTimer -= dt;
     if (e.aiTimer <= 0) {
       e.aiState = 'chase';
-      e.attackCooldown = e.kind === 'tour_guide' ? 4.8 : e.kind === 'onsen_monkey' ? 2.1 : 1.25;
+      e.attackCooldown =
+        e.kind === 'tour_guide'
+          ? e.tourAttackKind === 'flag_poke'
+            ? 1.35
+            : 2.6
+          : e.kind === 'onsen_monkey'
+          ? 2.0
+          : 1.25;
     }
   }
   return true;

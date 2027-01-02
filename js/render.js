@@ -3529,6 +3529,30 @@ function drawEnemyTelegraphs(ctx, state) {
         ctx.lineWidth = 4;
         ctx.strokeRect(0, -e.r, len, e.r * 2);
       }
+    } else if (e.kind === 'tour_guide') {
+      if (e.tourAttackKind === 'flag_poke') {
+        // Solo / close-range Flagpole Jousting Thrust corridor
+        const len = 160;
+        const angle = Math.atan2(e.attackDirY, e.attackDirX);
+        ctx.translate(e.x, e.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.2)';
+        ctx.fillRect(0, -14, len, 28);
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.44)';
+        ctx.fillRect(0, -14, len * progress, 28);
+        ctx.strokeStyle = progress > 0.7 ? COLORS.yellow : COLORS.magenta;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(0, -14, len, 28);
+      } else {
+        // Expanding golden whistle-rally ring!
+        ctx.strokeStyle = COLORS.yellow;
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 32 + progress * 140, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
     } else if (e.kind === 'door_rusher') {
       // Long crimson laser charge lane
       const len = def.dashSpeed * def.dashSec;
