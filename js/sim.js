@@ -104,7 +104,9 @@ function recordParryAttemptTiming(state) {
         bestDeltaMs = earlyMs;
       }
     } else if (e.aiState === 'attack') {
-      const lateMs = Math.round(Math.max(15, (0.28 - (e.aiTimer || 0)) * 600));
+      const lateMs = e.attackHitPlayer
+        ? Math.round(Math.max(45, (0.34 - (e.aiTimer || 0)) * 650))
+        : Math.round(Math.max(15, (0.28 - (e.aiTimer || 0)) * 600));
       if (Math.abs(lateMs) < bestAbs) {
         bestAbs = Math.abs(lateMs);
         bestDeltaMs = lateMs;
@@ -119,7 +121,7 @@ function recordParryAttemptTiming(state) {
       label:
         clamped < 0
           ? `偏早 ${Math.abs(clamped)}ms · 等红光闪起再按!`
-          : `偏晚 +${clamped}ms · 提早半拍按弹反!`,
+          : `偏晚 +${clamped}ms · 已吃招/慢半拍，需提前弹反!`,
       timer: 1.55,
       maxTimer: 1.55,
     };
@@ -2831,7 +2833,7 @@ function hasCloseGrabInterruptThreat(state) {
     const e = state.enemies[i];
     if (!e.alive || e.dying || e.grabbed) continue;
     const d = Math.hypot(p.x - e.x, p.y - e.y);
-    if (e.aiState === 'attack') {
+    if (e.aiState === 'attack' && !e.attackHitPlayer) {
       const threatExtra = e.kind === 'backpack_spinner' ? T.BACKPACK_SPINNER_SPIN_RADIUS : e.r;
       if (d <= 96 + threatExtra) return true;
     } else if (e.aiState === 'windup' && e.aiTimer <= 0.16 && d <= 104 + e.r) {
@@ -4961,7 +4963,14 @@ function checkParryAndEnemyHits(state, events) {
     slapOrParryBlackEggs(state, p.x, p.y, parryR + 24, p.aimX, p.aimY, events, getHakoneHelpers());
     for (let i = 0; i < state.enemies.length; i++) {
       const e = state.enemies[i];
-      if (!e.alive || e.grabbed || e.dying || e.aiState !== 'attack' || p.parryHitIds.has(e.id)) {
+      if (
+        !e.alive ||
+        e.grabbed ||
+        e.dying ||
+        e.aiState !== 'attack' ||
+        e.attackHitPlayer ||
+        p.parryHitIds.has(e.id)
+      ) {
         continue;
       }
       const atkR = e.kind === 'backpack_spinner' ? T.BACKPACK_SPINNER_SPIN_RADIUS - 6 : e.r;
@@ -5129,7 +5138,8 @@ function checkParryAndEnemyHits(state, events) {
       }
 
       if (!state.godMode) {
-        const minHp = state.stageType === 'train_car' ? 1 : 0;
+        const minHp =
+          state.stageType === 'train_car' || state.mode === 'tutorial' || state.mode === 'dojo' ? 1 : 0;
         const baseDmg = e.kind === 'linked_drunks' ? 2 : T.ENEMY_DAMAGE;
         const dmg = hasHardPact(state, 'double_dmg')
           ? e.kind === 'linked_drunks'
@@ -5138,6 +5148,7 @@ function checkParryAndEnemyHits(state, events) {
           : baseDmg;
         p.hp = Math.max(minHp, p.hp - dmg);
         state.damageTakenCount += 1;
+        recordNearestHurtCodex(state, e.x, e.y);
       }
       state.comboCount = 0;
       state.comboDecayTimer = 0;
