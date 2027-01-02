@@ -361,13 +361,26 @@ function loadArcadeRecords() {
   return { bestMainlineSec: null, bestCombo: 0, bestBillYen: 0, clears: 0, bestHardLevel: 0 };
 }
 
+let recordsCommittedForRun = false;
+
 function commitArcadeRecords(st) {
+  if (recordsCommittedForRun) return;
+  recordsCommittedForRun = true;
   st.newRecords = [];
   if (st.mode === 'sandbox' || st.mode === 'tutorial') return;
   const rec = st.records || loadArcadeRecords();
   const broken = [];
-  if (st.mode === 'mainline' && st.victory) {
-    rec.clears += 1;
+  if ((st.mode === 'mainline' || st.mode === 'boss_rush') && st.victory) {
+    if (st.mode === 'mainline') {
+      rec.clears = (rec.clears || 0) + 1;
+      if (rec.bestMainlineSec === null || st.runTimeSec < rec.bestMainlineSec) {
+        rec.bestMainlineSec = Number(st.runTimeSec.toFixed(1));
+        broken.push('最速通关');
+      }
+    } else {
+      rec.bossRushClears = (rec.bossRushClears || 0) + 1;
+      broken.push('Boss Rush 制霸');
+    }
     if (st.hardMode) {
       const dm = getDifficultyMeta(st.hardMode, st.hardPacts);
       if (dm.level > (rec.bestHardLevel || 0)) {
@@ -377,10 +390,6 @@ function commitArcadeRecords(st) {
       if (dm.pactCount >= HARD_PACTS.length && unlockSkin('god_ex_gloves')) {
         broken.push('解锁神罚EX皮肤');
       }
-    }
-    if (rec.bestMainlineSec === null || st.runTimeSec < rec.bestMainlineSec) {
-      rec.bestMainlineSec = Number(st.runTimeSec.toFixed(1));
-      broken.push('最速通关');
     }
   }
   if (st.maxCombo > rec.bestCombo && st.maxCombo >= 5) {
@@ -812,9 +821,10 @@ window.addEventListener('keydown', (e) => {
 
 function restartGame() {
   setPauseOpen(false);
-  resetState(state);
+  recordsCommittedForRun = false;
   state.records = loadArcadeRecords();
   state.newRecords = [];
+  resetState(state);
   resetVfx(vfx);
   input.resetBuffers();
   accumulator = 0;
@@ -840,15 +850,16 @@ function goToTitle() {
 
 function launchModeNow(mode) {
   setPauseOpen(false);
+  recordsCommittedForRun = false;
   if (mode !== 'sandbox') {
     debugEnabled = false;
     state.godMode = false;
   }
   state.titleDash = null;
   state.titleShatter = null;
-  startRun(state, mode);
   state.records = loadArcadeRecords();
   state.newRecords = [];
+  startRun(state, mode);
   resetVfx(vfx);
   input.resetBuffers();
   accumulator = 0;
@@ -1709,6 +1720,9 @@ function loop(nowMs) {
         (vfx.bossCutin && vfx.bossCutin.timer > 0)
       ) {
         if (state.screen === 'draft' || state.screen === 'result' || state.screen === 'tutorial_done') {
+          if (state.screen === 'result') {
+            commitArcadeRecords(state);
+          }
           input.resetBuffers();
           uiInputLockTimer = Math.max(uiInputLockTimer, 0.42);
           prevScreen = state.screen;

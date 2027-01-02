@@ -760,12 +760,12 @@ export function loadStation(state, stationIdx) {
     spawnVendingMachine(state, st.code === 'ST-04W' ? 680 : 250, 495, true);
   }
 
-  // v1.4 ST-01 Hakone Westbound Unlock Gate (only appears after clearing mainline >= 1 time!)
+  // v1.4 ST-01 Hakone Westbound Unlock Gate (appears after clearing mainline or Boss Rush >= 1 time!)
   if (
     state.mode === 'mainline' &&
     stationIdx === 0 &&
     state.records &&
-    (state.records.clears || 0) >= 1
+    ((state.records.clears || 0) >= 1 || (state.records.bossRushClears || 0) >= 1)
   ) {
     state.hakoneGate = {
       id: state.nextId++,
