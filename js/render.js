@@ -6835,11 +6835,10 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   ctx.scale(faceX, 1);
 
   // Dynamic fluttering coat tail / rain cape / tuxedo tails / haori hem / crimson dress cape!
+  // (Keep bespoke skin colors 100% intact during 200% Color Clash — only energize the outline!)
   const coatFlap = Math.sin(time * 16 + stridePhase) * (3 + speedRatio * 4.5);
   const tailFill = hurt
     ? COLORS.magenta
-    : colorRush
-    ? '#121D3A'
     : isUmbrellaSkin
     ? '#0F4D6E'
     : isNightKingSkin
@@ -6848,6 +6847,8 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
     ? '#96222E'
     : isGodExSkin
     ? '#B8163C'
+    : colorRush
+    ? '#121D3A'
     : nightMode
     ? '#F2EFE6'
     : '#111319';
@@ -6931,9 +6932,9 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
       33,
       23,
       28,
-      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#0E425E',
-      hurt ? null : '#1B688C',
-      '#00D1FF'
+      hurt ? COLORS.magenta : '#0E425E',
+      hurt ? null : colorRush ? '#29A8D6' : '#1B688C',
+      colorRush ? COLORS.yellow : '#00D1FF'
     );
     // Double-layered rain-cape shoulder mantle
     ctx.fillStyle = '#092B3E';
@@ -6970,9 +6971,9 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
       32,
       20,
       27,
-      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#FAF8F2',
-      hurt ? null : '#E4E0D4',
-      '#090A0D'
+      hurt ? COLORS.magenta : '#FAF8F2',
+      hurt ? null : colorRush ? '#FFF4C2' : '#E4E0D4',
+      colorRush ? COLORS.yellow : '#090A0D'
     );
     // Jet-black inner V-shirt + dazzling gold shawl lapels
     ctx.fillStyle = '#0B0E14';
@@ -7017,8 +7018,8 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
     ctx.stroke();
   } else if (isOnsenSkin) {
     // 3. 秘汤 · 温泉羽织: Vermilion-Crimson Traditional Haori Kimono + White Cross-Collar + Gold Obi + Wave Hem!
-    ctx.fillStyle = hurt ? COLORS.magenta : colorRush ? '#10214A' : '#9E2330';
-    ctx.strokeStyle = '#090A0D';
+    ctx.fillStyle = hurt ? COLORS.magenta : '#9E2330';
+    ctx.strokeStyle = colorRush ? COLORS.yellow : '#090A0D';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(-16, -13);
@@ -7064,9 +7065,9 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
       33,
       20,
       28,
-      hurt ? COLORS.magenta : colorRush ? '#10214A' : '#0A0A10',
-      hurt ? null : '#22121A',
-      COLORS.yellow
+      hurt ? COLORS.magenta : '#0A0A10',
+      hurt ? null : colorRush ? '#4A1628' : '#22121A',
+      colorRush ? COLORS.magenta : COLORS.yellow
     );
     // Diagonal Crimson-Gold Ceremonial Sash across chest
     ctx.strokeStyle = COLORS.magenta;
@@ -7316,11 +7317,9 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
   const rx = aimX * rightFwd + perpX * spread;
   const ry = liftY + aimY * rightFwd * 0.72 + perpY * spread * 0.72;
 
-  // Bespoke sleeves connecting shoulders to cuffed pusher gloves!
+  // Bespoke sleeves connecting shoulders to cuffed pusher gloves (preserve skin color in Color Clash!)
   const sleeveFill = hurt
     ? COLORS.magenta
-    : colorRush
-    ? COLORS.cyan
     : isUmbrellaSkin
     ? '#0F4D6E'
     : isNightKingSkin
@@ -7329,6 +7328,8 @@ function drawStationAttendantStandee(ctx, p, time, state, vfx) {
     ? '#9E2330'
     : isGodExSkin
     ? '#161118'
+    : colorRush
+    ? COLORS.cyan
     : '#1C2029';
   ctx.strokeStyle = COLORS.black;
   ctx.lineWidth = isOnsenSkin ? 10 : 7.5;
