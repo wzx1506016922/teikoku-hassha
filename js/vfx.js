@@ -1033,7 +1033,7 @@ export function consumeSimEvents(vfx, events, audio, state) {
                 : ev.kind === 'boss_ekiden_captain'
                 ? '箱根驿传铁脚团长 · 强行塞进左门!!'
                 : ev.kind === 'boss_onsen_okami'
-                ? '大涌谷秘汤极道大女将 · 连人带桶塞入终电!!'
+                ? '大涌谷秘汤浮世绘番长 · 连人带澡盆塞入终电!!'
                 : '黄金周返乡巨汉 · 终电完封!!',
             timer: 1.25,
             duration: 1.25,
@@ -2207,7 +2207,7 @@ export function consumeSimEvents(vfx, events, audio, state) {
               : ev.kind === 'boss_ekiden_captain'
               ? '箱根驿传 · 铁脚团长 冲线击破!!'
               : ev.kind === 'boss_onsen_okami'
-              ? '大涌谷秘汤 · 极道大女将 破浪击破!!'
+              ? '大涌谷秘汤 · 浮世绘番长 破浪击破!!'
               : '暴走 · 黄金周返乡巨汉 击破!!',
           timer: 1.25,
           duration: 1.25,
@@ -2312,7 +2312,7 @@ export function updateVfx(vfx, rawDt, state = null) {
         title: e.isEkidenBoss
           ? '箱根驿传 · 铁脚团长'
           : e.isOkamiBoss
-          ? '大涌谷秘汤 · 极道大女将'
+          ? '大涌谷秘汤 · 浮世绘番长'
           : e.isUmbrellaBoss
           ? '暴雨 · 透明巨伞剑豪'
           : e.isChampagneBoss
@@ -2323,7 +2323,7 @@ export function updateVfx(vfx, rawDt, state = null) {
         sub: e.isEkidenBoss
           ? '箱根中 Boss // 山登り 5区 · 往路冲线'
           : e.isOkamiBoss
-          ? '箱根终极 Boss // 汤けむり大喷发 · 秘汤女帝'
+          ? '箱根终极 Boss // 浴巾纹身 · 极道开汤'
           : e.isUmbrellaBoss
           ? '中 Boss 1 // 透明巨伞居合'
           : e.isChampagneBoss

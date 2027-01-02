@@ -804,7 +804,7 @@ export function updateOkamiBossAI(state, boss, dt, events, h) {
     boss.aiState = 'chase';
     boss.attackCooldown = 0.28;
     state.bossPhase2BannerTimer = 2.8;
-    state.bossPhase2BannerText = '汤けむり大喷发!! 秘汤极道女帝模式!!';
+    state.bossPhase2BannerText = '甩掉羽织 · 浮世绘怒涛全开!! 秘汤番长暴走!!';
     events.push({ type: 'boss_phase2', bossKind: 'boss_onsen_okami', x: boss.x, y: boss.y });
   }
 

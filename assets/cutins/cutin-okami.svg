@@ -1,72 +1,90 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
   <defs>
-    <pattern id="hto" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <circle cx="2.5" cy="2.5" r="1.7" fill="#0B0E14" fill-opacity="0.26"/>
+    <pattern id="htb" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <circle cx="2.5" cy="2.5" r="1.7" fill="#0B0E14" fill-opacity="0.24"/>
     </pattern>
   </defs>
-  <!-- Owakudani Obsidian-Crimson Volcanic Ukiyo-e Burst Backdrop -->
-  <rect width="480" height="360" fill="#2A0B14"/>
-  <rect width="480" height="360" fill="url(#hto)"/>
+
+  <!-- Owakudani Volcanic Sunset Burst + Ukiyo-e Great Wave Backdrop -->
+  <rect width="480" height="360" fill="#1F0B10"/>
+  <rect width="480" height="360" fill="url(#htb)"/>
   <g fill="#C8372D" fill-opacity="0.55">
-    <polygon points="240,185 480,0 480,75"/>
-    <polygon points="240,185 480,155 480,235"/>
-    <polygon points="240,185 0,0 110,0"/>
-    <polygon points="240,185 0,210 0,310"/>
+    <polygon points="220,185 480,0 480,82"/>
+    <polygon points="220,185 480,152 480,235"/>
+    <polygon points="220,185 0,0 116,0"/>
+    <polygon points="220,185 0,210 0,318"/>
   </g>
-  <!-- Giant Burning Vermilion Moon behind Okami -->
-  <circle cx="244" cy="176" r="126" fill="#C8372D" stroke="#FFD21E" stroke-width="7"/>
+  <!-- Giant Burning Vermilion Sun -->
+  <circle cx="222" cy="176" r="126" fill="#C8372D" stroke="#FFD21E" stroke-width="7"/>
+  <!-- Stylized Hokusai Wave Crest sweeping behind shoulders -->
+  <path d="M-10,278 Q72,196 154,236 Q240,274 332,206 Q408,154 492,220 L492,365 L-10,365 Z" fill="#164A72" stroke="#0B0E14" stroke-width="6"/>
+  <path d="M-10,278 Q72,196 154,236 Q240,274 332,206 Q408,154 492,220" fill="none" stroke="#FAF8F2" stroke-width="10" stroke-linecap="round"/>
 
   <!-- Top-Left Banner -->
-  <g transform="translate(20, 18) rotate(-4)">
-    <rect x="0" y="0" width="224" height="44" fill="#0B0E14" stroke="#FFD21E" stroke-width="5"/>
-    <rect x="6" y="6" width="212" height="32" fill="#8B1E2D"/>
-    <text x="112" y="29" text-anchor="middle" fill="#FFD21E" font-family="sans-serif" font-weight="900" font-size="20">大涌谷 · 秘湯極道女将</text>
+  <g transform="translate(18, 16) rotate(-4)">
+    <rect x="0" y="0" width="236" height="44" fill="#0B0E14" stroke="#FFD21E" stroke-width="5"/>
+    <rect x="6" y="6" width="224" height="32" fill="#164A72"/>
+    <text x="118" y="29" text-anchor="middle" fill="#FFD21E" font-family="sans-serif" font-weight="900" font-size="19">大涌谷 · 秘湯浮世絵番長</text>
   </g>
 
-  <!-- Swirling Ukiyo-e Steam Clouds & Twin Floating Hinoki Cedar Tubs! -->
-  <g fill="#FAF4E6" opacity="0.28">
-    <circle cx="66" cy="240" r="64"/><circle cx="420" cy="228" r="68"/>
-  </g>
-  <g transform="translate(78, 152) rotate(-16)" stroke="#0B0E14" stroke-width="6">
-    <polygon points="-34,-26 34,-26 27,32 -27,32" fill="#C67D3B"/>
-    <line x1="-32" y1="0" x2="32" y2="0" stroke="#FFD21E" stroke-width="6"/>
-  </g>
-  <g transform="translate(408, 146) rotate(16)" stroke="#0B0E14" stroke-width="6">
-    <polygon points="-34,-26 34,-26 27,32 -27,32" fill="#C67D3B"/>
-    <line x1="-32" y1="0" x2="32" y2="0" stroke="#FFD21E" stroke-width="6"/>
-  </g>
-
-  <!-- Regal Kimono Shoulders + Wide Gold Obi Collar -->
-  <g transform="translate(244, 306)" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round">
-    <path d="M-168,84 L-114,-66 Q0,-92 114,-66 L168,84 Z" fill="#1C0E18"/>
-    <path d="M-66,-72 L0,24 L66,-72" fill="#FAF8F2"/>
-    <path d="M-84,-70 L-56,-70 L0,26 L-28,38 Z" fill="#FFD21E" stroke-width="5"/>
-    <path d="M84,-70 L56,-70 L0,26 L28,38 Z" fill="#FFD21E" stroke-width="5"/>
+  <!-- MASSIVE SHIRTLESS INVERTED-TRIANGLE BANCHO TORSO WITH FULL UKIYO-E TATTOOS!! -->
+  <g transform="translate(216, 304)" stroke="#0B0E14" stroke-width="7.5" stroke-linejoin="round">
+    <!-- Huge muscular shoulders & pecs -->
+    <path d="M-182,80 L-150,-64 Q-78,-94 0,-84 Q78,-94 150,-64 L182,80 Z" fill="#F0C9A4"/>
+    <!-- Left shoulder & chest INDIGO HOKUSAI WAVE TATTOO (入れ墨!) -->
+    <path d="M-148,-58 Q-92,-86 -20,-62 L-28,28 Q-88,44 -162,14 Z" fill="#154770" stroke-width="4.5"/>
+    <path d="M-132,-26 Q-96,-54 -56,-28 M-118,4 Q-82,-22 -42,4" fill="none" stroke="#FAF8F2" stroke-width="5" stroke-linecap="round"/>
+    <!-- Right shoulder & chest CRIMSON KOI & FLAME WAVE TATTOO! -->
+    <path d="M148,-58 Q92,-86 20,-62 L28,28 Q88,44 162,14 Z" fill="#154770" stroke-width="4.5"/>
+    <path d="M46,-46 Q92,-58 128,-12 Q104,16 58,4 Q86,-16 46,-46 Z" fill="#E63946" stroke="#0B0E14" stroke-width="3.5"/>
+    <path d="M56,-28 Q94,-40 120,-8" fill="none" stroke="#FFD21E" stroke-width="4" stroke-linecap="round"/>
+    <!-- Muscular pec center contour & abs hint -->
+    <line x1="0" y1="-64" x2="0" y2="28" stroke="#0B0E14" stroke-width="4.5"/>
+    <!-- Crisp PURE-WHITE RED-STRIPED WAIST BATH TOWEL peeking at bottom! -->
+    <path d="M-112,38 Q0,54 112,38 L120,76 L-120,76 Z" fill="#FAF8F2" stroke-width="6"/>
+    <path d="M-114,50 Q0,66 114,50" fill="none" stroke="#C8372D" stroke-width="8"/>
   </g>
 
-  <!-- Okami Head: Traditional Updo Bun + Twin Gold Kanzashi + Piercing Golden Eyes over Giant Folding Fan! -->
-  <g transform="translate(244, 174)" stroke="#0B0E14" stroke-width="7" stroke-linejoin="round">
-    <!-- Hair bun & giant golden kanzashi hairpins -->
-    <circle cx="0" cy="-98" r="32" fill="#0B0E14"/>
-    <line x1="-96" y1="-108" x2="96" y2="-84" stroke="#FFD21E" stroke-width="9"/>
-    <circle cx="-96" cy="-108" r="11" fill="#FF2E63"/>
-    <circle cx="96" cy="-84" r="11" fill="#FF2E63"/>
-    <!-- Angular face framed by jet-black hair -->
-    <path d="M-56,-74 L56,-74 L48,26 Q0,48 -48,26 Z" fill="#FAF0E1"/>
-    <path d="M-64,-72 Q-56,-116 0,-116 Q56,-116 64,-72 L46,-46 L0,-62 L-46,-46 Z" fill="#0B0E14"/>
-    <!-- Fierce narrow golden-amber eyes peering sharply over fan -->
-    <polygon points="-44,-36 -8,-24 -16,-10 -42,-16" fill="#0B0E14"/>
-    <circle cx="-24" cy="-22" r="6" fill="#FFD21E"/>
-    <polygon points="44,-36 8,-24 16,-10 42,-16" fill="#0B0E14"/>
-    <circle cx="24" cy="-22" r="6" fill="#FFD21E"/>
-    <!-- Giant Gold-and-Crimson Japanese Folding Fan covering lower face! -->
-    <path d="M-118,16 A130,130 0 0,1 118,16 L0,84 Z" fill="#FFD21E"/>
-    <path d="M-94,24 A104,104 0 0,1 94,24 L0,74 Z" fill="#C8372D" stroke-width="4.5"/>
-    <text x="0" y="42" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="#FFD21E" stroke="#0B0E14" stroke-width="3" paint-order="stroke">秘 湯</text>
+  <!-- FIERCE YAKUZA BANCHO HEAD + SWEPT-BACK POMPADOUR + SHADES + NEAT ONSEN TOWEL ON TOP!! -->
+  <g transform="translate(216, 166) rotate(-4)" stroke="#0B0E14" stroke-width="7.5" stroke-linejoin="round">
+    <!-- Thick muscular neck -->
+    <rect x="-32" y="34" width="64" height="36" fill="#E8BD95"/>
+    <!-- Strong square Baki/Trigger jawline -->
+    <polygon points="-58,-48 60,-50 56,42 4,66 -54,42" fill="#F0C9A4"/>
+    <!-- Warm bathhouse cheek flush -->
+    <ellipse cx="-32" cy="14" rx="12" ry="6" fill="#E63946" opacity="0.38" stroke="none"/>
+    <ellipse cx="34" cy="14" rx="12" ry="6" fill="#E63946" opacity="0.38" stroke="none"/>
+    <!-- Fierce swept-back Yakuza Regent/Bancho Hair -->
+    <path d="M-66,-24 C-78,-84 -24,-106 38,-102 C82,-98 84,-58 62,-26 L36,-44 L-36,-44 Z" fill="#0B0E14"/>
+    <path d="M-36,-76 Q14,-90 54,-66" fill="none" stroke="#5E7599" stroke-width="5" stroke-linecap="round"/>
+    <!-- Gold-rimmed Yakuza Shades with Blazing Amber Glint! -->
+    <polygon points="-54,-22 -6,-20 -10,12 -48,10" fill="#0B0E14" stroke="#FFD21E" stroke-width="4.5"/>
+    <polygon points="8,-20 56,-22 50,10 12,12" fill="#0B0E14" stroke="#FFD21E" stroke-width="4.5"/>
+    <line x1="-6" y1="-12" x2="8" y2="-12" stroke="#FFD21E" stroke-width="5"/>
+    <line x1="-40" y1="-14" x2="-24" y2="4" stroke="#FFD21E" stroke-width="4"/>
+    <line x1="22" y1="-14" x2="38" y2="4" stroke="#FFD21E" stroke-width="4"/>
+    <!-- Fierce Roaring Yakuza Grin -->
+    <path d="M-26,24 L30,22 L24,48 L-20,46 Z" fill="#FFFFFF" stroke-width="5"/>
+    <line x1="-22" y1="35" x2="26" y2="35" stroke-width="3.5"/>
+    <!-- HILARIOUSLY NEAT FOLDED WHITE ONSEN TOWEL BALANCED RIGHT ON TOP OF BANCHO'S HAIR!! -->
+    <g transform="translate(2, -104) rotate(5)">
+      <rect x="-42" y="-14" width="84" height="24" rx="6" fill="#FAF8F2" stroke-width="5.5"/>
+      <rect x="-40" y="-4" width="80" height="6" fill="#C8372D" stroke="none"/>
+    </g>
   </g>
 
-  <!-- Crisp SFX Top-Right -->
-  <g transform="translate(384, 72) rotate(7)">
-    <text x="0" y="0" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="32" fill="#FFD21E" stroke="#0B0E14" stroke-width="7" paint-order="stroke">開湯!!</text>
+  <!-- GIANT HINOKI CEDAR BATH TUB HOISTED ON RIGHT SHOULDER AS A WEAPON!! -->
+  <g transform="translate(396, 178) rotate(14)" stroke="#0B0E14" stroke-width="6.5" stroke-linejoin="round">
+    <polygon points="-58,-42 58,-42 46,48 -46,48" fill="#C67D3B"/>
+    <line x1="-54" y1="-12" x2="54" y2="-12" stroke="#FFD21E" stroke-width="9"/>
+    <line x1="-50" y1="22" x2="50" y2="22" stroke="#FFD21E" stroke-width="9"/>
+    <!-- Little splash foam shooting out of tub -->
+    <circle cx="-24" cy="-54" r="14" fill="#FAF8F2" stroke-width="4"/>
+    <circle cx="16" cy="-58" r="18" fill="#FAF8F2" stroke-width="4"/>
+  </g>
+
+  <!-- Crisp SFX -->
+  <g transform="translate(384, 64) rotate(7)">
+    <text x="0" y="0" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="31" fill="#FFD21E" stroke="#0B0E14" stroke-width="7" paint-order="stroke">極道開湯!!</text>
   </g>
 </svg>

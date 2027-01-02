@@ -1,46 +1,52 @@
-<svg width="480" height="260" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="260" viewBox="0 0 480 260">
   <!-- Volcanic Owakudani obsidian & crimson-gold sky -->
   <rect width="480" height="260" fill="#1A0E12"/>
   <polygon points="0,0 480,0 480,150 0,210" fill="#47131F"/>
-  <!-- Giant burning vermilion moon behind boss -->
+  <!-- Giant burning vermilion moon behind Bancho -->
   <circle cx="240" cy="112" r="98" fill="#C8372D" stroke="#FFD21E" stroke-width="5"/>
 
-  <!-- Swirling volcanic mist clouds -->
-  <g fill="#F3E9D6" opacity="0.22">
+  <!-- Swirling volcanic hot-spring steam clouds -->
+  <g fill="#F3E9D6" opacity="0.24">
     <circle cx="62" cy="146" r="56"/><circle cx="128" cy="176" r="46"/>
     <circle cx="416" cy="142" r="58"/><circle cx="352" cy="174" r="48"/>
   </g>
 
-  <!-- Floating twin Hinoki wooden buckets suspended in mist -->
-  <g transform="translate(88, 92) rotate(-14)" stroke="#090A0D" stroke-width="4.5">
-    <polygon points="-28,-22 28,-22 22,26 -22,26" fill="#D9A76A"/>
-    <line x1="-26" y1="0" x2="26" y2="0" stroke="#FFD21E" stroke-width="4"/>
-  </g>
-  <g transform="translate(392, 92) rotate(14)" stroke="#090A0D" stroke-width="4.5">
-    <polygon points="-28,-22 28,-22 22,26 -22,26" fill="#D9A76A"/>
-    <line x1="-26" y1="0" x2="26" y2="0" stroke="#FFD21E" stroke-width="4"/>
+  <!-- CLASSIC YAKUZA BACK-VIEW OVER-THE-SHOULDER REVEAL: Full Back Ukiyo-e Wave & Koi Tattoo + White Waist Towel!! -->
+  <g transform="translate(240, 128)" stroke="#090A0D" stroke-width="5" stroke-linejoin="round">
+    <!-- Massive broad shirtless back -->
+    <path d="M-108,118 L-94,-16 Q0,-42 94,-16 L108,118 Z" fill="#EFC6A0"/>
+    <!-- Full-back Ukiyo-e Hokusai Indigo Wave Tattoo! -->
+    <path d="M-86,-8 Q0,-34 86,-8 L78,76 Q0,92 -78,76 Z" fill="#164A72" stroke-width="3.5"/>
+    <!-- Stylized white foam crests across upper back -->
+    <path d="M-74,14 Q-36,-14 0,10 Q38,-14 74,14" fill="none" stroke="#FAF8F2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-64,46 Q-24,24 14,48 Q46,28 66,46" fill="none" stroke="#FAF8F2" stroke-width="4" stroke-linecap="round"/>
+    <!-- Bold soaring Vermilion Koi Fish swimming up the center spine! -->
+    <path d="M-16,66 Q-32,26 4,-10 Q32,12 16,58 L30,72 L2,62 L-24,74 Z" fill="#E63946" stroke="#090A0D" stroke-width="3.5"/>
+    <path d="M-4,44 Q4,18 10,4" fill="none" stroke="#FFD21E" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Pure-white red-striped waist bath towel wrapped tightly around lower back! -->
+    <rect x="-86" y="76" width="172" height="44" fill="#FAF8F2" stroke-width="4.5"/>
+    <rect x="-84" y="88" width="168" height="9" fill="#C8372D" stroke="none"/>
+
+    <!-- Fierce Head Glancing Back Over Left Shoulder + Dark Gold Shades + Tiny Folded White Towel on Top! -->
+    <g transform="translate(8, -56)">
+      <path d="M-34,-28 L32,-28 L28,22 L-4,34 L-32,18 Z" fill="#EFC6A0"/>
+      <!-- Swept-back Bancho hair -->
+      <path d="M-38,-12 C-44,-46 -12,-58 26,-52 C48,-48 46,-22 32,-12 L10,-22 L-22,-20 Z" fill="#0B0E14"/>
+      <!-- Glancing gold-rimmed shades -->
+      <polygon points="-28,-8 4,-10 2,6 -24,6" fill="#0B0E14" stroke="#FFD21E" stroke-width="3"/>
+      <line x1="-18" y1="-4" x2="-8" y2="3" stroke="#FFD21E" stroke-width="2.5"/>
+      <!-- Smug tough grin -->
+      <path d="M-16,16 Q-4,22 8,14" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Folded white red-stripe onsen towel balanced on head -->
+      <rect x="-24" y="-60" width="48" height="14" rx="4" fill="#FAF8F2" stroke-width="3.5"/>
+      <rect x="-22" y="-54" width="44" height="4" fill="#C8372D" stroke="none"/>
+    </g>
   </g>
 
-  <!-- Matriarch Boss silhouette + ornate golden kanzashi hairpin + sharp eyes over folding fan! -->
-  <g transform="translate(240, 128)" stroke="#090A0D" stroke-width="5" stroke-linejoin="round">
-    <!-- Layered kimono shoulders -->
-    <path d="M-104,124 L-76,22 Q0,0 76,22 L104,124 Z" fill="#1D121A"/>
-    <path d="M-42,14 L0,62 L42,14" fill="none" stroke="#FFD21E" stroke-width="6"/>
-    <!-- Traditional up-do hair bun + twin golden kanzashi hairpins -->
-    <circle cx="0" cy="-76" r="24" fill="#0D0A0F"/>
-    <line x1="-68" y1="-84" x2="68" y2="-66" stroke="#FFD21E" stroke-width="6"/>
-    <circle cx="-68" cy="-84" r="7" fill="#FF2E63"/>
-    <circle cx="68" cy="-66" r="7" fill="#FF2E63"/>
-    <!-- Face framed by dark hair -->
-    <path d="M-38,-56 L38,-56 L34,12 Q0,26 -34,12 Z" fill="#F4DFC8"/>
-    <!-- Razor-sharp glowing amber-crimson eyes peering over fan! -->
-    <polygon points="-30,-30 -6,-22 -12,-14 -28,-18" fill="#090A0D"/>
-    <circle cx="-18" cy="-22" r="4" fill="#FFD21E"/>
-    <polygon points="30,-30 6,-22 12,-14 28,-18" fill="#090A0D"/>
-    <circle cx="18" cy="-22" r="4" fill="#FFD21E"/>
-    <!-- Giant gold-and-crimson Japanese folding fan covering lower face -->
-    <path d="M-84,8 A92,92 0 0,1 84,8 L0,54 Z" fill="#FFD21E"/>
-    <path d="M-66,14 A74,74 0 0,1 66,14 L0,48 Z" fill="#C8372D" stroke-width="3"/>
-    <text x="0" y="24" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#FFD21E" stroke="none">秘 湯</text>
+  <!-- Giant Cedar Tub resting beside Bancho + Menacing Manga SFX! -->
+  <g transform="translate(76, 152) rotate(-10)" stroke="#090A0D" stroke-width="4.5">
+    <polygon points="-32,-22 32,-22 26,28 -26,28" fill="#C67D3B"/>
+    <line x1="-30" y1="0" x2="30" y2="0" stroke="#FFD21E" stroke-width="5"/>
   </g>
+  <text x="394" y="64" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="#FFD21E" stroke="#090A0D" stroke-width="6" paint-order="stroke">ゴゴゴッ!!</text>
 </svg>

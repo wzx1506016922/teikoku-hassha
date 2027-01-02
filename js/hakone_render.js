@@ -912,60 +912,144 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   }
 
   if (e.isOkamiBoss) {
-    // FINALE BOSS: HAKONE ONSEN OKAMI (Regal Ukiyo-e × Trigger Paper Standee!)
+    // FINALE BOSS: 大涌谷秘汤 · 浮世绘番长 (Yakuza Bathhouse Boss: Phase 1 Open Haori -> Phase 2 Full Shirtless Ukiyo-e Wave & Koi Tattoo + White Waist Bath Towel!)
     const p2 = e.bossPhase === 2;
-    drawStridingFeet(ctx, time, e.id, '#C8372D', true);
-    // Flowing flared kimono + wide hanging furisode sleeves!
-    ctx.fillStyle = flash ? '#FFFFFF' : p2 ? '#123A5C' : '#8B1E2D';
+    drawStridingFeet(ctx, time, e.id, '#B8743B', true);
+
+    // Muscular bare calves above wooden geta
+    ctx.fillStyle = flash ? '#FFFFFF' : '#EFC6A0';
     ctx.strokeStyle = '#0B0E14';
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(-14, -18, 10, 14);
+    ctx.strokeRect(-14, -18, 10, 14);
+    ctx.fillRect(4, -18, 10, 14);
+    ctx.strokeRect(4, -18, 10, 14);
+
+    // Iconic Pure-White Red-Trimmed Waist Bath Towel wrapped tightly around hips!
+    ctx.fillStyle = flash ? '#FFFFFF' : '#FAF8F2';
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(-30, -4);
-    ctx.lineTo(-22, -66);
-    ctx.lineTo(22, -66);
-    ctx.lineTo(30, -4);
+    ctx.moveTo(-25, -14);
+    ctx.lineTo(-22, -39);
+    ctx.lineTo(22, -39);
+    ctx.lineTo(25, -14);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Crisp white inner kimono collar & wide gold obi!
+    // Crimson towel stripe & side knot
+    ctx.fillStyle = '#C8372D';
+    ctx.fillRect(-23, -24, 46, 5.5);
     ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(dir * 16 - 5, -36, 10, 13);
+    ctx.strokeRect(dir * 16 - 5, -36, 10, 13);
+
+    // Broad Inverted-Triangle Muscular Bancho Upper Torso!
+    ctx.fillStyle = flash ? '#FFFFFF' : '#F0C9A4';
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 3.4;
     ctx.beginPath();
-    ctx.moveTo(-12, -66);
-    ctx.lineTo(0, -46);
-    ctx.lineTo(12, -66);
+    ctx.moveTo(-22, -39);
+    ctx.lineTo(-32, -74);
+    ctx.lineTo(32, -74);
+    ctx.lineTo(22, -39);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(-23, -40, 46, 13);
-    ctx.strokeRect(-23, -40, 46, 13);
-    if (p2) {
-      ctx.strokeStyle = '#FAF8F2';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.arc(-8, -18, 11, Math.PI, 0);
-      ctx.arc(11, -16, 9, Math.PI, 0);
-      ctx.stroke();
-    }
-    // Traditional Updo Bun + Giant Gold Kanzashi Hairpin!
-    ctx.fillStyle = '#0B0E14';
-    ctx.beginPath();
-    ctx.arc(0, -96, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = COLORS.yellow;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(-22, -100);
-    ctx.lineTo(22, -92);
     ctx.stroke();
-    drawTriggerHead(ctx, -80, 15.5, dir, '#0B0E14', '#F5F0E2', true, COLORS.yellow);
-    // Massive Lacquered Cedar Bath Tub Weapon held in front!
+
+    // UKIYO-E FULL CHEST/SHOULDER TATTOOS (Indigo Hokusai Waves + Vermilion Koi!)
+    if (!flash) {
+      ctx.fillStyle = '#164A72';
+      if (p2) {
+        // Phase 2: HAORI SHED! Full chest & massive shoulders blazing with Ukiyo-e tattoos!
+        ctx.beginPath();
+        ctx.moveTo(-29, -71);
+        ctx.lineTo(-4, -71);
+        ctx.lineTo(-4, -43);
+        ctx.lineTo(-20, -43);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(29, -71);
+        ctx.lineTo(4, -71);
+        ctx.lineTo(4, -43);
+        ctx.lineTo(20, -43);
+        ctx.closePath();
+        ctx.fill();
+        // White wave crest lines & glowing crimson koi across chest!
+        ctx.strokeStyle = '#FAF8F2';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(-16, -58, 7, Math.PI, 0);
+        ctx.arc(16, -58, 7, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#E63946';
+        ctx.beginPath();
+        ctx.ellipse(dir * 14, -55, 7.5, 4.5, dir * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        // Steaming hot-spring aura wisps rising off shoulders in P2!
+        ctx.strokeStyle = 'rgba(250, 248, 242, 0.8)';
+        ctx.lineWidth = 2.4;
+        const steamOff = Math.sin(time * 8) * 3;
+        ctx.beginPath();
+        ctx.moveTo(-26, -74);
+        ctx.quadraticCurveTo(-32 + steamOff, -86, -24, -96);
+        ctx.moveTo(26, -74);
+        ctx.quadraticCurveTo(32 - steamOff, -86, 24, -96);
+        ctx.stroke();
+      } else {
+        // Phase 1: Center-chest tattoo peeking out between half-open Vermilion Hotel Haori!
+        ctx.fillRect(-10, -68, 20, 24);
+        ctx.strokeStyle = '#FAF8F2';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, -56, 7, Math.PI, 0);
+        ctx.stroke();
+        // Half-open Vermilion Haori flung over shoulders (drops in Phase 2!)
+        ctx.fillStyle = '#8B1E2D';
+        ctx.strokeStyle = '#0B0E14';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-34, -74);
+        ctx.lineTo(-10, -74);
+        ctx.lineTo(-13, -36);
+        ctx.lineTo(-32, -32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(34, -74);
+        ctx.lineTo(10, -74);
+        ctx.lineTo(13, -36);
+        ctx.lineTo(32, -32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = COLORS.yellow;
+        ctx.fillRect(-13, -72, 4, 34);
+        ctx.fillRect(9, -72, 4, 34);
+      }
+    }
+
+    // Fierce Bancho Head (swept-back black regent hair + gold-rimmed shades!)
+    drawTriggerHead(ctx, -87, 15.5, dir, '#0B0E14', '#F0C9A4', true, COLORS.yellow);
+    // Hilariously neat folded white red-stripe onsen towel balanced on top of Bancho's hair!
+    ctx.fillStyle = '#FAF8F2';
+    ctx.strokeStyle = '#0B0E14';
+    ctx.lineWidth = 2.4;
+    ctx.fillRect(-13, -109, 26, 8);
+    ctx.strokeRect(-13, -109, 26, 8);
+    ctx.fillStyle = '#C8372D';
+    ctx.fillRect(-12, -106, 24, 2.8);
+
+    // Massive Gold-Banded Cedar Bath Tub Weapon hoisted in front!
     ctx.fillStyle = '#C67D3B';
     ctx.strokeStyle = '#0B0E14';
     ctx.lineWidth = 3.2;
-    ctx.fillRect(dir * 14, -52, 32, 24);
-    ctx.strokeRect(dir * 14, -52, 32, 24);
+    ctx.fillRect(dir * 16, -60, 34, 26);
+    ctx.strokeRect(dir * 16, -60, 34, 26);
     ctx.fillStyle = COLORS.yellow;
-    ctx.fillRect(dir * 14, -44, 32, 5);
+    ctx.fillRect(dir * 16, -51, 34, 5.5);
     ctx.restore();
     return true;
   }

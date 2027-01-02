@@ -373,10 +373,10 @@ export const COMIC_EPISODES = Object.freeze({
             shake: 0.9,
           },
           {
-            speaker: '秘汤大女将',
+            speaker: '浮世绘番长',
             voice: 'boss',
             art: 'okami_glint',
-            text: '想在我大涌谷秘汤撒野？连人带木桶一起煮熟了吧！',
+            text: '敢穿着制服闯进老子的露天秘汤？连人带澡盆一起煮熟了吧！',
             poly: [
               [314, 396],
               [932, 388],

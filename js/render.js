@@ -9677,8 +9677,8 @@ function drawBossHud(ctx, state) {
     );
   } else if (boss.isOkamiBoss) {
     ctx.fillText(
-      `箱根终极 Boss  秘汤旅馆 · 极道大女将  ${
-        boss.bossPhase === 2 ? '[ 二阶段：汤けむり海啸 · 右键破浪弹反! ]' : '[ 反踹温泉木桶破防! ]'
+      `箱根终极 Boss  大涌谷秘汤 · 浮世绘番长  ${
+        boss.bossPhase === 2 ? '[ 二阶段：脱衣怒涛海啸 · 右键破浪弹反! ]' : '[ 反踹桧木澡盆破防! ]'
       }`,
       bx,
       by - 6
@@ -11743,7 +11743,7 @@ function getNewspaperReport(state) {
   if (state.route === 'hakone' && state.mode === 'mainline') {
     return {
       headline: `箱根温泉观光号外！神秘白手套强行西行，带着一整车社畜公费泡汤准点抵达!!`,
-      sub: `破浪击退秘汤极道大女将 · 累计左门塞人 ${state.doorKoCount} 名 · 账单 ${billStr}${skinLabel}`,
+      sub: `破浪击退大涌谷浮世绘番长 · 累计左门塞人 ${state.doorKoCount} 名 · 账单 ${billStr}${skinLabel}`,
       quote: '「好小子，居然把一车加班狗反向拐去箱根泡温泉了……顺手给我带盒大涌谷黑鸡蛋回来!!」',
       artKind: 'hakone',
       styleTag: '箱根号外 · 秘汤温泉特刊',

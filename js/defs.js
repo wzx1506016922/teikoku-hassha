@@ -396,7 +396,7 @@ export const ENEMY_DEFS = Object.freeze({
   },
   boss_onsen_okami: {
     kind: 'boss_onsen_okami',
-    label: '箱根终极 Boss · 秘汤极道大女将',
+    label: '箱根终极 Boss · 浮世绘番长',
     isBoss: true,
     isOkamiBoss: true,
     hp: 118,
@@ -815,7 +815,7 @@ export const PERKS = Object.freeze([
     name: '秘汤回气雾',
     tag: '箱根特批',
     desc: '完美弹反释放热汤白雾：短暂减速周围 140px 敌人 1.6s，并使下一次绝闪伤害 +2！',
-    synergy: '当身绝闪流面对大女将与驿传团长的顶级对刀神卡！',
+    synergy: '当身绝闪流面对浮世绘番长与驿传团长的顶级对刀神卡！',
   },
 ]);
 
@@ -1097,7 +1097,7 @@ export const HAKONE_STATIONS = Object.freeze([
     hasBoilingRim: true,
     isBossStation: true,
     name: '西行终站 · 大涌谷秘汤露天终电',
-    subtitle: '箱根终极 Boss《秘汤旅馆 · 极道大女将》— 反踹桧木温泉桶破防，迎浪尖右键破浪弹反秘汤海啸!!',
+    subtitle: '箱根终极 Boss《大涌谷秘汤 · 浮世绘番长》— 反踹桧木澡盆破防，迎浪尖右键破浪弹反秘汤海啸!!',
     props: [
       { kind: 'crate', x: 455, y: 235 },
       { kind: 'crate', x: 455, y: 465 },
@@ -1173,7 +1173,7 @@ export const BOSS_RUSH_ROUNDS = Object.freeze([
     branch: 'hakone',
     doorSide: -1,
     hasBoilingRim: true,
-    name: '连战 6/6 · 大涌谷秘汤 · 极道大女将',
+    name: '连战 6/6 · 大涌谷秘汤 · 浮世绘番长',
     subtitle: 'Boss Rush 最终决战（往左塞门!）：反踹温泉木桶，破浪弹反秘汤海啸!!',
     isBossStation: true,
     props: [{ kind: 'crate', x: 460, y: 245 }, { kind: 'crate', x: 460, y: 460 }, { kind: 'hot_drink', x: 645, y: 350 }],
@@ -1236,7 +1236,7 @@ export const PLAYER_SKINS = Object.freeze([
   {
     id: 'onsen_haori',
     name: '秘汤 · 温泉羽织',
-    unlockHint: '高难模式击败「秘汤极道大女将」解锁',
+    unlockHint: '高难模式击败「大涌谷秘汤 · 浮世绘番长」解锁',
     jacket: '#7A1A26',
     tie: '#F7E7CE',
     hatBand: '#FFD21E',
@@ -1424,7 +1424,7 @@ export function evaluateAchievements(state) {
     badges.push({
       id: 'hakone_clear',
       title: '公费泡汤 · 箱根制霸',
-      desc: '砸开平冢左栏改道西行箱根登山线，破浪击退秘汤极道大女将！',
+      desc: '砸开平冢左栏改道西行箱根登山线，破浪击退大涌谷秘汤浮世绘番长！',
       color: '#FF7A00',
     });
   }
