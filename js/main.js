@@ -1,5 +1,14 @@
 import { T } from './tuning.js';
-import { CROSS_SYNERGIES, HARD_PACTS, HARD_PACT_BY_ID, PERK_BY_ID, PLAYER_SKINS, getDifficultyMeta } from './defs.js';
+import {
+  BADGE_BY_ID,
+  CROSS_SYNERGIES,
+  DEFAULT_SETTINGS,
+  HARD_PACTS,
+  HARD_PACT_BY_ID,
+  PERK_BY_ID,
+  PLAYER_SKINS,
+  getDifficultyMeta,
+} from './defs.js';
 import {
   applyPerkChoice,
   createInitialState,
@@ -7,6 +16,7 @@ import {
   loadStation,
   rerollDraft,
   resetState,
+  setupDojoPreset,
   spawnCrate,
   spawnEnemy,
   spawnExtinguisher,
@@ -20,6 +30,7 @@ import { createInput } from './input.js';
 import { stepSim } from './sim.js';
 import { createVfx, resetVfx, consumeSimEvents, updateVfx, triggerStageTransition } from './vfx.js';
 import { getUiHitboxes, renderFrame } from './render.js';
+import { createMetaUi, evaluateBadgeUnlocks } from './meta_ui.js';
 import {
   COMIC_SHELF_ORDER,
   advanceComic,
@@ -37,6 +48,7 @@ const ctx = canvas.getContext('2d');
 const stageShell = document.querySelector('.stage-shell');
 const canvasFrame = document.querySelector('.canvas-frame');
 const devlogToggle = document.getElementById('devlog-toggle');
+const settingsToggle = document.getElementById('settings-toggle');
 const devlogDrawer = document.getElementById('devlog-drawer');
 const devlogClose = document.getElementById('devlog-close');
 const pauseOverlay = document.getElementById('pause-overlay');
@@ -103,10 +115,41 @@ function loadV14Meta() {
       if (typeof parsed.equippedSkin === 'string' && state.unlockedSkins.has(parsed.equippedSkin)) {
         state.equippedSkin = parsed.equippedSkin;
       }
+      if (Array.isArray(parsed.unlockedBadges)) {
+        state.unlockedBadges = new Set(['none', ...parsed.unlockedBadges]);
+      }
+      if (typeof parsed.equippedBadge === 'string' && state.unlockedBadges.has(parsed.equippedBadge)) {
+        state.equippedBadge = parsed.equippedBadge;
+      }
+      if (parsed.settings && typeof parsed.settings === 'object') {
+        state.settings = {
+          shakeScale:
+            typeof parsed.settings.shakeScale === 'number'
+              ? parsed.settings.shakeScale
+              : DEFAULT_SETTINGS.shakeScale,
+          cleanVfx: Boolean(parsed.settings.cleanVfx),
+          showTimingBar: Boolean(parsed.settings.showTimingBar),
+          keybinds: {
+            ...DEFAULT_SETTINGS.keybinds,
+            ...(parsed.settings.keybinds || {}),
+          },
+        };
+      }
+      if (parsed.codex && typeof parsed.codex === 'object') {
+        state.codex = {
+          seen: parsed.codex.seen || {},
+          ko: parsed.codex.ko || {},
+          hurtBy: parsed.codex.hurtBy || {},
+          synergies: Array.isArray(parsed.codex.synergies) ? parsed.codex.synergies : [],
+          totalDoorKOs: Number(parsed.codex.totalDoorKOs) || 0,
+          clearedRoutes: Array.isArray(parsed.codex.clearedRoutes) ? parsed.codex.clearedRoutes : [],
+        };
+      }
     }
   } catch {
     // ignore storage errors
   }
+  input.setKeybinds(state.settings.keybinds);
 }
 
 function saveV14Meta() {
@@ -117,11 +160,33 @@ function saveV14Meta() {
         comicSeen: Array.from(state.comicSeen || []),
         unlockedSkins: Array.from(state.unlockedSkins || ['default']),
         equippedSkin: state.equippedSkin || 'default',
+        unlockedBadges: Array.from(state.unlockedBadges || ['none']),
+        equippedBadge: state.equippedBadge || 'none',
+        settings: state.settings || DEFAULT_SETTINGS,
+        codex: state.codex || {},
       })
     );
   } catch {
     // ignore storage errors
   }
+}
+
+const metaUi = createMetaUi({
+  state,
+  input,
+  audio,
+  onSaveMeta: saveV14Meta,
+  onSettingsChanged: () => {
+    input.setKeybinds(state.settings.keybinds);
+  },
+});
+
+if (settingsToggle) {
+  settingsToggle.addEventListener('click', () => {
+    audio.unlock();
+    if (metaUi.isOpen()) metaUi.closeAll();
+    else metaUi.openSettings();
+  });
 }
 
 function unlockSkin(skinId) {
@@ -367,21 +432,43 @@ function commitArcadeRecords(st) {
   if (recordsCommittedForRun) return;
   recordsCommittedForRun = true;
   st.newRecords = [];
-  if (st.mode === 'sandbox' || st.mode === 'tutorial') return;
+  if (st.mode === 'sandbox' || st.mode === 'tutorial' || st.mode === 'dojo') return;
   const rec = st.records || loadArcadeRecords();
   const broken = [];
+  if (st.codex) {
+    for (let i = 0; i < CROSS_SYNERGIES.length; i++) {
+      const syn = CROSS_SYNERGIES[i];
+      if (
+        Array.isArray(syn.requires) &&
+        syn.requires.every((pid) => st.perks && st.perks.has(pid)) &&
+        !st.codex.synergies.includes(syn.id)
+      ) {
+        st.codex.synergies.push(syn.id);
+      }
+    }
+  }
   if ((st.mode === 'mainline' || st.mode === 'boss_rush') && st.victory) {
     if (st.mode === 'mainline') {
       rec.clears = (rec.clears || 0) + 1;
+      if (st.codex && !st.codex.clearedRoutes.includes(st.route)) {
+        st.codex.clearedRoutes.push(st.route);
+      }
       if (rec.bestMainlineSec === null || st.runTimeSec < rec.bestMainlineSec) {
         rec.bestMainlineSec = Number(st.runTimeSec.toFixed(1));
         broken.push('最速通关');
       }
     } else {
       rec.bossRushClears = (rec.bossRushClears || 0) + 1;
+      if (st.codex && !st.codex.clearedRoutes.includes('boss_rush')) {
+        st.codex.clearedRoutes.push('boss_rush');
+      }
       broken.push('Boss Rush 制霸');
     }
     if (st.hardMode) {
+      rec.hardClears = (rec.hardClears || 0) + 1;
+      if (st.codex && !st.codex.clearedRoutes.includes('hard')) {
+        st.codex.clearedRoutes.push('hard');
+      }
       const dm = getDifficultyMeta(st.hardMode, st.hardPacts);
       if (dm.level > (rec.bestHardLevel || 0)) {
         rec.bestHardLevel = dm.level;
@@ -401,15 +488,22 @@ function commitArcadeRecords(st) {
     broken.push('最高账单');
   }
   st.records = rec;
+  const newBadges = evaluateBadgeUnlocks(st);
+  for (let i = 0; i < newBadges.length; i++) {
+    const b = BADGE_BY_ID[newBadges[i]];
+    if (b) broken.push(`解锁工牌:${b.name}`);
+  }
   st.newRecords = broken;
   try {
     localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(rec));
   } catch {
     // Ignore storage write failure
   }
+  saveV14Meta();
 }
 
 state.records = loadArcadeRecords();
+evaluateBadgeUnlocks(state);
 state.newRecords = [];
 let lastTimeMs = performance.now();
 let fpsSmooth = 60;
@@ -773,7 +867,13 @@ if (devlogClose) {
   });
 }
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyN' && !e.repeat) {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (metaUi.isOpen()) return;
+  if (e.code === 'KeyO' && !e.repeat) {
+    e.preventDefault();
+    audio.unlock();
+    metaUi.openSettings();
+  } else if (e.code === 'KeyN' && !e.repeat) {
     e.preventDefault();
     audio.unlock();
     setDevlogOpen(!devlogOpen);
@@ -1167,17 +1267,19 @@ function updateTitlePlayableHero(rawDt) {
           setDifficultyOpen(true);
           return;
         }
+        if (boxes[i].id === 'open_wardrobe') {
+          audio.playDraftPick();
+          metaUi.openWardrobe();
+          return;
+        }
+        if (boxes[i].id === 'open_codex') {
+          audio.playDraftPick();
+          metaUi.openCodex();
+          return;
+        }
         if (boxes[i].id === 'open_comic_replay') {
           const epId = COMIC_SHELF_ORDER[0];
           openComic(epId, null, { fromShelf: true });
-          return;
-        }
-        if (boxes[i].id === 'cycle_skin') {
-          const owned = PLAYER_SKINS.map((s) => s.id).filter((id) => state.unlockedSkins.has(id));
-          const curIdx = owned.indexOf(state.equippedSkin);
-          state.equippedSkin = owned[(curIdx + 1) % owned.length] || 'default';
-          saveV14Meta();
-          audio.playDraftPick();
           return;
         }
         const mode =
@@ -1189,6 +1291,8 @@ function updateTitlePlayableHero(rawDt) {
             ? 'boss_rush'
             : boxes[i].id === 'start_tutorial'
             ? 'tutorial'
+            : boxes[i].id === 'start_dojo'
+            ? 'dojo'
             : 'sandbox';
         triggerTitlePortalSmash(mode, boxes[i]);
         return;
@@ -1221,18 +1325,20 @@ function handleMenuAndDraftInput() {
             setDifficultyOpen(true);
             return true;
           }
+          if (boxes[j].id === 'open_wardrobe') {
+            audio.playDraftPick();
+            metaUi.openWardrobe();
+            return true;
+          }
+          if (boxes[j].id === 'open_codex') {
+            audio.playDraftPick();
+            metaUi.openCodex();
+            return true;
+          }
           if (boxes[j].id === 'open_comic_replay') {
             audio.playDraftPick();
             const epId = COMIC_SHELF_ORDER[0];
             openComic(epId, null, { fromShelf: true });
-            return true;
-          }
-          if (boxes[j].id === 'cycle_skin') {
-            audio.playDraftPick();
-            const owned = PLAYER_SKINS.map((s) => s.id).filter((id) => state.unlockedSkins.has(id));
-            const curIdx = owned.indexOf(state.equippedSkin);
-            state.equippedSkin = owned[(curIdx + 1) % owned.length] || 'default';
-            saveV14Meta();
             return true;
           }
           const mode =
@@ -1244,6 +1350,8 @@ function handleMenuAndDraftInput() {
               ? 'boss_rush'
               : boxes[j].id === 'start_tutorial'
               ? 'tutorial'
+              : boxes[j].id === 'start_dojo'
+              ? 'dojo'
               : 'sandbox';
           triggerTitlePortalSmash(mode, boxes[j]);
           return true;
@@ -1381,6 +1489,9 @@ function handleMenuAndDraftInput() {
           if (boxes[j].id === 'save_png') {
             audio.playDraftPick();
             downloadNewspaperPng();
+          } else if (boxes[j].id === 'open_breakdown') {
+            audio.playDraftPick();
+            metaUi.openBreakdown();
           } else if (boxes[j].id === 'retry_run') {
             restartGame();
           } else if (boxes[j].id === 'back_title') {
@@ -1400,6 +1511,26 @@ function handleMenuAndDraftInput() {
     return true;
   }
 
+  if (state.screen === 'playing' && state.mode === 'dojo' && clicks.length > 0) {
+    const hasBossInDojo = state.enemies.some((e) => e.alive && e.isBoss);
+    const barTop = hasBossInDojo ? T.WORLD_H - 122 : T.WORLD_H - 64;
+    for (let i = 0; i < clicks.length; i++) {
+      const c = clicks[i];
+      if (c.y >= barTop + 20 && c.y <= barTop + 48) {
+        for (let idx = 0; idx < 5; idx++) {
+          const px = 26 + idx * 109;
+          if (c.x >= px && c.x <= px + 104) {
+            audio.playDraftPick();
+            setupDojoPreset(state, idx);
+            resetVfx(vfx);
+            input.resetBuffers();
+            return true;
+          }
+        }
+      }
+    }
+  }
+
   return false;
 }
 
@@ -1412,6 +1543,20 @@ function handleDebugActions() {
       return;
     } else if (act === 'toggle_mute') {
       audio.toggleMute();
+    } else if (state.mode === 'dojo') {
+      const dojoMap = {
+        spawn_phone: 0,
+        spawn_rusher: 1,
+        spawn_crate: 2,
+        spawn_spinner: 3,
+        spawn_blocker: 4,
+      };
+      if (Object.prototype.hasOwnProperty.call(dojoMap, act)) {
+        audio.playDraftPick();
+        setupDojoPreset(state, dojoMap[act]);
+        resetVfx(vfx);
+        return;
+      }
     } else if (state.mode === 'sandbox') {
       if (act === 'toggle_debug') {
         debugEnabled = !debugEnabled;
@@ -1503,7 +1648,7 @@ function loop(nowMs) {
     fpsSmooth = fpsSmooth * 0.9 + instFps * 0.1;
   }
 
-  if (devlogOpen || pauseOpen || difficultyOpen) {
+  if (devlogOpen || pauseOpen || difficultyOpen || metaUi.isOpen()) {
     // Discard buffered combat inputs while developer notes, pause or difficulty protocol overlay is open
     input.consumeUiEvents();
     input.consumeDebugActions();

@@ -1,6 +1,8 @@
 import { T } from './tuning.js';
 import {
   BOSS_RUSH_ROUNDS,
+  DEFAULT_SETTINGS,
+  DOJO_PRESETS,
   ENEMY_DEFS,
   HAKONE_ANOMALIES,
   PERKS,
@@ -12,6 +14,32 @@ import {
   getActiveStation,
   getRouteStationCount,
 } from './defs.js';
+
+export function createEmptyRunStats() {
+  return {
+    koByLight: 0,
+    koByHeavy: 0,
+    koByParry: 0,
+    koByGrab: 0,
+    koByProp: 0,
+    parryAttempts: 0,
+    parrySuccess: 0,
+    grabCount: 0,
+    stationStartTime: 0,
+    stationDurations: [],
+  };
+}
+
+export function createEmptyCodex() {
+  return {
+    seen: {},
+    ko: {},
+    hurtBy: {},
+    synergies: [],
+    totalDoorKOs: 0,
+    clearedRoutes: [],
+  };
+}
 
 export function getArenaRect(state) {
   if (state && state.stageType === 'train_car') {
@@ -174,6 +202,18 @@ export function createInitialState() {
     blitzBossSpawned: false,
     equippedSkin: 'default',
     unlockedSkins: new Set(['default']),
+    equippedBadge: 'none',
+    unlockedBadges: new Set(['none']),
+    settings: {
+      shakeScale: DEFAULT_SETTINGS.shakeScale,
+      cleanVfx: DEFAULT_SETTINGS.cleanVfx,
+      showTimingBar: DEFAULT_SETTINGS.showTimingBar,
+      keybinds: { ...DEFAULT_SETTINGS.keybinds },
+    },
+    codex: createEmptyCodex(),
+    runStats: createEmptyRunStats(),
+    dojo: null,
+    timingFeedback: null,
     pendingComicId: null,
     pendingComicNext: null,
     comicSeen: new Set(),
@@ -462,12 +502,26 @@ export function startRun(state, mode = 'mainline') {
   state.beerDeliveryTimer = 4.5;
   state.colorRushTimer = 0;
   state.tutorial = null;
+  state.dojo = null;
+  state.timingFeedback = null;
+  state.runStats = createEmptyRunStats();
 
   clearArenaEntities(state, false);
 
   if (mode === 'sandbox') {
     state.screen = 'playing';
     populateSandbox(state);
+  } else if (mode === 'dojo') {
+    state.screen = 'playing';
+    state.trainDwellMax = 999;
+    state.trainDwellTimer = 999;
+    state.dojo = {
+      presetIndex: 0,
+      respawnTimer: 0,
+      parryStreak: 0,
+      bestParryStreak: 0,
+    };
+    setupDojoPreset(state, 0);
   } else if (mode === 'tutorial') {
     state.screen = 'playing';
     state.tutorial = {
@@ -528,6 +582,73 @@ export function setupTutorialStep(state, step) {
     spawnEnemy(state, 'phone_walker', 585, 370);
     spawnEnemy(state, 'door_rusher', 640, 270);
     spawnCrate(state, 465, 435);
+  }
+}
+
+export function setupDojoPreset(state, presetIdx = 0) {
+  const idx = ((presetIdx % DOJO_PRESETS.length) + DOJO_PRESETS.length) % DOJO_PRESETS.length;
+  if (!state.dojo) {
+    state.dojo = { presetIndex: idx, respawnTimer: 0, parryStreak: 0, bestParryStreak: 0 };
+  }
+  state.dojo.presetIndex = idx;
+  state.dojo.respawnTimer = 0;
+  clearArenaEntities(state, false);
+  state.doorSide = 1;
+  state.trainDwellMax = 999;
+  state.trainDwellTimer = 999;
+  state.player.x = 240;
+  state.player.y = 355;
+  state.player.vx = 0;
+  state.player.vy = 0;
+  state.player.aimX = 1;
+  state.player.aimY = 0;
+  state.player.hp = state.player.maxHp;
+  state.player.ultCharge = 100;
+
+  if (idx === 0) {
+    // 1: Parry + 绝闪瞬步 drill
+    const r = spawnEnemy(state, 'door_rusher', 610, 355);
+    r.hp = 12;
+    r.maxHp = 12;
+    r.attackCooldown = 0.7;
+  } else if (idx === 1) {
+    // 2: Red vs Blue Yukata Curler drill
+    const y1 = spawnEnemy(state, 'yukata_curler', 610, 325);
+    y1.hp = 10;
+    y1.maxHp = 10;
+    y1.attackCooldown = 0.75;
+    const y2 = spawnEnemy(state, 'yukata_curler', 660, 415);
+    y2.hp = 10;
+    y2.maxHp = 10;
+    y2.curlerBlue = true;
+    y2.attackCooldown = 1.4;
+  } else if (idx === 2) {
+    // 3: Black Egg Deflect drill
+    const m1 = spawnEnemy(state, 'onsen_monkey', 625, 300);
+    m1.hp = 8;
+    m1.maxHp = 8;
+    m1.attackCooldown = 0.55;
+    const m2 = spawnEnemy(state, 'onsen_monkey', 655, 420);
+    m2.hp = 8;
+    m2.maxHp = 8;
+    m2.attackCooldown = 1.25;
+  } else if (idx === 3) {
+    // 4: Grab-Throw, Crate Boss-Interrupt & Brawl-Ball drill
+    const p1 = spawnEnemy(state, 'phone_walker', 440, 355);
+    p1.stunTimer = 2.6;
+    p1.aiState = 'stun';
+    p1.aiTimer = 2.6;
+    spawnEnemy(state, 'phone_walker', 605, 325);
+    spawnEnemy(state, 'luggage_blocker', 635, 405);
+    spawnEnemy(state, 'onsen_monkey', 540, 250);
+    spawnCrate(state, 390, 435);
+    spawnCrate(state, 460, 255);
+  } else {
+    // 5: Boss Armor Break & Door Execute drill
+    const b = spawnEnemy(state, 'boss_drunk_chief', 630, 355);
+    b.attackCooldown = 0.9;
+    spawnCrate(state, 420, 270);
+    spawnCrate(state, 420, 445);
   }
 }
 
@@ -845,6 +966,17 @@ export function loadStation(state, stationIdx) {
       hitFlashTimer: 0,
       hinted: false,
     };
+  }
+  // Badge Charm: ♨ 桧木温泉浴牌 grants 1 free Steam Shield at the start of every station!
+  if (state.equippedBadge === 'onsen_wood_tag') {
+    state.player.shieldCharges = Math.max(state.player.shieldCharges || 0, 1);
+  }
+  // Badge Charm: 🥂 歌舞伎町黑卡 drops 1 extra Beer Crate at the start of every station!
+  if (state.equippedBadge === 'neon_vip_pass') {
+    spawnCrate(state, state.doorSide === -1 ? 520 : 450, 275);
+  }
+  if (state.runStats) {
+    state.runStats.stationStartTime = state.runTimeSec || 0;
   }
   // Perk: 随手拎筐 guarantees +1 fresh beer crate right at station start so early Demo never starves!
   if (hasPerk(state, 'restock_drop')) {
@@ -1327,6 +1459,9 @@ export function spawnEnemy(state, kind, rawX, rawY) {
   };
 
   state.enemies.push(enemy);
+  if (state.codex && state.mode !== 'sandbox' && state.mode !== 'dojo' && state.mode !== 'tutorial') {
+    state.codex.seen[enemy.kind] = (state.codex.seen[enemy.kind] || 0) + 1;
+  }
   return enemy;
 }
 

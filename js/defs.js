@@ -1260,6 +1260,107 @@ export const SKIN_BY_ID = Object.freeze(
   Object.fromEntries(PLAYER_SKINS.map((s) => [s.id, s]))
 );
 
+// Lightweight Flavorful Unlockable Station Attendant Badge Charms (zero stat bloat!)
+export const BADGE_CHARMS = Object.freeze([
+  {
+    id: 'none',
+    icon: '🪪',
+    name: '标准见习工牌',
+    accent: '#94A3B8',
+    unlockHint: '初始自带',
+    effect: '无附加机制，原汁原味纯素执勤。',
+  },
+  {
+    id: 'onsen_wood_tag',
+    icon: '♨',
+    name: '桧木温泉浴牌',
+    accent: '#00D1FF',
+    unlockHint: '通关任意路线 1 次解锁',
+    effect: '每站开局自带 1 层「蒸汽护盾」，抵挡本站首次受击失误。',
+  },
+  {
+    id: 'white_gloves_pro',
+    icon: '🧤',
+    name: '特勤加厚白手套',
+    accent: '#FFD21E',
+    unlockHint: '累计塞门 ≥ 30 人解锁',
+    effect: '抓取判定范围 +25%，拎人甩飞速度 +20%，人肉保龄球更暴力。',
+  },
+  {
+    id: 'cracked_pocket_watch',
+    icon: '⏱',
+    name: '裂纹铁道怀表',
+    accent: '#FF2E63',
+    unlockHint: '通关「终电噩梦」或任意神罚解锁',
+    effect: '弹反窗口收窄 15%，但绝闪瞬步伤害/击飞 +35% 且额外 +15% 怒气。',
+  },
+  {
+    id: 'neon_vip_pass',
+    icon: '🥂',
+    name: '歌舞伎町黑卡',
+    accent: '#D966FF',
+    unlockHint: '进入新宿夜战线或单局账单 ≥ ¥300万 解锁',
+    effect: '每站开局额外空投 1 筐啤酒，全道具爆破复旧费 ×1.35。',
+  },
+  {
+    id: 'hakone_omamori',
+    icon: '⛩',
+    name: '箱根登山御守',
+    accent: '#22D98A',
+    unlockHint: '通关箱根秘汤线或 Boss Rush 解锁',
+    effect: '滑步冷却 -15%，擦身闪避时额外获得 +12% 超载怒气。',
+  },
+]);
+
+export const BADGE_BY_ID = Object.freeze(
+  Object.fromEntries(BADGE_CHARMS.map((b) => [b.id, b]))
+);
+
+export const DEFAULT_SETTINGS = Object.freeze({
+  shakeScale: 1,
+  cleanVfx: false,
+  showTimingBar: false,
+  keybinds: Object.freeze({
+    attack: 'KeyJ',
+    parry: 'KeyK',
+    dash: 'Space',
+    ult: 'KeyE',
+  }),
+});
+
+export const DOJO_PRESETS = Object.freeze([
+  { id: 'parry', key: '1', name: '红光冲锋弹反', sub: '练右键弹反拍点 + 左键绝闪瞬步', kind: 'door_rusher' },
+  { id: 'curler', key: '2', name: '红蓝浴衣冰壶', sub: '红光弹反 / 蓝光左键拍飞反杀', kind: 'yukata_curler' },
+  { id: 'monkey', key: '3', name: '黑蛋反拍练习', sub: '左/右键将抛来的黑蛋拍回去炸翻野猴', kind: 'onsen_monkey' },
+  { id: 'grab', key: '4', name: '拎人砸筐实战', sub: '右键拎起失衡怪或啤酒筐，砸向人群/Boss', kind: 'phone_walker' },
+  { id: 'boss', key: '5', name: 'Boss 破甲模拟', sub: '无限血模拟 Boss 破甲、断招与塞门处决', kind: 'boss_drunk_chief' },
+]);
+
+export const CODEX_DOSSIERS = Object.freeze([
+  { kind: 'phone_walker', route: '湘南', bio: '死盯手机步速极慢，是最顺手的人肉保龄球起手球。' },
+  { kind: 'door_rusher', route: '湘南', bio: '听见关门铃就红温直冲，最适合用当身弹反送进车厢。' },
+  { kind: 'backpack_spinner', route: '湘南', bio: '硬壳大双肩包原地乱甩，找准抬手红光即可弹反破招。' },
+  { kind: 'luggage_blocker', route: '湘南', bio: '拖着大号行李箱死堵闸口，满蓄重推或拎人砸可正面碎盾。' },
+  { kind: 'can_tosser', route: '湘南', bio: '边走边丢易拉罐的夜归醉汉，反手弹回罐子直接教他做人。' },
+  { kind: 'megaphone_caller', route: '湘南', bio: '拿着高音喇叭催发车，会给全员上狂暴 Buff，优先踹进门。' },
+  { kind: 'linked_drunks', route: '新宿', bio: '勾肩搭背双人醉鬼，伤害翻倍但一发击飞即可双杀塞门。' },
+  { kind: 'flash_streamer', route: '新宿', bio: '深夜直播狂按闪光灯致盲，弹反闪光波或拎起砸人反震群怪。' },
+  { kind: 'grumpy_ojisan', route: '新宿', bio: '脾气暴躁的末班老登，被碰一下就暴走追着人硬刚。' },
+  { kind: 'shoulder_checker', route: '新宿', bio: '新宿名产「撞人族」，带突袭冲撞但弹反后极易撞成乱斗球。' },
+  { kind: 'golden_dodger', route: '车厢', bio: '浑身金光的逃票惯犯，12 秒内轰出贯通门即白嫖免费批条。' },
+  { kind: 'yukata_curler', route: '箱根', bio: '脚底打滑的温泉醉客：红光滑铲需弹反，蓝光失控可一掌拍飞！' },
+  { kind: 'tripod_railfan', route: '箱根', bio: '架三脚架占位的铁道迷，正面防轻推且快门扇形闪光极危险。' },
+  { kind: 'selfie_tourist', route: '箱根', bio: '举超长自拍杆乱扫，打断杆子后立刻老实。' },
+  { kind: 'onsen_monkey', route: '箱根', bio: '爱抢温泉黑蛋的野猴，黑蛋可反拍轰炸，拎起砸地还会泼汤减速。' },
+  { kind: 'tour_guide', route: '箱根', bio: '吹哨集合全团冲锋的领队，把他塞进门全团立刻迷路眩晕！' },
+  { kind: 'boss_umbrella_ronin', route: 'Boss·湘南', isBoss: true, bio: 'ST-02 中 Boss。雨夜挥伞掀狂风，破掉伞盾即可送进列车。' },
+  { kind: 'boss_drunk_chief', route: 'Boss·湘南', isBoss: true, bio: 'ST-04 中 Boss。醉醺醺挥舞公文包，二阶段三连冲刺压迫感十足。' },
+  { kind: 'boss_luggage_tower', route: 'Boss·湘南', isBoss: true, bio: '湘南终局 Boss。堆成高塔的行李巨人，破甲后是最佳塞门窗口。' },
+  { kind: 'boss_champagne_king', route: 'Boss·新宿', isBoss: true, bio: '新宿夜战 Boss。歌舞伎町香槟塔夜王，弹反香槟木塞直破金甲。' },
+  { kind: 'boss_ekiden_captain', route: 'Boss·箱根', isBoss: true, bio: '箱根中 Boss。箱根驿传铁脚团长，二阶段绕场接力高速冲线。' },
+  { kind: 'boss_onsen_okami', route: 'Boss·箱根', isBoss: true, bio: '箱根终局 Boss。扛着巨型桧木浴桶的大涌谷浮世绘番长！' },
+]);
+
 // Hard Mode (Base A: 终电噩梦) + 8 Optional B Pacts (4 常规加压 + 4 绝望神罚 EX!)
 export const HARD_PACTS = Object.freeze([
   {

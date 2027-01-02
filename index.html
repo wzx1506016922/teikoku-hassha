@@ -21,6 +21,16 @@
       <canvas id="game-canvas" width="960" height="640" aria-label="定刻発車 游戏画布"></canvas>
 
       <button
+        id="settings-toggle"
+        class="devlog-toggle settings-toggle"
+        type="button"
+        title="设置 · 抗光污染 / 震屏 / 改键 / 工牌存档码（快捷键 O）"
+      >
+        <span class="devlog-badge">SET · O</span>
+        <span class="devlog-label">设置</span>
+      </button>
+
+      <button
         id="contrast-toggle"
         class="devlog-toggle contrast-toggle"
         type="button"
@@ -135,6 +145,62 @@
             <button id="pact-btn-close" class="pact-act pact-act-sub" type="button"><span>✓ 盖章保存 [ESC]</span></button>
             <button id="pact-btn-reset" class="pact-act pact-act-reset" type="button"><span>↺ 撕毁重置</span></button>
           </div>
+        </div>
+      </div>
+
+      <!-- Settings + Keybinds + Base64 Save-Code Modal -->
+      <div id="settings-overlay" class="meta-overlay" aria-hidden="true">
+        <div class="meta-card">
+          <header class="meta-head">
+            <div>
+              <div class="meta-kicker">23:59 // STATION SETTINGS</div>
+              <h2>执勤设置 · 改键与工牌存档码</h2>
+            </div>
+            <button id="settings-close" class="devlog-close" type="button" aria-label="关闭设置">✕</button>
+          </header>
+          <div id="settings-body" class="meta-body"></div>
+        </div>
+      </div>
+
+      <!-- Unified Wardrobe (Skins + Unlockable Badge Charms) Modal -->
+      <div id="wardrobe-overlay" class="meta-overlay" aria-hidden="true">
+        <div class="meta-card">
+          <header class="meta-head">
+            <div>
+              <div class="meta-kicker">23:59 // LOCKER ROOM</div>
+              <h2>站务更衣室 · 工牌挂件与制服</h2>
+            </div>
+            <button id="wardrobe-close" class="devlog-close" type="button" aria-label="关闭更衣室">✕</button>
+          </header>
+          <div id="wardrobe-body" class="meta-body"></div>
+        </div>
+      </div>
+
+      <!-- Passenger & Cross-Synergy Codex Modal -->
+      <div id="codex-overlay" class="meta-overlay" aria-hidden="true">
+        <div class="meta-card meta-card-wide">
+          <header class="meta-head">
+            <div>
+              <div class="meta-kicker">23:59 // PASSENGER DOSSIER</div>
+              <h2>奇葩乘客档案 · 融合图鉴</h2>
+            </div>
+            <button id="codex-close" class="devlog-close" type="button" aria-label="关闭图鉴">✕</button>
+          </header>
+          <div id="codex-body" class="meta-body"></div>
+        </div>
+      </div>
+
+      <!-- Result Battle Breakdown Modal -->
+      <div id="breakdown-overlay" class="meta-overlay" aria-hidden="true">
+        <div class="meta-card">
+          <header class="meta-head">
+            <div>
+              <div class="meta-kicker">23:59 // INCIDENT REPORT</div>
+              <h2>本局执勤战报复盘</h2>
+            </div>
+            <button id="breakdown-close" class="devlog-close" type="button" aria-label="关闭战报">✕</button>
+          </header>
+          <div id="breakdown-body" class="meta-body"></div>
         </div>
       </div>
     </div>

@@ -2,7 +2,11 @@ import { T } from './tuning.js';
 import {
   ANOMALY_BY_ID,
   ARCHETYPES,
+  BADGE_BY_ID,
+  BADGE_CHARMS,
   COLORS,
+  CROSS_SYNERGIES,
+  DOJO_PRESETS,
   ENEMY_DEFS,
   HARD_PACT_BY_ID,
   PERK_BY_ID,
@@ -38,8 +42,10 @@ export function getUiHitboxes(state) {
       { id: 'start_tutorial', x: 566, y: 74, w: 306, h: 82 },
       { id: 'open_difficulty', x: 46, y: 486, w: 326, h: 64 },
       { id: 'start_boss_rush', x: 590, y: 526, w: 284, h: 50 },
-      { id: 'open_comic_replay', x: 390, y: 516, w: 94, h: 42 },
-      { id: 'cycle_skin', x: 490, y: 516, w: 94, h: 42 },
+      { id: 'open_wardrobe', x: 390, y: 472, w: 94, h: 40 },
+      { id: 'open_codex', x: 490, y: 472, w: 94, h: 40 },
+      { id: 'open_comic_replay', x: 390, y: 518, w: 94, h: 40 },
+      { id: 'start_dojo', x: 490, y: 518, w: 94, h: 40 },
     ];
   }
   if (state.screen === 'tutorial_done') {
@@ -64,9 +70,10 @@ export function getUiHitboxes(state) {
   }
   if (state.screen === 'result') {
     return [
-      { id: 'save_png', x: 146, y: 534, w: 224, h: 52 },
-      { id: 'retry_run', x: 388, y: 534, w: 204, h: 52 },
-      { id: 'back_title', x: 610, y: 534, w: 204, h: 52 },
+      { id: 'save_png', x: 92, y: 534, w: 184, h: 52 },
+      { id: 'open_breakdown', x: 290, y: 534, w: 180, h: 52 },
+      { id: 'retry_run', x: 484, y: 534, w: 174, h: 52 },
+      { id: 'back_title', x: 672, y: 534, w: 184, h: 52 },
     ];
   }
   return [];
@@ -771,7 +778,8 @@ export function renderFrame(
   drawSlashArcs(ctx, vfx.slashArcs);
   drawBlackFlashes(ctx, vfx.blackFlashes);
   drawStarbursts(ctx, vfx.starbursts);
-  drawParticles(ctx, vfx.particles);
+  drawParticles(ctx, vfx.particles, Boolean(state.settings && state.settings.cleanVfx));
+  drawArmorShards(ctx, vfx.armorShards);
   drawHighPriorityGlints(ctx, state);
   drawStationAtmosphere(ctx, state, true);
   drawHakoneOverlays(ctx, state);
@@ -818,12 +826,13 @@ export function renderFrame(
     }
   }
 
+  const cleanVfx = Boolean(state.settings && state.settings.cleanVfx);
   // Full-screen hard-edge flashes & Trigger-style cut-ins (outside camera shake)
   if (vfx.ultCutinTimer > 0) {
     drawUltCutin(ctx, vfx.ultCutinTimer);
   } else if (vfx.bossCutin && vfx.bossCutin.timer > 0) {
     drawBossCutin(ctx, vfx.bossCutin);
-  } else if (vfx.invertFrames > 0) {
+  } else if (vfx.invertFrames > 0 && !cleanVfx) {
     if (contrastMode === 'standard') {
       ctx.save();
       ctx.globalCompositeOperation = 'difference';
@@ -836,12 +845,31 @@ export function renderFrame(
       ctx.fillRect(0, 0, T.WORLD_W, T.WORLD_H);
       ctx.restore();
     }
-  } else if (vfx.flashAlpha > 0.01 && vfx.flashColor) {
+  } else if (vfx.flashAlpha > 0.01 && vfx.flashColor && !cleanVfx) {
     const flashMult = contrastMode === 'night' ? 0.3 : contrastMode === 'soft' ? 0.5 : 1;
     ctx.save();
     ctx.globalAlpha = vfx.flashAlpha * flashMult;
     ctx.fillStyle = vfx.flashColor;
     ctx.fillRect(0, 0, T.WORLD_W, T.WORLD_H);
+    ctx.restore();
+  }
+
+  // Anti-Glare Crisp 4-Corner Crimson Danger Frame Pulse on Player Hurt (zero center obstruction!)
+  if (vfx.hurtVignetteTimer > 0 && state.screen === 'playing') {
+    const ht = clamp(vfx.hurtVignetteTimer / 0.28, 0, 1);
+    const barW = Math.round(14 + ht * 10);
+    ctx.save();
+    ctx.globalAlpha = 0.25 + ht * 0.65;
+    ctx.fillStyle = COLORS.magenta;
+    // Crisp outer perimeter frame only (strictly outside center playfield!)
+    ctx.fillRect(0, T.TOP_HUD_H, T.WORLD_W, barW * 0.65);
+    ctx.fillRect(0, T.WORLD_H - barW * 0.65, T.WORLD_W, barW * 0.65);
+    ctx.fillRect(0, T.TOP_HUD_H, barW, T.WORLD_H - T.TOP_HUD_H);
+    ctx.fillRect(T.WORLD_W - barW, T.TOP_HUD_H, barW, T.WORLD_H - T.TOP_HUD_H);
+    // Crisp corner L-brackets with black manga ink accent
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(barW, T.TOP_HUD_H + barW * 0.65, T.WORLD_W - barW * 2, T.WORLD_H - T.TOP_HUD_H - barW * 1.3);
     ctx.restore();
   }
 
@@ -886,6 +914,7 @@ export function renderFrame(
     if (state.mode === 'tutorial') {
       drawTutorialHudCard(ctx, state);
     }
+    drawDojoAndTimingOverlay(ctx, state);
   } else if (state.screen === 'tutorial_done') {
     drawTutorialDoneOverlay(ctx, state, pointer);
   } else if (state.screen === 'draft') {
@@ -9352,7 +9381,149 @@ function drawStarbursts(ctx, bursts) {
   }
 }
 
-function drawParticles(ctx, particles) {
+function drawDojoAndTimingOverlay(ctx, state) {
+  // 1. Precision Millisecond Parry Timing Ruler (shown in Dojo OR whenever Settings "实战时序条" is ON!)
+  const tf = state.timingFeedback;
+  if (tf && tf.timer > 0) {
+    const alpha = clamp(tf.timer / 0.35, 0, 1);
+    const cx = T.WORLD_W * 0.5;
+    const by = T.TOP_HUD_H + 14;
+    const barW = 296;
+    const barH = 12;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(9, 10, 13, 0.88)';
+    ctx.strokeStyle =
+      tf.status === 'perfect' || tf.status === 'shunpo'
+        ? COLORS.cyan
+        : tf.status === 'early'
+        ? COLORS.yellow
+        : COLORS.magenta;
+    ctx.lineWidth = 2.4;
+    ctx.fillRect(cx - 178, by, 356, 46);
+    ctx.strokeRect(cx - 178, by, 356, 46);
+
+    // Ruler track
+    const rx = cx - barW * 0.5;
+    const ry = by + 26;
+    ctx.fillStyle = '#1B2232';
+    ctx.fillRect(rx, ry, barW, barH);
+    // Center green/cyan perfect zone
+    ctx.fillStyle = 'rgba(0, 209, 255, 0.45)';
+    ctx.fillRect(cx - 22, ry, 44, barH);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(cx - 1.5, ry - 2, 3, barH + 4);
+
+    // Marker tick positioned by deltaMs (-240..+240)
+    const norm = clamp((tf.deltaMs || 0) / 240, -1, 1);
+    const mx = cx + norm * (barW * 0.5 - 6);
+    ctx.fillStyle =
+      tf.status === 'perfect' || tf.status === 'shunpo'
+        ? '#22D98A'
+        : tf.status === 'early'
+        ? COLORS.yellow
+        : COLORS.magenta;
+    ctx.fillRect(mx - 4, ry - 3, 8, barH + 6);
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(mx - 4, ry - 3, 8, barH + 6);
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 12px sans-serif';
+    ctx.fillStyle =
+      tf.status === 'perfect' || tf.status === 'shunpo'
+        ? COLORS.cyan
+        : tf.status === 'early'
+        ? COLORS.yellow
+        : COLORS.magenta;
+    ctx.fillText(tf.label, cx, by + 18, 344);
+    ctx.restore();
+  }
+
+  // 2. Compact Bottom-Left Dojo Drill Switcher Strip ([1]~[5] keys, zero gameplay clutter!)
+  if (state.mode !== 'dojo' || !state.dojo) return;
+  const activeIdx = state.dojo.presetIndex || 0;
+  const preset = DOJO_PRESETS[activeIdx] || DOJO_PRESETS[0];
+  ctx.save();
+  const sx = 16;
+  const hasBossInDojo = state.enemies.some((e) => e.alive && e.isBoss);
+  const sy = hasBossInDojo ? T.WORLD_H - 122 : T.WORLD_H - 64;
+  ctx.fillStyle = 'rgba(11, 14, 22, 0.9)';
+  ctx.strokeStyle = COLORS.cyan;
+  ctx.lineWidth = 2.4;
+  ctx.fillRect(sx, sy, 562, 50);
+  ctx.strokeRect(sx, sy, 562, 50);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.yellow;
+  ctx.font = '900 11.5px sans-serif';
+  ctx.fillText(
+    `🥋 试车道场 · ${preset.sub}   (连胜 ${state.dojo.parryStreak || 0} / 最高 ${state.dojo.bestParryStreak || 0})`,
+    sx + 10,
+    sy + 18,
+    542
+  );
+
+  for (let i = 0; i < DOJO_PRESETS.length; i++) {
+    const dp = DOJO_PRESETS[i];
+    const px = sx + 10 + i * 109;
+    const py = sy + 24;
+    const on = i === activeIdx;
+    ctx.fillStyle = on ? COLORS.yellow : '#1A2131';
+    ctx.fillRect(px, py, 104, 20);
+    ctx.strokeStyle = on ? '#090A0D' : '#3C4A68';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(px, py, 104, 20);
+    ctx.fillStyle = on ? '#090A0D' : '#DCE4F4';
+    ctx.font = '900 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`[${dp.key}] ${dp.name}`, px + 52, py + 14, 100);
+  }
+  ctx.restore();
+}
+
+function drawArmorShards(ctx, shards) {
+  if (!shards || shards.length === 0) return;
+  ctx.save();
+  ctx.strokeStyle = '#0B0E14';
+  ctx.lineWidth = 2.4;
+  for (let i = 0; i < shards.length; i++) {
+    const sh = shards[i];
+    const t = clamp(sh.life / sh.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, t * 1.6);
+    ctx.translate(sh.x, sh.y);
+    ctx.rotate(sh.rot);
+    const s = sh.size * (0.65 + t * 0.45);
+    ctx.fillStyle = sh.color;
+    ctx.beginPath();
+    ctx.moveTo(-s, -s * 0.45);
+    ctx.lineTo(s * 0.9, -s * 0.75);
+    ctx.lineTo(s * 0.55, s * 0.7);
+    ctx.lineTo(-s * 0.75, s * 0.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawParticles(ctx, particles, cleanVfx = false) {
+  if (cleanVfx && particles.length > 0) {
+    // Crisp anti-glare reduced density mode (render half of tiny sparks)
+    for (let i = 0; i < particles.length; i += 2) {
+      const pt = particles[i];
+      const t = pt.life / pt.maxLife;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.fillStyle = pt.color;
+      const sz = Math.max(2, pt.size * t);
+      ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
+      ctx.restore();
+    }
+    return;
+  }
   for (let i = 0; i < particles.length; i++) {
     const pt = particles[i];
     const t = clamp(pt.life / pt.maxLife, 0, 1);
@@ -10051,6 +10222,16 @@ function drawHud(ctx, state, audioMuted, debugEnabled, bgmMuted = false, vfx = n
     const stepNum = state.tutorial ? Math.min(4, state.tutorial.step + 1) : 1;
     ctx.fillStyle = '#34E89E';
     ctx.fillText(`新人研修实战引导 ${stepNum}/4 · 无失败教学 [ESC 退出]`, ux + 52, 25, uw - 60);
+  } else if (state.mode === 'dojo') {
+    const preset = DOJO_PRESETS[(state.dojo && state.dojo.presetIndex) || 0] || DOJO_PRESETS[0];
+    const streak = (state.dojo && state.dojo.parryStreak) || 0;
+    ctx.fillStyle = COLORS.cyan;
+    ctx.fillText(
+      `🥋 站台试车 · [${preset.key}] ${preset.name} | 弹反连胜 ${streak} [1~5切项目]`,
+      ux + 52,
+      25,
+      uw - 60
+    );
   } else if (state.mode === 'blitz') {
     ctx.fillStyle = state.blitzTimer <= 10 || state.bellWarnTriggered ? COLORS.yellow : '#FFB830';
     ctx.fillText(
@@ -10939,26 +11120,8 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
   if (boxes[6] && !sh) {
     const b = boxes[6];
     const hov = isHovered(b, pointer);
-    ctx.save();
-    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = hov ? '#090A0D' : COLORS.cyan;
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = hov ? '#090A0D' : COLORS.cyan;
-    ctx.font = '900 11.5px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('📚 漫画刊', b.x + b.w * 0.5, b.y + 18);
-    ctx.fillStyle = hov ? '#181E2E' : '#B7C3DA';
-    ctx.font = '700 9.5px sans-serif';
-    ctx.fillText('重播剧情', b.x + b.w * 0.5, b.y + 33);
-    ctx.restore();
-  }
-  if (boxes[7] && !sh) {
-    const b = boxes[7];
-    const hov = isHovered(b, pointer);
-    const sk = SKIN_BY_ID[state.equippedSkin] || PLAYER_SKINS[0];
-    const unlockedCnt = state.unlockedSkins ? state.unlockedSkins.size : 1;
+    const badge = BADGE_BY_ID[state.equippedBadge] || BADGE_CHARMS[0];
+    const skCnt = state.unlockedSkins ? state.unlockedSkins.size : 1;
     ctx.save();
     ctx.fillStyle = hov ? COLORS.yellow : '#141822';
     ctx.fillRect(b.x, b.y, b.w, b.h);
@@ -10966,12 +11129,66 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
     ctx.lineWidth = 2.4;
     ctx.strokeRect(b.x, b.y, b.w, b.h);
     ctx.fillStyle = hov ? '#090A0D' : COLORS.yellow;
-    ctx.font = '900 11.5px sans-serif';
+    ctx.font = '900 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`👔 外观 ${unlockedCnt}/${PLAYER_SKINS.length}`, b.x + b.w * 0.5, b.y + 18);
+    ctx.fillText(`${badge.icon} 工牌/换装`, b.x + b.w * 0.5, b.y + 17);
     ctx.fillStyle = hov ? '#181E2E' : '#E8E4D8';
     ctx.font = '700 9px sans-serif';
-    ctx.fillText(sk.name.slice(0, 6), b.x + b.w * 0.5, b.y + 33);
+    ctx.fillText(`制服${skCnt}/${PLAYER_SKINS.length}`, b.x + b.w * 0.5, b.y + 32);
+    ctx.restore();
+  }
+  if (boxes[7] && !sh) {
+    const b = boxes[7];
+    const hov = isHovered(b, pointer);
+    ctx.save();
+    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = hov ? '#090A0D' : '#22D98A';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = hov ? '#090A0D' : '#22D98A';
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('📖 乘客图鉴', b.x + b.w * 0.5, b.y + 17);
+    ctx.fillStyle = hov ? '#181E2E' : '#B7C3DA';
+    ctx.font = '700 9px sans-serif';
+    ctx.fillText('档案·融合表', b.x + b.w * 0.5, b.y + 32);
+    ctx.restore();
+  }
+  if (boxes[8] && !sh) {
+    const b = boxes[8];
+    const hov = isHovered(b, pointer);
+    ctx.save();
+    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = hov ? '#090A0D' : COLORS.cyan;
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = hov ? '#090A0D' : COLORS.cyan;
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('📚 漫画刊', b.x + b.w * 0.5, b.y + 17);
+    ctx.fillStyle = hov ? '#181E2E' : '#B7C3DA';
+    ctx.font = '700 9px sans-serif';
+    ctx.fillText('重播剧情', b.x + b.w * 0.5, b.y + 32);
+    ctx.restore();
+  }
+  if (boxes[9] && !sh) {
+    const b = boxes[9];
+    const hov = isHovered(b, pointer);
+    ctx.save();
+    ctx.fillStyle = hov ? COLORS.yellow : '#141822';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = hov ? '#090A0D' : COLORS.magenta;
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = hov ? '#090A0D' : COLORS.magenta;
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🥋 试车道场', b.x + b.w * 0.5, b.y + 17);
+    ctx.fillStyle = hov ? '#181E2E' : '#F4C2D0';
+    ctx.font = '700 9px sans-serif';
+    ctx.fillText('毫秒弹反练手', b.x + b.w * 0.5, b.y + 32);
     ctx.restore();
   }
 
@@ -11597,6 +11814,27 @@ function drawDraftOverlay(ctx, state, pointer) {
       -hw + 14,
       -hh + 24
     );
+
+    // Highlight Golden Synergy Ribbon if picking this card completes a Cross-Synergy!
+    const completedSyn = CROSS_SYNERGIES.find(
+      (syn) =>
+        Array.isArray(syn.requires) &&
+        syn.requires.includes(perk.id) &&
+        syn.requires.every((pid) => pid === perk.id || (state.perks && state.perks.has(pid)))
+    );
+    if (completedSyn) {
+      ctx.save();
+      ctx.fillStyle = COLORS.yellow;
+      ctx.strokeStyle = '#090A0D';
+      ctx.lineWidth = 2.6;
+      ctx.fillRect(-hw + 10, -hh - 22, b.w - 20, 22);
+      ctx.strokeRect(-hw + 10, -hh - 22, b.w - 20, 22);
+      ctx.fillStyle = '#090A0D';
+      ctx.font = '900 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`⚡ 可激活融合：【${completedSyn.name}】`, 0, -hh - 7, b.w - 28);
+      ctx.restore();
+    }
 
     // Official Hanko approval stamp!
     drawHankoStamp(
@@ -13108,10 +13346,10 @@ function drawResultOverlay(ctx, state, pointer) {
   // OVERSIZED SLANTED MANGA CLEAR GRADE STARBURST ("EX" / "SSS" / "SS" / "S" / "A" / "KO")!
   drawClearGradeBurst(ctx, px + pw - 60, py + 86, grade, t);
 
-  // 3 Skewed Persona/Trigger-Style Comic Action Buttons: Save PNG + Retry + Back to Title
+  // 4 Skewed Persona/Trigger-Style Comic Action Buttons: Save PNG + Battle Breakdown + Retry + Back to Title
   const boxes = getUiHitboxes(state);
-  const labels = ['📸 保存头版 PNG', '[ R ] 再来一局', '[ ESC ] 返回标题'];
-  const colors = [COLORS.magenta, COLORS.yellow, COLORS.cyan];
+  const labels = ['📸 保存头版 PNG', '📊 战报复盘', '[ R ] 再来一局', '[ ESC ] 返回标题'];
+  const colors = [COLORS.magenta, '#22D98A', COLORS.yellow, COLORS.cyan];
   for (let i = 0; i < boxes.length; i++) {
     const b = boxes[i];
     const hov = isHovered(b, pointer);
@@ -13132,7 +13370,7 @@ function drawResultOverlay(ctx, state, pointer) {
     ctx.transform(1, 0, 0.14, 1, 0, 0);
     ctx.textAlign = 'center';
     ctx.fillStyle = hov ? '#090A0D' : isGodEdition && i === 0 ? COLORS.yellow : colors[i];
-    ctx.font = '900 16.5px sans-serif';
+    ctx.font = '900 15.5px sans-serif';
     ctx.fillText(labels[i], 0, 6);
     ctx.restore();
   }

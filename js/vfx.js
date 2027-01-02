@@ -12,6 +12,8 @@ export function createVfx() {
     invertFrames: 0,
     flashColor: null,
     flashAlpha: 0,
+    hurtVignetteTimer: 0,
+    armorShards: [],
 
     // Directional screen shake & Sakuga camera zoom punch
     shakeTimer: 0,
@@ -98,6 +100,8 @@ export function resetVfx(vfx) {
   vfx.invertFrames = 0;
   vfx.flashColor = null;
   vfx.flashAlpha = 0;
+  vfx.hurtVignetteTimer = 0;
+  vfx.armorShards.length = 0;
 
   vfx.shakeTimer = 0;
   vfx.shakeMag = 0;
@@ -831,6 +835,7 @@ export function consumeSimEvents(vfx, events, audio, state) {
         audio.playHeavyHit();
         triggerHitstop(vfx, 56);
         triggerShake(vfx, 8, ev.dirX || 1, ev.dirY || 0);
+        spawnArmorShards(vfx, ev.x, ev.y, 7, COLORS.yellow, COLORS.cyan);
         spawnSparks(vfx, ev.x, ev.y, 14, COLORS.cyan, ev.dirX || 1, ev.dirY || 0, 1.7, 200, 520);
         spawnComicText(vfx, '人肉破甲!! +¥30万', ev.x, ev.y - 38, COLORS.cyan, 1.15);
         break;
@@ -1443,9 +1448,10 @@ export function consumeSimEvents(vfx, events, audio, state) {
         audio.playPlayerHurt();
         triggerHitstop(vfx, 55);
         triggerShake(vfx, T.SHAKE_HURT_PX, ev.dirX, ev.dirY);
+        vfx.hurtVignetteTimer = 0.28;
         vfx.flashColor = COLORS.magenta;
-        vfx.flashAlpha = 0.34;
-        spawnSparks(vfx, ev.x, ev.y, 12, COLORS.magenta, ev.dirX, ev.dirY, Math.PI * 2, 160, 380);
+        vfx.flashAlpha = 0.06;
+        spawnSparks(vfx, ev.x, ev.y, 10, COLORS.magenta, ev.dirX, ev.dirY, Math.PI * 2, 160, 360);
         break;
       }
 
@@ -1462,6 +1468,7 @@ export function consumeSimEvents(vfx, events, audio, state) {
         audio.playShieldBreak();
         triggerHitstop(vfx, 70);
         triggerShake(vfx, 9, ev.dirX, ev.dirY);
+        spawnArmorShards(vfx, ev.x, ev.y, 6, COLORS.cyan, COLORS.yellow);
         vfx.rings.push({
           x: ev.x,
           y: ev.y,
@@ -1957,18 +1964,19 @@ export function consumeSimEvents(vfx, events, audio, state) {
         triggerShake(vfx, 12, ev.dirX, ev.dirY);
         triggerZoomPunch(vfx, 0.06, ev.x, ev.y);
         vfx.invertFrames = 2;
+        spawnArmorShards(vfx, ev.x, ev.y, 10, COLORS.yellow, COLORS.cyan);
         vfx.rings.push({
           x: ev.x,
           y: ev.y,
           r: 26,
-          maxR: 140,
+          maxR: 132,
           color: COLORS.yellow,
-          lineWidth: 8,
-          life: 0.28,
-          maxLife: 0.28,
+          lineWidth: 7,
+          life: 0.26,
+          maxLife: 0.26,
         });
-        spawnSparks(vfx, ev.x, ev.y, 26, COLORS.yellow, 0, 0, Math.PI * 2, 200, 560);
-        spawnPolyBurst(vfx, ev.x, ev.y, 115, [COLORS.yellow, COLORS.cyan, COLORS.magenta], 9);
+        spawnSparks(vfx, ev.x, ev.y, 20, COLORS.yellow, 0, 0, Math.PI * 2, 200, 520);
+        spawnPolyBurst(vfx, ev.x, ev.y, 108, [COLORS.yellow, COLORS.cyan, COLORS.magenta], 7);
         spawnComicText(vfx, '破甲!! 塞门良机!!', ev.x, ev.y - 52, COLORS.cyan, 1.35);
         break;
       }
@@ -2422,6 +2430,9 @@ export function updateVfx(vfx, rawDt, state = null) {
   if (vfx.flashAlpha > 0) {
     vfx.flashAlpha = Math.max(0, vfx.flashAlpha - rawDt * 1.9);
   }
+  if (vfx.hurtVignetteTimer > 0) {
+    vfx.hurtVignetteTimer = Math.max(0, vfx.hurtVignetteTimer - rawDt);
+  }
 
   if (vfx.doorSlamTimer > 0) {
     vfx.doorSlamTimer = Math.max(0, vfx.doorSlamTimer - rawDt);
@@ -2433,7 +2444,11 @@ export function updateVfx(vfx, rawDt, state = null) {
     vfx.zoomPunch = 0;
   }
 
-  // Shake updates even during hitstop (for tactile impact buzz)
+  // Shake updates even during hitstop (respects user Shake Scale setting!)
+  const shakeScale =
+    state && state.settings && typeof state.settings.shakeScale === 'number'
+      ? state.settings.shakeScale
+      : 1;
   if (vfx.shakeTimer > 0) {
     vfx.shakeTimer = Math.max(0, vfx.shakeTimer - rawDt);
     const ratio = vfx.shakeTimer / vfx.shakeDuration;
@@ -2441,8 +2456,8 @@ export function updateVfx(vfx, rawDt, state = null) {
     const perpX = -vfx.shakeDirY;
     const perpY = vfx.shakeDirX;
     const jitter = (Math.random() - 0.5) * 0.45;
-    vfx.shakeOffsetX = (vfx.shakeDirX * sign + perpX * jitter) * vfx.shakeMag * ratio;
-    vfx.shakeOffsetY = (vfx.shakeDirY * sign + perpY * jitter) * vfx.shakeMag * ratio;
+    vfx.shakeOffsetX = (vfx.shakeDirX * sign + perpX * jitter) * vfx.shakeMag * ratio * shakeScale;
+    vfx.shakeOffsetY = (vfx.shakeDirY * sign + perpY * jitter) * vfx.shakeMag * ratio * shakeScale;
   } else {
     vfx.shakeOffsetX = 0;
     vfx.shakeOffsetY = 0;
@@ -2697,6 +2712,19 @@ export function updateVfx(vfx, rawDt, state = null) {
     }
   }
 
+  for (let i = vfx.armorShards.length - 1; i >= 0; i--) {
+    const sh = vfx.armorShards[i];
+    sh.life -= vfxDt;
+    if (sh.life <= 0) {
+      vfx.armorShards.splice(i, 1);
+      continue;
+    }
+    sh.x += sh.vx * vfxDt;
+    sh.y += sh.vy * vfxDt;
+    sh.vy += 680 * vfxDt;
+    sh.rot += sh.vrot * vfxDt;
+  }
+
   for (let i = vfx.particles.length - 1; i >= 0; i--) {
     const pt = vfx.particles[i];
     pt.life -= vfxDt;
@@ -2791,6 +2819,28 @@ export function updateVfx(vfx, rawDt, state = null) {
         }
       }
     }
+  }
+}
+
+function spawnArmorShards(vfx, x, y, count = 8, primaryCol = COLORS.yellow, altCol = COLORS.cyan) {
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+    const spd = 190 + Math.random() * 260;
+    vfx.armorShards.push({
+      x: x + (Math.random() - 0.5) * 14,
+      y: y - 16 + (Math.random() - 0.5) * 14,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 160,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10),
+      size: 7 + Math.random() * 6,
+      color: i % 3 === 0 ? altCol : primaryCol,
+      life: 0.42 + Math.random() * 0.2,
+      maxLife: 0.62,
+    });
+  }
+  if (vfx.armorShards.length > 28) {
+    vfx.armorShards.splice(0, vfx.armorShards.length - 28);
   }
 }
 

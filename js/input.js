@@ -36,6 +36,22 @@ export function createInput(canvas, onFirstGesture) {
   let kbAttackHeld = false;
   let touchDeckEl = null;
   let softLandscape = false;
+  let customBinds = {
+    attack: 'KeyJ',
+    parry: 'KeyK',
+    dash: 'Space',
+    ult: 'KeyE',
+  };
+
+  function setKeybinds(binds) {
+    if (!binds) return;
+    customBinds = {
+      attack: binds.attack || 'KeyJ',
+      parry: binds.parry || 'KeyK',
+      dash: binds.dash || 'Space',
+      ult: binds.ult || 'KeyE',
+    };
+  }
 
   function isTouchDeckVisible() {
     if (!touchDeckEl) return false;
@@ -46,7 +62,7 @@ export function createInput(canvas, onFirstGesture) {
     if (!target || typeof target.closest !== 'function') return false;
     return Boolean(
       target.closest(
-        'button, a, input, textarea, select, label, #devlog-drawer, #pause-overlay, #difficulty-overlay, #touch-deck, #rotate-overlay, #png-modal'
+        'button, a, input, textarea, select, label, #devlog-drawer, #pause-overlay, #difficulty-overlay, #settings-overlay, #wardrobe-overlay, #codex-overlay, #breakdown-overlay, #touch-deck, #rotate-overlay, #png-modal'
       )
     );
   }
@@ -194,12 +210,15 @@ export function createInput(canvas, onFirstGesture) {
   }
 
   function onKeyDown(e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      return;
+    }
     notifyGesture();
     const code = resolveKeyCode(e);
     const rawKey = e.key || '';
     if (!code && !rawKey) return;
 
-    // Prevent browser scroll AND stop Chinese/Japanese IME from hijacking WASD/JKL & Sandbox keys!
+    // Prevent browser scroll AND stop Chinese/Japanese IME from hijacking WASD/JKL & custom bound keys!
     if (
       code === 'Space' ||
       code === 'ArrowUp' ||
@@ -210,6 +229,10 @@ export function createInput(canvas, onFirstGesture) {
       code === 'KeyA' ||
       code === 'KeyS' ||
       code === 'KeyD' ||
+      code === customBinds.attack ||
+      code === customBinds.parry ||
+      code === customBinds.dash ||
+      code === customBinds.ult ||
       code === 'KeyJ' ||
       code === 'KeyK' ||
       code === 'KeyL' ||
@@ -234,9 +257,14 @@ export function createInput(canvas, onFirstGesture) {
     keys.add(code);
     uiKeys.push(code);
 
-    if (code === 'Space' || code === 'KeyL') {
+    const isDashKey = code === customBinds.dash || (customBinds.dash === 'Space' && code === 'KeyL');
+    const isAttackKey = code === customBinds.attack;
+    const isParryKey = code === customBinds.parry;
+    const isUltKey = code === customBinds.ult || (customBinds.ult === 'KeyE' && code === 'KeyQ');
+
+    if (isDashKey) {
       dashPressed = true;
-    } else if (code === 'KeyJ') {
+    } else if (isAttackKey) {
       // Pure-keyboard primary attack (holdable for Charged Heavy!) — lifesaver on laptop touchpads!
       if (!attackHeld) {
         attackHeld = true;
@@ -244,10 +272,10 @@ export function createInput(canvas, onFirstGesture) {
         attackDownMs = performance.now();
         attackPressedCount += 1;
       }
-    } else if (code === 'KeyK') {
+    } else if (isParryKey) {
       // Pure-keyboard Parry / Grab!
       parryPressed = true;
-    } else if (code === 'KeyE' || code === 'KeyQ') {
+    } else if (isUltKey) {
       ultPressed = true;
     } else if (code === 'KeyR') {
       debugActions.push('restart');
@@ -305,7 +333,7 @@ export function createInput(canvas, onFirstGesture) {
   function onKeyUp(e) {
     const code = resolveKeyCode(e);
     if (code) keys.delete(code);
-    if (code === 'KeyJ' && kbAttackHeld) {
+    if (code === customBinds.attack && kbAttackHeld) {
       kbAttackHeld = false;
       if (attackHeld && !mouseAttackHeld && attackPointerId === null) {
         const wallHoldSec = Math.max(0, (performance.now() - attackDownMs) / 1000);
@@ -558,6 +586,8 @@ export function createInput(canvas, onFirstGesture) {
 
       return snap;
     },
+
+    setKeybinds,
 
     resetBuffers() {
       attackHeld = false;

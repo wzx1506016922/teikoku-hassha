@@ -967,12 +967,8 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
   }
 
   if (e.isEkidenBoss) {
-    // MID BOSS: HAKONE EKIDEN CAPTAIN (Trigger Athletic Standee w/ Pumping Runner Arms!)
-    const pump = Math.sin(time * 16 + e.id) * 10;
-    const armSkin = flash ? '#FFFFFF' : '#F2D4B7';
+    // MID BOSS: HAKONE EKIDEN CAPTAIN (Crisp Trigger Athletic Standee w/ Flowing Red Relay Sash!)
     drawStridingFeet(ctx, time * 1.5, e.id, '#FFD21E', false);
-    // Back pumping runner arm
-    drawMuscularArm(ctx, -dir * 20, -52, -dir * 32, -36 - pump * 0.5, -dir * 18, -28 - pump, 7.5, armSkin);
     // Broad athletic tapered runner torso
     ctx.fillStyle = flash ? '#FFFFFF' : '#1E2A47';
     ctx.strokeStyle = '#0B0E14';
@@ -1014,8 +1010,6 @@ export function drawHakoneEnemyBody(ctx, e, drawY, time) {
     ctx.beginPath();
     ctx.arc(0, -75.5, 3, 0, Math.PI * 2);
     ctx.fill();
-    // Front pumping runner arm!
-    drawMuscularArm(ctx, dir * 20, -52, dir * 34, -36 + pump * 0.5, dir * 24, -26 + pump, 8, armSkin);
     ctx.restore();
     return true;
   }

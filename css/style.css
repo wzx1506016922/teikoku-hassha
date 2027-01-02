@@ -83,8 +83,8 @@ body {
 .devlog-toggle {
   position: absolute;
   top: 1.9%;
-  right: 1.0%;
-  width: 6.8%;
+  right: 0.8%;
+  width: 5.4%;
   height: 6.8%;
   z-index: 12;
   display: flex;
@@ -102,7 +102,7 @@ body {
 }
 
 .contrast-toggle {
-  right: 8.3%;
+  right: 6.6%;
 }
 
 .contrast-toggle.active-comfort {
@@ -1583,4 +1583,368 @@ body.soft-landscape .tbtn-ult {
 
 body.soft-landscape .tbtn-ult .tbtn-k {
   font-size: 12px;
+}
+
+
+/* Top-right Settings Pill */
+.settings-toggle {
+  right: 12.4%;
+}
+
+/* Unified Trigger-Manga Meta Overlays (Settings, Wardrobe/Badges, Codex, Battle Breakdown) */
+.meta-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  background: rgba(9, 10, 13, 0.84);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  cursor: default;
+}
+
+.meta-overlay.open {
+  display: flex;
+}
+
+.meta-card {
+  width: min(640px, 94%);
+  max-height: 88%;
+  background: #121722;
+  border: 3.5px solid var(--tactile-yellow);
+  box-shadow: 8px 8px 0 #050608;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #F4F1E8;
+}
+
+.meta-card-wide {
+  width: min(760px, 95%);
+}
+
+.meta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #090A0D;
+  border-bottom: 3px solid var(--tactile-yellow);
+}
+
+.meta-kicker {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--shinkansen-cyan);
+}
+
+.meta-head h2 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--tactile-yellow);
+}
+
+.meta-body {
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.meta-section {
+  background: rgba(24, 30, 44, 0.88);
+  border: 2px solid #2A354C;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meta-sec-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--tactile-yellow);
+  letter-spacing: 0.04em;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #DCE3F2;
+  flex-wrap: wrap;
+}
+
+.meta-seg {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  background: #0C1018;
+  color: #CBD5E8;
+  border: 2px solid #394662;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.meta-pill:hover {
+  border-color: var(--tactile-yellow);
+  color: #FFFFFF;
+}
+
+.meta-pill.active {
+  background: var(--tactile-yellow);
+  color: #090A0D;
+  border-color: #090A0D;
+}
+
+.meta-bind-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.meta-bind-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0B0F17;
+  border: 1.5px solid #2D3850;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.meta-key-btn {
+  min-width: 72px;
+  background: #1B2334;
+  color: var(--shinkansen-cyan);
+  border: 2px solid var(--shinkansen-cyan);
+  padding: 4px 8px;
+  font-weight: 900;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: monospace;
+}
+
+.meta-key-btn.listening {
+  background: var(--signal-magenta);
+  color: #FFFFFF;
+  border-color: var(--tactile-yellow);
+}
+
+.meta-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #080B12;
+  color: #E5ECF8;
+  border: 2px solid #384560;
+  padding: 8px;
+  font-family: monospace;
+  font-size: 11px;
+  resize: vertical;
+}
+
+.meta-save-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-btn {
+  border: 2.5px solid #090A0D;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.meta-btn-main {
+  background: var(--tactile-yellow);
+  color: #090A0D;
+}
+
+.meta-btn-sub {
+  background: var(--shinkansen-cyan);
+  color: #090A0D;
+}
+
+.meta-status {
+  font-size: 12px;
+  font-weight: 800;
+  color: #34E89E;
+  min-height: 16px;
+}
+
+.meta-hint {
+  font-size: 11.5px;
+  color: #93A2BC;
+}
+
+.meta-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.meta-item-card {
+  text-align: left;
+  background: #0C1018;
+  border: 2px solid #2F3B54;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #F4F1E8;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.meta-item-card:not(:disabled):hover {
+  border-color: var(--tactile-yellow);
+  background: #171E2E;
+}
+
+.meta-item-card.equipped {
+  border-color: var(--tactile-yellow);
+  background: rgba(255, 210, 30, 0.12);
+}
+
+.meta-item-card.locked {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.meta-item-card.boss-card:not(.locked) {
+  border-color: #D966FF;
+}
+
+.meta-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.meta-item-name {
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #FFD21E;
+}
+
+.meta-tag {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  background: #1E273A;
+  color: #CBD5E8;
+  border: 1px solid #3C4A66;
+  white-space: nowrap;
+}
+
+.meta-item-card.equipped .meta-tag {
+  background: var(--tactile-yellow);
+  color: #090A0D;
+  border-color: #090A0D;
+}
+
+.meta-item-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #B9C5DA;
+}
+
+.codex-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.codex-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: #0A0E16;
+  border: 2px solid #2C374F;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #D4DEEE;
+}
+
+.codex-summary b {
+  color: var(--tactile-yellow);
+}
+
+.codex-stats {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--shinkansen-cyan);
+}
+
+.bd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bd-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bd-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.bd-track {
+  height: 11px;
+  background: #090C12;
+  border: 1.5px solid #2F3A52;
+}
+
+.bd-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.bd-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bd-chip {
+  background: #0A0E16;
+  border: 1.5px solid #354361;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 640px) {
+  .meta-bind-grid,
+  .meta-card-grid {
+    grid-template-columns: 1fr;
+  }
 }
