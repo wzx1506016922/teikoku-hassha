@@ -620,8 +620,9 @@ export function renderFrame(
   drawEnemyTelegraphs(ctx, state);
   drawGrabThrowAim(ctx, state);
 
-  // Dash afterimages, geometric floor dust puffs & ground-level blast rings (STRICT Z-ORDER: never block actors!)
+  // Dash afterimages, geometric floor dust puffs, bespoke skin motifs & ground-level blast rings (STRICT Z-ORDER: never block actors!)
   drawDustPuffs(ctx, vfx.dustPuffs);
+  drawSkinParticles(ctx, vfx.skinParticles);
   drawAfterimages(ctx, vfx.afterimages);
   drawRings(ctx, vfx.rings);
   drawPolyBursts(ctx, vfx.polyBursts);
@@ -7495,6 +7496,115 @@ function drawPlayer(ctx, p, time, state, vfx) {
   }
 }
 
+function drawSkinParticles(ctx, list) {
+  if (!list || list.length === 0) return;
+  for (let i = 0; i < list.length; i++) {
+    const sp = list[i];
+    const ratio = clamp(sp.life / sp.maxLife, 0, 1);
+    const sz = sp.size * (0.45 + ratio * 0.65);
+    ctx.save();
+    ctx.globalAlpha = clamp(ratio * 1.15, 0, 0.92);
+    ctx.translate(sp.x, sp.y);
+    ctx.rotate(sp.rot || 0);
+    ctx.fillStyle = sp.color;
+    ctx.strokeStyle = sp.stroke || '#090A0D';
+    ctx.lineWidth = 1.6;
+
+    if (sp.shape === 'raindrop') {
+      // Crisp Trigger raindrop teardrop
+      ctx.beginPath();
+      ctx.moveTo(0, -sz * 1.3);
+      ctx.quadraticCurveTo(sz * 0.8, sz * 0.2, 0, sz);
+      ctx.quadraticCurveTo(-sz * 0.8, sz * 0.2, 0, -sz * 1.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (sp.shape === 'crescent') {
+      // Razor-thin cyan water-blade arc sliver
+      ctx.beginPath();
+      ctx.arc(0, 0, sz, -0.9, 0.9);
+      ctx.quadraticCurveTo(sz * 0.35, 0, Math.cos(-0.9) * sz, Math.sin(-0.9) * sz);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (sp.shape === 'sparkle') {
+      // 4-point luxury gold champagne glint star
+      ctx.beginPath();
+      ctx.moveTo(0, -sz * 1.35);
+      ctx.lineTo(sz * 0.35, -sz * 0.35);
+      ctx.lineTo(sz * 1.35, 0);
+      ctx.lineTo(sz * 0.35, sz * 0.35);
+      ctx.lineTo(0, sz * 1.35);
+      ctx.lineTo(-sz * 0.35, sz * 0.35);
+      ctx.lineTo(-sz * 1.35, 0);
+      ctx.lineTo(-sz * 0.35, -sz * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (sp.shape === 'petal') {
+      // Fluttering crimson Kabukicho rose petal
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sz * 1.1, sz * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (sp.shape === 'bubble') {
+      // Effervescent golden champagne bubble
+      ctx.beginPath();
+      ctx.arc(0, 0, sz * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-sz * 0.25, -sz * 0.35, sz * 0.24, sz * 0.24);
+    } else if (sp.shape === 'maple') {
+      // Stylized Hakone autumn maple leaf diamond
+      ctx.beginPath();
+      ctx.moveTo(0, -sz * 1.25);
+      ctx.lineTo(sz * 0.85, -sz * 0.2);
+      ctx.lineTo(sz * 0.35, sz * 0.9);
+      ctx.lineTo(0, sz * 0.5);
+      ctx.lineTo(-sz * 0.35, sz * 0.9);
+      ctx.lineTo(-sz * 0.85, -sz * 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (sp.shape === 'steam') {
+      // Delicate hollow rising hot-spring steam ring
+      ctx.globalAlpha = clamp(ratio * 0.72, 0, 0.72);
+      ctx.fillStyle = '#FAF8F2';
+      ctx.beginPath();
+      ctx.arc(0, 0, sz, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(200, 55, 45, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    } else if (sp.shape === 'bolt') {
+      // Razor-sharp crimson-gold God-EX jagged micro-lightning
+      ctx.strokeStyle = '#090A0D';
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(-sz, -sz * 0.5);
+      ctx.lineTo(-sz * 0.1, 0);
+      ctx.lineTo(-sz * 0.4, sz * 0.35);
+      ctx.lineTo(sz, sz * 0.65);
+      ctx.stroke();
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    } else {
+      // Crisp crimson-gold diamond ember shard
+      ctx.beginPath();
+      ctx.moveTo(0, -sz * 1.15);
+      ctx.lineTo(sz * 0.68, 0);
+      ctx.lineTo(0, sz * 1.15);
+      ctx.lineTo(-sz * 0.68, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 function drawDustPuffs(ctx, list) {
   if (!list || list.length === 0) return;
   for (let i = 0; i < list.length; i++) {
@@ -10837,6 +10947,9 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
       }
     }
 
+    if (vfx && vfx.skinParticles && vfx.skinParticles.length > 0) {
+      drawSkinParticles(ctx, vfx.skinParticles);
+    }
     const face = th.aimX < 0 ? -1 : 1;
     const coverRibbon = [
       { x: th.x - face * 5, y: th.y - 22 },
@@ -10865,7 +10978,7 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
         isChargingVisual: false,
       },
       t,
-      null,
+      { equippedSkin: state.equippedSkin || 'default' },
       { playerRibbon: coverRibbon, stridePhases: new Map([['player', th.stride]]) }
     );
 

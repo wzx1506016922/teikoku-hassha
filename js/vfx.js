@@ -36,6 +36,9 @@ export function createVfx() {
     blackFlashes: [],
     shunpoTrails: [],
     dustPuffs: [],
+    skinParticles: [],
+    skinParticleTimer: 0,
+    prevColorRush: false,
     particles: [],
     afterimages: [],
     comicTexts: [],
@@ -109,6 +112,9 @@ export function resetVfx(vfx) {
   vfx.blackFlashes.length = 0;
   vfx.shunpoTrails.length = 0;
   vfx.dustPuffs.length = 0;
+  vfx.skinParticles.length = 0;
+  vfx.skinParticleTimer = 0;
+  vfx.prevColorRush = false;
   vfx.particles.length = 0;
   vfx.afterimages.length = 0;
   vfx.comicTexts.length = 0;
@@ -2551,6 +2557,132 @@ export function updateVfx(vfx, rawDt, state = null) {
     dp.y += dp.vy * vfxDt;
     dp.vx *= Math.max(0, 1 - 6 * vfxDt);
     dp.vy *= Math.max(0, 1 - 6 * vfxDt);
+  }
+
+  // Bespoke anti-glare skin signature particles (ambient stride + elevated 200% Color Clash motif!)
+  for (let i = vfx.skinParticles.length - 1; i >= 0; i--) {
+    const sp = vfx.skinParticles[i];
+    sp.life -= vfxDt;
+    if (sp.life <= 0) {
+      vfx.skinParticles.splice(i, 1);
+      continue;
+    }
+    sp.x += sp.vx * vfxDt;
+    sp.y += sp.vy * vfxDt;
+    sp.vx *= Math.max(0, 1 - sp.drag * vfxDt);
+    sp.vy += sp.ay * vfxDt;
+    sp.rot += sp.spin * vfxDt;
+  }
+
+  if (state && (state.screen === 'playing' || state.screen === 'title')) {
+    const skinId = state.equippedSkin || 'default';
+    if (skinId !== 'default') {
+      const actor = state.screen === 'playing' ? state.player : state.titleHero;
+      const colorRushNow = Boolean(state.screen === 'playing' && state.colorRushTimer > 0);
+      const justStartedRush = colorRushNow && !vfx.prevColorRush;
+      vfx.prevColorRush = colorRushNow;
+
+      const emitOneSkinParticle = (burst = false) => {
+        if (!actor || vfx.skinParticles.length >= 32) return;
+        const ax = actor.x + (Math.random() - 0.5) * (burst ? 26 : 22);
+        const ay = actor.y - (actor.z || 0) - 8 - Math.random() * 34;
+        const ang = burst
+          ? Math.random() * Math.PI * 2
+          : Math.atan2(-(actor.vy || 0), -(actor.vx || 1)) + (Math.random() - 0.5) * 1.4;
+        const spd = burst ? 95 + Math.random() * 115 : colorRushNow ? 36 + Math.random() * 68 : 16 + Math.random() * 36;
+
+        if (skinId === 'umbrella_coat') {
+          const isCrescent = colorRushNow && Math.random() < 0.42;
+          vfx.skinParticles.push({
+            shape: isCrescent ? 'crescent' : 'raindrop',
+            x: ax,
+            y: ay,
+            vx: Math.cos(ang) * spd - (isCrescent ? 0 : 28),
+            vy: isCrescent ? Math.sin(ang) * spd : 45 + Math.random() * 55,
+            ay: isCrescent ? 0 : 120,
+            drag: isCrescent ? 3.5 : 1.2,
+            size: isCrescent ? 8 + Math.random() * 5 : 4.5 + Math.random() * 3,
+            rot: isCrescent ? Math.random() * Math.PI * 2 : 0.35,
+            spin: isCrescent ? (Math.random() - 0.5) * 10 : 0,
+            color: Math.random() < 0.5 ? '#00D1FF' : '#9CF7FF',
+            stroke: '#090A0D',
+            life: isCrescent ? 0.38 : 0.52,
+            maxLife: isCrescent ? 0.38 : 0.52,
+          });
+        } else if (skinId === 'night_king') {
+          const isSparkle = colorRushNow && Math.random() < 0.52;
+          const isPetal = !isSparkle && Math.random() < 0.55;
+          vfx.skinParticles.push({
+            shape: isSparkle ? 'sparkle' : isPetal ? 'petal' : 'bubble',
+            x: ax,
+            y: ay,
+            vx: Math.cos(ang) * spd + (isPetal ? (Math.random() - 0.5) * 40 : 0),
+            vy: isPetal ? -15 + Math.random() * 35 : -35 - Math.random() * 45,
+            ay: isPetal ? 36 : -28,
+            drag: 2.2,
+            size: isSparkle ? 7 + Math.random() * 4 : isPetal ? 5.5 + Math.random() * 3 : 4 + Math.random() * 3,
+            rot: Math.random() * Math.PI * 2,
+            spin: isPetal ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 4,
+            color: isPetal ? '#FF2E63' : '#FFD21E',
+            stroke: '#090A0D',
+            life: isSparkle ? 0.44 : 0.72,
+            maxLife: isSparkle ? 0.44 : 0.72,
+          });
+        } else if (skinId === 'onsen_haori') {
+          const isMaple = colorRushNow ? Math.random() < 0.58 : Math.random() < 0.42;
+          vfx.skinParticles.push({
+            shape: isMaple ? 'maple' : 'steam',
+            x: ax,
+            y: ay,
+            vx: Math.cos(ang) * spd * 0.75 + (Math.random() - 0.5) * 28,
+            vy: isMaple ? -18 + Math.random() * 26 : -42 - Math.random() * 38,
+            ay: isMaple ? 28 : -16,
+            drag: 2.0,
+            size: isMaple ? 5.5 + Math.random() * 3 : 6.5 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI * 2,
+            spin: isMaple ? (Math.random() - 0.5) * 7 : 0,
+            color: isMaple ? (Math.random() < 0.65 ? '#D62828' : '#FF7A00') : '#FAF8F2',
+            stroke: isMaple ? '#090A0D' : '#C8372D',
+            life: isMaple ? 0.78 : 0.62,
+            maxLife: isMaple ? 0.78 : 0.62,
+          });
+        } else if (skinId === 'god_ex_gloves') {
+          const isBolt = colorRushNow && Math.random() < 0.46;
+          vfx.skinParticles.push({
+            shape: isBolt ? 'bolt' : 'shard',
+            x: ax,
+            y: ay,
+            vx: Math.cos(ang) * (spd * 1.15),
+            vy: Math.sin(ang) * (spd * 1.15) - 18,
+            ay: -12,
+            drag: 3.4,
+            size: isBolt ? 9 + Math.random() * 5 : 5 + Math.random() * 3.5,
+            rot: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 11,
+            color: Math.random() < 0.55 ? '#FFD21E' : '#FF2E63',
+            stroke: '#090A0D',
+            life: isBolt ? 0.32 : 0.46,
+            maxLife: isBolt ? 0.32 : 0.46,
+          });
+        }
+      };
+
+      if (justStartedRush) {
+        for (let b = 0; b < 9; b++) emitOneSkinParticle(true);
+      }
+
+      if (actor) {
+        const moveSpd = Math.hypot(actor.vx || 0, actor.vy || 0);
+        const activeMove = colorRushNow || moveSpd > 38;
+        vfx.skinParticleTimer -= vfxDt;
+        if (activeMove && vfx.skinParticleTimer <= 0) {
+          emitOneSkinParticle(false);
+          vfx.skinParticleTimer = colorRushNow ? 0.055 : 0.19;
+        }
+      }
+    } else {
+      vfx.prevColorRush = Boolean(state.screen === 'playing' && state.colorRushTimer > 0);
+    }
   }
 
   for (let i = vfx.particles.length - 1; i >= 0; i--) {
