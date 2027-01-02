@@ -1,36 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-  <defs>
-    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <circle cx="3" cy="3" r="1.8" fill="#FAF8F2" fill-opacity="0.16"/>
-    </pattern>
-  </defs>
-  <!-- SIN-CITY FILM-NEGATIVE SHIBUYA SCRAMBLE CROSSING POSTER! -->
-  <rect width="600" height="360" fill="#0B0E14"/>
-  <rect width="600" height="360" fill="url(#ht)"/>
-  <!-- Dramatic Diagonal "X" Scramble Crosswalk Stripes! -->
-  <g stroke="#FAF8F2" stroke-width="26" stroke-dasharray="28 18" opacity="0.88">
-    <line x1="-20" y1="20" x2="620" y2="340"/>
-    <line x1="-20" y1="340" x2="620" y2="20"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <!-- Pitch-black wet asphalt -->
+  <rect width="480" height="260" fill="#0A0C12"/>
+  <!-- Giant X-shaped Shibuya Scramble crosswalk stripes spanning edge to edge! -->
+  <g stroke="#FAF8F2" stroke-width="11" stroke-dasharray="14 10" opacity="0.92">
+    <line x1="20" y1="10" x2="460" y2="240"/>
+    <line x1="460" y1="10" x2="20" y2="240"/>
+    <line x1="240" y1="0" x2="240" y2="260" stroke-width="8" opacity="0.55"/>
+    <line x1="0" y1="130" x2="480" y2="130" stroke-width="8" opacity="0.55"/>
   </g>
-  <!-- Blazing Gold-Crimson Shinjuku Neon Tower Signs -->
-  <g transform="translate(36, 26) rotate(-4)">
-    <rect x="6" y="6" width="188" height="58" fill="#FF2E63"/>
-    <rect x="0" y="0" width="188" height="58" fill="#0B0E14" stroke="#FFD21E" stroke-width="5"/>
-    <text x="94" y="40" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#FFD21E">SHIBUYA</text>
+  <!-- Center neon crosswalk diamond -->
+  <polygon points="240,84 294,130 240,176 186,130" fill="#090A0D" stroke="#FF2E63" stroke-width="4"/>
+  <text x="240" y="136" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="16" fill="#FFD21E">SHIBUYA</text>
+
+  <!-- Towering neon skyscrapers framing top corners -->
+  <g stroke="#090A0D" stroke-width="3">
+    <rect x="0" y="0" width="118" height="72" fill="#171C2B"/>
+    <rect x="14" y="12" width="88" height="24" fill="#FF2E63"/>
+    <text x="58" y="29" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="13" fill="#FAF8F2" stroke="none">109 SHIBUYA</text>
+    <rect x="358" y="0" width="122" height="72" fill="#171C2B"/>
+    <rect x="372" y="14" width="94" height="24" fill="#00D1FF"/>
+    <text x="419" y="31" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="12" fill="#090A0D" stroke="none">急行 2× DOOR</text>
   </g>
-  <g transform="translate(384, 248) rotate(3)">
-    <rect x="6" y="6" width="190" height="58" fill="#00D1FF"/>
-    <rect x="0" y="0" width="190" height="58" fill="#0B0E14" stroke="#FF2E63" stroke-width="5"/>
-    <text x="95" y="40" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="26" fill="#FAF8F2">歌舞伎町!!</text>
+
+  <!-- Left Express Train slicing down left edge with cyan headlight beam! -->
+  <g transform="translate(36, 128) rotate(-4)" stroke="#FAF8F2" stroke-width="3.5">
+    <rect x="-26" y="-82" width="56" height="178" rx="6" fill="#161C2C"/>
+    <rect x="-18" y="-68" width="40" height="22" fill="#00D1FF" stroke="none"/>
+    <rect x="-22" y="-32" width="8" height="114" fill="#FFD21E" stroke="none"/>
+    <rect x="18" y="-32" width="8" height="114" fill="#FF2E63" stroke="none"/>
   </g>
-  <!-- Film-Negative Inverted Pure-White Suit Commuter Silhouettes -->
-  <g transform="translate(300, 194)">
-    <path d="M-86,120 L-54,-8 L54,-18 L86,120 Z" fill="#FAF8F2" stroke="#0B0E14" stroke-width="8"/>
-    <polygon points="-10,6 14,6 18,116 -14,116" fill="#FF2E63" stroke="#0B0E14" stroke-width="4"/>
-    <path d="M-38,-62 L44,-70 L38,-10 L2,12 L-34,-8 Z" fill="#0B0E14" stroke="#FAF8F2" stroke-width="6"/>
-    <polygon points="-22,-46 4,-50 0,-34 -20,-34" fill="#00D1FF"/>
-    <polygon points="14,-50 38,-52 34,-36 16,-36" fill="#00D1FF"/>
-    <path d="M-70,-82 L-48,-132 L58,-144 L72,-88 L52,-68 L-58,-58 Z" fill="#0B0E14" stroke="#FAF8F2" stroke-width="6"/>
-    <polygon points="-58,-72 60,-86 58,-74 -56,-62" fill="#FFD21E"/>
+  <!-- Directional arrows pointing to LEFT EXPRESS -->
+  <g fill="#FFD21E" stroke="#090A0D" stroke-width="2.5">
+    <polygon points="108,118 144,104 144,132"/>
+    <polygon points="108,154 144,140 144,168"/>
   </g>
 </svg>

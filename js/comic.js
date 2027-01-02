@@ -1,25 +1,27 @@
 import { T } from './tuning.js';
-import { COLORS, clamp } from './defs.js';
+import { clamp } from './defs.js';
 
-// Preload Poster-Grade Trigger Flat-Vector SVGs (100% identical illustration quality to Newspaper Scoops & Cut-ins!)
+// Dedicated 480x260 / 880x270 widescreen cinematic manga panel SVGs
+// (100% distinct from the square 420x420 settlement newspaper posters!)
 const COMIC_ART_URLS = Object.freeze({
   clock_panic: './assets/comics/comic-clock-jam.svg',
-  crowd_jam: './assets/scoops/scoop-bulldoze.svg',
-  chief_sweat: './assets/radio/radio-panic.svg',
-  chief_warn: './assets/radio/radio-gruff.svg',
-  chief_pale: './assets/radio/radio-panic.svg',
-  chief_shout: './assets/radio/radio-panic.svg',
-  chief_panic_noir: './assets/radio/radio-panic.svg',
+  crowd_jam: './assets/comics/comic-door-jam.svg',
+  chief_sweat: './assets/comics/comic-chief-desk.svg',
   red_button: './assets/comics/comic-red-button.svg',
   hero_glove: './assets/comics/comic-hero-glove.svg',
+  chief_warn: './assets/comics/comic-chief-rules.svg',
   hero_crate: './assets/comics/comic-hero-crate.svg',
-  hero_shades: './assets/scoops/scoop-parry.svg',
-  hero_breakout: './assets/cutins/cutin-ult.svg',
+  chief_pale: './assets/comics/comic-chief-shock.svg',
+  chief_shout: './assets/comics/comic-chief-whistle.svg',
+  hero_shades: './assets/comics/comic-hero-visor.svg',
+  hero_breakout: './assets/comics/comic-breakout-punch.svg',
+  chief_panic_noir: './assets/comics/comic-switch-bent.svg',
   shibuya_x: './assets/comics/comic-shibuya-noir.svg',
-  champagne_glint: './assets/cutins/cutin-champagne.svg',
-  hero_noir: './assets/scoops/scoop-parry.svg',
+  champagne_glint: './assets/comics/comic-champagne-tower.svg',
+  hero_noir: './assets/comics/comic-hero-noir-walk.svg',
+  hakone_switch: './assets/comics/comic-hakone-switch.svg',
   hero_towel: './assets/comics/comic-hakone-towel.svg',
-  hakone_left_train: './assets/scoops/scoop-hakone.svg',
+  hakone_left_train: './assets/comics/comic-hakone-leftdoor.svg',
   okami_glint: './assets/comics/comic-okami-boss.svg',
 });
 
@@ -36,6 +38,7 @@ if (typeof Image !== 'undefined') {
 export const COMIC_EPISODES = Object.freeze({
   opening_prelude: {
     id: 'opening_prelude',
+    shortLabel: '01 序幕',
     title: 'Vol.01 序幕 · 23:58 末班地狱',
     palette: { bg: '#0D1018', paper: '#F4EFE1', ink: '#090A0D', accent: '#FFD21E', pop: '#FF2E63', cool: '#00D1FF' },
     pages: [
@@ -48,10 +51,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'clock_panic',
             text: '完了完了！23:58 了，这帮醉鬼把车门全堵死了！！',
             poly: [
-              [34, 72],
-              [482, 62],
-              [456, 294],
-              [26, 306],
+              [34, 70],
+              [480, 62],
+              [458, 294],
+              [26, 304],
             ],
             shake: 1,
           },
@@ -61,10 +64,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'crowd_jam',
             text: '「挤不动了!!」「我 28 寸行李箱卡门里了!!」',
             poly: [
-              [500, 60],
-              [930, 74],
-              [924, 306],
-              [476, 292],
+              [500, 62],
+              [930, 72],
+              [924, 304],
+              [478, 292],
             ],
             shake: 0.6,
           },
@@ -74,10 +77,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_sweat',
             text: '全线晚点咱俩全得写检讨啊！！没办法了……',
             poly: [
-              [28, 326],
-              [474, 314],
-              [494, 570],
-              [36, 560],
+              [28, 322],
+              [474, 312],
+              [492, 548],
+              [36, 540],
             ],
             shake: 0.8,
           },
@@ -87,10 +90,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'red_button',
             text: '只能把传说中「从未晚点过 1 秒」的那个男人叫出来了!!',
             poly: [
-              [492, 314],
-              [926, 324],
-              [934, 566],
-              [512, 572],
+              [492, 312],
+              [926, 320],
+              [932, 544],
+              [510, 550],
             ],
             shake: 1.4,
           },
@@ -106,8 +109,8 @@ export const COMIC_EPISODES = Object.freeze({
             text: '夜班实习站务员，报到。（啪! 扯紧白手套）',
             poly: [
               [32, 68],
-              [490, 78],
-              [468, 298],
+              [488, 76],
+              [468, 296],
               [28, 288],
             ],
             shake: 0.9,
@@ -118,10 +121,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_warn',
             text: '记住两条死命令：第一必须准点，第二……绝对不准破坏站台公物!!',
             poly: [
-              [508, 76],
+              [506, 74],
               [932, 64],
               [926, 294],
-              [486, 302],
+              [486, 300],
             ],
             shake: 1.0,
           },
@@ -132,9 +135,9 @@ export const COMIC_EPISODES = Object.freeze({
             text: '明白。站长你把发车铃按住就行。',
             poly: [
               [30, 310],
-              [464, 322],
-              [484, 568],
-              [36, 562],
+              [464, 320],
+              [484, 548],
+              [36, 542],
             ],
             shake: 0.7,
           },
@@ -144,10 +147,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_pale',
             text: '等等!! 你眼神怎么锁死在自动贩卖机上了?! 修那个很贵的啊——!!',
             poly: [
-              [482, 320],
-              [928, 312],
-              [934, 566],
-              [502, 572],
+              [482, 318],
+              [928, 310],
+              [934, 546],
+              [502, 550],
             ],
             shake: 1.5,
           },
@@ -158,6 +161,7 @@ export const COMIC_EPISODES = Object.freeze({
 
   mainline_launch: {
     id: 'mainline_launch',
+    shortLabel: '02 发车',
     title: 'Vol.01 发车 · 破格发车!!',
     palette: { bg: '#0D1018', paper: '#F4EFE1', ink: '#090A0D', accent: '#FFD21E', pop: '#FF2E63', cool: '#00D1FF' },
     pages: [
@@ -170,10 +174,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_shout',
             text: '管不了了!! 赔偿账单明天再算，给我准点发车——!!',
             poly: [
-              [34, 72],
-              [550, 62],
+              [34, 70],
+              [548, 62],
               [512, 270],
-              [28, 286],
+              [28, 284],
             ],
             shake: 1.4,
           },
@@ -183,9 +187,9 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_shades',
             text: '23:59 · 全员上车。',
             poly: [
-              [568, 62],
-              [930, 74],
-              [922, 286],
+              [566, 62],
+              [930, 72],
+              [922, 284],
               [530, 272],
             ],
             shake: 0.9,
@@ -196,10 +200,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_breakout',
             text: '一拳砸碎漫画边框 — 准点发车 START!!',
             poly: [
-              [36, 304],
-              [928, 296],
-              [918, 568],
-              [44, 574],
+              [36, 300],
+              [928, 294],
+              [918, 546],
+              [44, 552],
             ],
             shake: 1.8,
             breakout: true,
@@ -211,6 +215,7 @@ export const COMIC_EPISODES = Object.freeze({
 
   shinjuku_intro: {
     id: 'shinjuku_intro',
+    shortLabel: '03 新宿',
     title: 'Vol.02 番外 · 新宿底片夜战',
     palette: { bg: '#090A0D', paper: '#151822', ink: '#FAF8F2', accent: '#FFD21E', pop: '#FF2E63', cool: '#00D1FF' },
     pages: [
@@ -223,10 +228,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_panic_noir',
             text: '喂!! 你把横滨道岔砸歪了，末班车拐去新宿歌舞伎町了!!',
             poly: [
-              [34, 70],
+              [34, 68],
               [484, 62],
-              [460, 294],
-              [28, 304],
+              [460, 292],
+              [28, 302],
             ],
             shake: 1.2,
           },
@@ -237,9 +242,9 @@ export const COMIC_EPISODES = Object.freeze({
             text: '「下一站：涩谷全向十字路口 — 左侧双倍急行门同步开启!!」',
             poly: [
               [502, 62],
-              [930, 74],
-              [922, 304],
-              [478, 292],
+              [930, 72],
+              [922, 302],
+              [478, 290],
             ],
             shake: 0.8,
           },
@@ -249,10 +254,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'champagne_glint',
             text: '呵，穿着白手套闯进我的不夜城？先砸碎我的黄金香槟塔吧！',
             poly: [
-              [30, 322],
-              [512, 312],
-              [532, 570],
-              [36, 562],
+              [30, 318],
+              [512, 310],
+              [530, 548],
+              [36, 542],
             ],
             shake: 1.1,
           },
@@ -262,10 +267,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_noir',
             text: '不夜城也得遵守 23:59 时刻表。',
             poly: [
-              [530, 314],
-              [926, 322],
-              [932, 568],
-              [550, 572],
+              [530, 312],
+              [926, 320],
+              [932, 546],
+              [548, 550],
             ],
             shake: 1.5,
             breakout: true,
@@ -277,6 +282,7 @@ export const COMIC_EPISODES = Object.freeze({
 
   hakone_intro: {
     id: 'hakone_intro',
+    shortLabel: '04 箱根',
     title: 'Vol.03 番外 · 箱根秘汤西行篇',
     palette: { bg: '#1D1410', paper: '#F3E9D6', ink: '#090A0D', accent: '#FFD21E', pop: '#C8372D', cool: '#00B8EA' },
     pages: [
@@ -286,13 +292,13 @@ export const COMIC_EPISODES = Object.freeze({
           {
             speaker: '站长',
             voice: 'chief',
-            art: 'chief_sweat',
+            art: 'hakone_switch',
             text: '喂喂喂!! 那是往西去箱根的登山车！你把一车社畜拉去温泉乡干嘛?!',
             poly: [
-              [34, 70],
+              [34, 68],
               [490, 62],
-              [466, 294],
-              [28, 304],
+              [466, 292],
+              [28, 302],
             ],
             shake: 1.3,
           },
@@ -303,9 +309,9 @@ export const COMIC_EPISODES = Object.freeze({
             text: '加班太累了，全员公费泡汤。（帽顶已稳稳叠好白毛巾）',
             poly: [
               [508, 62],
-              [930, 74],
-              [922, 304],
-              [484, 292],
+              [930, 72],
+              [922, 302],
+              [484, 290],
             ],
             shake: 0.7,
           },
@@ -315,10 +321,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hakone_left_train',
             text: '「注意！箱根西行线车门全在左侧 ◀，顺坡逆坡请小心脚下湿滑！」',
             poly: [
-              [30, 322],
-              [512, 312],
-              [532, 570],
-              [36, 562],
+              [30, 318],
+              [512, 310],
+              [530, 548],
+              [36, 542],
             ],
             shake: 0.9,
           },
@@ -328,10 +334,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'okami_glint',
             text: '想在我大涌谷秘汤撒野？连人带木桶一起煮熟了吧！',
             poly: [
-              [530, 314],
-              [926, 322],
-              [932, 568],
-              [550, 572],
+              [530, 312],
+              [926, 320],
+              [932, 546],
+              [548, 550],
             ],
             shake: 1.5,
             breakout: true,
@@ -348,6 +354,7 @@ export function createComicPlayer() {
   return {
     active: false,
     episodeId: null,
+    fromShelf: false,
     pageIndex: 0,
     panelIndex: 0,
     panelTimer: 0,
@@ -355,12 +362,13 @@ export function createComicPlayer() {
     typeAcc: 0,
     pageFlipTimer: 0,
     shatterTimer: 0,
+    inputCooldown: 0,
     shards: [],
     onDone: null,
   };
 }
 
-export function startComicEpisode(cp, episodeId, onDone) {
+export function startComicEpisode(cp, episodeId, onDone, options = {}) {
   const ep = COMIC_EPISODES[episodeId];
   if (!ep) {
     if (onDone) onDone();
@@ -368,13 +376,15 @@ export function startComicEpisode(cp, episodeId, onDone) {
   }
   cp.active = true;
   cp.episodeId = episodeId;
+  cp.fromShelf = Boolean(options.fromShelf);
   cp.pageIndex = 0;
   cp.panelIndex = 0;
   cp.panelTimer = 0;
   cp.charsShown = 0;
   cp.typeAcc = 0;
-  cp.pageFlipTimer = 0.22;
+  cp.pageFlipTimer = 0.2;
   cp.shatterTimer = 0;
+  cp.inputCooldown = 0.22;
   cp.shards = [];
   cp.onDone = onDone || null;
 }
@@ -384,23 +394,25 @@ export function skipComic(cp) {
   const done = cp.onDone;
   cp.active = false;
   cp.episodeId = null;
+  cp.fromShelf = false;
+  cp.shatterTimer = 0;
   cp.onDone = null;
   if (done) done();
 }
 
 function triggerComicShatter(cp, audio) {
-  cp.shatterTimer = 0.4;
+  cp.shatterTimer = 0.36;
   cp.shards = [];
   for (let i = 0; i < 20; i++) {
     const ang = (i / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-    const spd = 420 + Math.random() * 520;
+    const spd = 440 + Math.random() * 520;
     cp.shards.push({
       x: T.WORLD_W * 0.5 + (Math.random() - 0.5) * 280,
       y: T.WORLD_H * 0.5 + (Math.random() - 0.5) * 180,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd - 90,
-      w: 44 + Math.random() * 76,
-      h: 28 + Math.random() * 54,
+      w: 44 + Math.random() * 74,
+      h: 28 + Math.random() * 52,
       rot: (Math.random() - 0.5) * 0.5,
       spin: (Math.random() - 0.5) * 11,
       col: i % 3 === 0 ? '#FFD21E' : i % 3 === 1 ? '#FF2E63' : '#F4EFE1',
@@ -411,25 +423,27 @@ function triggerComicShatter(cp, audio) {
 }
 
 export function advanceComic(cp, audio) {
-  if (!cp.active || cp.shatterTimer > 0) return;
+  if (!cp.active || cp.shatterTimer > 0 || cp.inputCooldown > 0) return;
   const ep = COMIC_EPISODES[cp.episodeId];
   if (!ep) return;
   const page = ep.pages[cp.pageIndex];
   const panel = page.panels[cp.panelIndex];
 
-  // If current text is still typing, complete it immediately!
+  // If current text is still typing, finish it cleanly on click (then wait for next click!)
   if (cp.charsShown < panel.text.length) {
     cp.charsShown = panel.text.length;
-    cp.panelTimer = Math.max(cp.panelTimer, 0.35);
+    cp.inputCooldown = 0.14;
+    if (audio && audio.playRadioBlip) audio.playRadioBlip();
     return;
   }
 
-  // Otherwise advance panel -> next page -> shatter finish!
+  // Advance panel -> next page -> shatter finish!
   if (cp.panelIndex + 1 < page.panels.length) {
     cp.panelIndex += 1;
     cp.panelTimer = 0;
     cp.charsShown = 0;
     cp.typeAcc = 0;
+    cp.inputCooldown = 0.15;
     if (audio && audio.playDash) audio.playDash();
   } else if (cp.pageIndex + 1 < ep.pages.length) {
     cp.pageIndex += 1;
@@ -437,7 +451,8 @@ export function advanceComic(cp, audio) {
     cp.panelTimer = 0;
     cp.charsShown = 0;
     cp.typeAcc = 0;
-    cp.pageFlipTimer = 0.28;
+    cp.pageFlipTimer = 0.24;
+    cp.inputCooldown = 0.22;
     if (audio && audio.playLightSwing) audio.playLightSwing(2);
   } else {
     triggerComicShatter(cp, audio);
@@ -446,6 +461,10 @@ export function advanceComic(cp, audio) {
 
 export function updateComic(cp, dt, audio) {
   if (!cp.active) return;
+  if (cp.inputCooldown > 0) {
+    cp.inputCooldown = Math.max(0, cp.inputCooldown - dt);
+  }
+
   if (cp.shatterTimer > 0) {
     cp.shatterTimer -= dt;
     for (let i = 0; i < cp.shards.length; i++) {
@@ -459,6 +478,7 @@ export function updateComic(cp, dt, audio) {
       const done = cp.onDone;
       cp.active = false;
       cp.episodeId = null;
+      cp.fromShelf = false;
       cp.onDone = null;
       if (done) done();
     }
@@ -476,7 +496,7 @@ export function updateComic(cp, dt, audio) {
 
   cp.panelTimer += dt;
   if (cp.charsShown < panel.text.length) {
-    cp.typeAcc += dt * 36;
+    cp.typeAcc += dt * 42;
     while (cp.typeAcc >= 1 && cp.charsShown < panel.text.length) {
       cp.typeAcc -= 1;
       cp.charsShown += 1;
@@ -484,57 +504,91 @@ export function updateComic(cp, dt, audio) {
         audio.playRadioBlip();
       }
     }
-  } else if (cp.panelTimer >= 2.85) {
-    // Gentle hands-free auto-advance if player simply sits back and watches!
-    advanceComic(cp, audio);
   }
 }
 
 export function getComicSkipBox() {
-  // Bottom-right corner cleanly avoids top-right EYE/LOG DOM pills and stays thumb-reachable on mobile!
-  return { x: T.WORLD_W - 166, y: T.WORLD_H - 42, w: 146, h: 30 };
+  return { x: T.WORLD_W - 168, y: T.WORLD_H - 40, w: 146, h: 30 };
+}
+
+export function getComicChapterBoxes() {
+  const out = [];
+  const startX = 452;
+  const w = 74;
+  const gap = 6;
+  for (let i = 0; i < COMIC_SHELF_ORDER.length; i++) {
+    const epId = COMIC_SHELF_ORDER[i];
+    const ep = COMIC_EPISODES[epId];
+    out.push({
+      episodeId: epId,
+      label: ep ? ep.shortLabel : `0${i + 1}`,
+      x: startX + i * (w + gap),
+      y: 16,
+      w,
+      h: 30,
+    });
+  }
+  return out;
+}
+
+function isPointerInside(pointer, box) {
+  if (!pointer) return false;
+  return (
+    pointer.x >= box.x &&
+    pointer.x <= box.x + box.w &&
+    pointer.y >= box.y &&
+    pointer.y <= box.y + box.h
+  );
+}
+
+function drawWrappedText(ctx, text, x, y, maxW, lineH) {
+  const lines = [];
+  let cur = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = cur + ch;
+    if (ctx.measureText(next).width > maxW && cur.length > 0) {
+      lines.push(cur);
+      cur = ch;
+      if (lines.length >= 2) break;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur && lines.length < 2) {
+    lines.push(cur);
+  }
+  for (let i = 0; i < lines.length; i++) {
+    ctx.fillText(lines[i], x, y + i * lineH, maxW);
+  }
 }
 
 function drawPanelArt(ctx, art, minX, minY, boxW, boxH, t, pal, enterAge) {
   const img = COMIC_IMAGES[art];
   if (img && img.complete && img.naturalWidth > 0) {
-    // Cover-fit poster SVG inside the slanted polygon with gentle anime Ken Burns drift!
-    const zoom = 1.05 + Math.sin(t * 1.4) * 0.02 + Math.max(0, 0.08 - enterAge * 0.28);
-    const driftX = Math.sin(t * 1.1) * 4;
-    const driftY = Math.cos(t * 0.9) * 3;
+    // Widescreen manga SVG cover-fit with subtle anime camera settle & gentle breathing drift
+    const settle = Math.max(0, 0.05 - enterAge * 0.22);
+    const zoom = 1.03 + Math.sin(t * 1.2) * 0.012 + settle;
+    const driftX = Math.sin(t * 0.9) * 3;
+    const driftY = Math.cos(t * 0.8) * 2;
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
     const scale = Math.max(boxW / iw, boxH / ih) * zoom;
     const dw = iw * scale;
     const dh = ih * scale;
     const dx = minX + (boxW - dw) * 0.5 + driftX;
-    // Slight upward framing bias so characters' faces stay cleanly above the bottom dialogue bar!
-    const dy = minY + (boxH - dh) * 0.36 + driftY;
+    const dy = minY + (boxH - dh) * 0.44 + driftY;
     ctx.drawImage(img, dx, dy, dw, dh);
-
-    // Subtle dramatic comic impact overlay for breakout panels!
-    if (art === 'hero_breakout') {
-      ctx.save();
-      ctx.fillStyle = COLORS.yellow;
-      ctx.strokeStyle = '#090A0D';
-      ctx.lineWidth = 6;
-      ctx.font = '900 44px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeText('23:59 · 定刻発車!!', minX + boxW * 0.5, minY + boxH * 0.48);
-      ctx.fillText('23:59 · 定刻発車!!', minX + boxW * 0.5, minY + boxH * 0.48);
-      ctx.restore();
-    }
     return;
   }
-  // Clean bold graphic fallback while SVG finishes decoding on first frame
   ctx.fillStyle = pal.paper;
   ctx.fillRect(minX, minY, boxW, boxH);
 }
 
-export function renderComicOverlay(ctx, cp, time) {
+export function renderComicOverlay(ctx, cp, time, pointer = null) {
   if (!cp || !cp.active) return;
 
-  // Shatter explosion revealing the live Title or ST-01 platform right underneath!
+  // Shatter explosion revealing the live Title or next stage right underneath!
   if (cp.shatterTimer > 0) {
     ctx.save();
     for (let i = 0; i < cp.shards.length; i++) {
@@ -542,7 +596,7 @@ export function renderComicOverlay(ctx, cp, time) {
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.rot);
-      ctx.globalAlpha = clamp(cp.shatterTimer / 0.35, 0, 1);
+      ctx.globalAlpha = clamp(cp.shatterTimer / 0.34, 0, 1);
       ctx.fillStyle = s.col;
       ctx.strokeStyle = '#090A0D';
       ctx.lineWidth = 3;
@@ -564,34 +618,54 @@ export function renderComicOverlay(ctx, cp, time) {
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, T.WORLD_W, T.WORLD_H);
 
-  // Page-flip subtle slide-in
-  if (cp.pageFlipTimer > 0) {
-    const f = cp.pageFlipTimer / 0.28;
-    ctx.translate(f * 120, 0);
-  }
+  // Subtle horizontal slide on page flip (only applied to panels, not fixed UI chrome!)
+  const flipShiftX = cp.pageFlipTimer > 0 ? (cp.pageFlipTimer / 0.24) * 90 : 0;
 
   // Top chapter banner
+  const headerW = cp.fromShelf ? 414 : 520;
   ctx.fillStyle = pal.accent;
-  ctx.fillRect(24, 14, 520, 34);
+  ctx.fillRect(24, 14, headerW, 34);
   ctx.strokeStyle = '#090A0D';
   ctx.lineWidth = 3;
-  ctx.strokeRect(24, 14, 520, 34);
+  ctx.strokeRect(24, 14, headerW, 34);
   ctx.fillStyle = '#090A0D';
-  ctx.font = '900 15px sans-serif';
+  ctx.font = '900 14.5px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`${page.header}  (第 ${cp.pageIndex + 1}/${ep.pages.length} 页)`, 38, 36);
+  ctx.fillText(`${page.header}  (第 ${cp.pageIndex + 1}/${ep.pages.length} 页)`, 36, 36, headerW - 22);
+
+  // Optional 4-chapter selector pills when browsing from 📚 漫画刊!
+  if (cp.fromShelf) {
+    const chBoxes = getComicChapterBoxes();
+    for (let i = 0; i < chBoxes.length; i++) {
+      const cb = chBoxes[i];
+      const active = cb.episodeId === cp.episodeId;
+      const hov = isPointerInside(pointer, cb);
+      ctx.fillStyle = active ? pal.pop : hov ? pal.accent : '#141926';
+      ctx.fillRect(cb.x, cb.y, cb.w, cb.h);
+      ctx.strokeStyle = active || hov ? '#FAF8F2' : '#58647A';
+      ctx.lineWidth = active ? 2.5 : 1.8;
+      ctx.strokeRect(cb.x, cb.y, cb.w, cb.h);
+      ctx.fillStyle = active ? '#FAF8F2' : hov ? '#090A0D' : '#D4DCF0';
+      ctx.font = '900 11.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(cb.label, cb.x + cb.w * 0.5, cb.y + 19);
+    }
+  }
 
   // Draw all revealed panels up to panelIndex!
+  ctx.save();
+  if (flipShiftX > 0) {
+    ctx.translate(flipShiftX, 0);
+  }
   for (let i = 0; i <= cp.panelIndex; i++) {
     const pan = page.panels[i];
     const isCurrent = i === cp.panelIndex;
     const enterProg = isCurrent ? clamp(cp.panelTimer / 0.16, 0, 1) : 1;
-    const overshoot = enterProg < 1 ? 1 + Math.sin(enterProg * Math.PI) * 0.05 : 1;
-    const shakeAmt = isCurrent && cp.panelTimer < 0.22 ? (pan.shake || 0.8) * 5 * (1 - cp.panelTimer / 0.22) : 0;
-    const sx = (Math.random() - 0.5) * shakeAmt;
-    const sy = (Math.random() - 0.5) * shakeAmt;
+    const overshoot = enterProg < 1 ? 1 + Math.sin(enterProg * Math.PI) * 0.045 : 1;
+    const shakeAmt = isCurrent && cp.panelTimer < 0.2 ? (pan.shake || 0.8) * 4.5 * (1 - cp.panelTimer / 0.2) : 0;
+    const sx = shakeAmt > 0 ? Math.sin(time * 95 + i) * shakeAmt : 0;
+    const sy = shakeAmt > 0 ? Math.cos(time * 83 + i) * shakeAmt : 0;
 
-    // Polygon centroid
     let cx = 0;
     let cy = 0;
     for (let k = 0; k < pan.poly.length; k++) {
@@ -636,9 +710,9 @@ export function renderComicOverlay(ctx, cp, time) {
     const pMaxY = Math.max(...pan.poly.map((p) => p[1]));
     drawPanelArt(ctx, pan.art, pMinX, pMinY, pMaxX - pMinX, pMaxY - pMinY, time, pal, isCurrent ? cp.panelTimer : 1);
 
-    // Dim non-active previous panels slightly so focus snaps 100% to active speaker!
+    // Dim previous panels slightly so focus stays crisp on the current speaker
     if (!isCurrent) {
-      ctx.fillStyle = 'rgba(9, 10, 13, 0.34)';
+      ctx.fillStyle = 'rgba(9, 10, 13, 0.30)';
       ctx.fillRect(0, 0, T.WORLD_W, T.WORLD_H);
     }
     ctx.restore();
@@ -655,16 +729,15 @@ export function renderComicOverlay(ctx, cp, time) {
     ctx.closePath();
     ctx.stroke();
 
-    // Comic dialogue box anchored along bottom of panel!
+    // Comic dialogue box anchored along bottom of panel (2-line wrapped, zero text squishing!)
     const textShown = isCurrent ? pan.text.slice(0, cp.charsShown) : pan.text;
-    const minX = Math.min(...pan.poly.map((p) => p[0])) + 14;
-    const maxX = Math.max(...pan.poly.map((p) => p[0])) - 14;
-    const maxY = Math.max(...pan.poly.map((p) => p[1])) - 12;
+    const minX = pMinX + 14;
+    const maxX = pMaxX - 14;
     const boxW = maxX - minX;
-    const boxH = 54;
-    const boxY = maxY - boxH;
+    const boxH = 56;
+    const boxY = pMaxY - 10 - boxH;
 
-    ctx.fillStyle = '#090A0D';
+    ctx.fillStyle = 'rgba(9, 10, 13, 0.94)';
     ctx.fillRect(minX, boxY, boxW, boxH);
     ctx.strokeStyle = isCurrent ? pal.pop : '#5A657D';
     ctx.lineWidth = 2.4;
@@ -672,25 +745,36 @@ export function renderComicOverlay(ctx, cp, time) {
 
     // Speaker pill
     ctx.fillStyle = pan.speaker === '主角' ? pal.cool : pan.speaker === '站长' ? pal.accent : pal.pop;
-    ctx.fillRect(minX + 6, boxY - 12, 76, 18);
+    ctx.fillRect(minX + 6, boxY - 12, 78, 18);
     ctx.fillStyle = '#090A0D';
     ctx.font = '900 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(pan.speaker, minX + 44, boxY + 1);
+    ctx.fillText(pan.speaker, minX + 45, boxY + 1);
 
-    // Dialogue text (auto-fit width)
+    // Crisp 2-line wrapped dialogue text
     ctx.fillStyle = '#FAF8F2';
-    ctx.font = '900 14px sans-serif';
+    ctx.font = '900 13.5px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(textShown, minX + 12, boxY + 32, boxW - 24);
+    drawWrappedText(ctx, textShown, minX + 12, boxY + 23, boxW - 36, 19);
+
+    // Bouncing ▼ continue indicator once current panel finishes typing!
+    if (isCurrent && cp.charsShown >= pan.text.length) {
+      const bob = Math.sin(time * 7.5) * 2.5;
+      ctx.fillStyle = pal.accent;
+      ctx.font = '900 13px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('▼', minX + boxW - 10, boxY + boxH - 9 + bob);
+    }
     ctx.restore();
   }
+  ctx.restore();
 
-  // Bottom-right Skip button & Bottom-left click-to-continue prompt
+  // Bottom-right Skip button (with hover highlight) & Bottom-left manual advance hint
   const skipBox = getComicSkipBox();
-  ctx.fillStyle = '#090A0D';
+  const skipHov = isPointerInside(pointer, skipBox);
+  ctx.fillStyle = skipHov ? pal.pop : '#090A0D';
   ctx.fillRect(skipBox.x, skipBox.y, skipBox.w, skipBox.h);
-  ctx.strokeStyle = pal.pop;
+  ctx.strokeStyle = skipHov ? '#FAF8F2' : pal.pop;
   ctx.lineWidth = 2.5;
   ctx.strokeRect(skipBox.x, skipBox.y, skipBox.w, skipBox.h);
   ctx.fillStyle = '#FAF8F2';
@@ -698,9 +782,24 @@ export function renderComicOverlay(ctx, cp, time) {
   ctx.textAlign = 'center';
   ctx.fillText('跳过漫画 [ESC] >>', skipBox.x + skipBox.w * 0.5, skipBox.y + 19);
 
+  const isLastPanelOfPage = cp.panelIndex + 1 >= page.panels.length;
+  const isLastPage = cp.pageIndex + 1 >= ep.pages.length;
+  const nextVerb =
+    cp.charsShown < page.panels[cp.panelIndex].text.length
+      ? '显示整句'
+      : isLastPanelOfPage && isLastPage
+      ? '破框开打!!'
+      : isLastPanelOfPage
+      ? '翻至下一页'
+      : '下一格';
+
   ctx.fillStyle = pal.accent;
   ctx.font = '800 12px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('点击画面 / 按 [Space / Enter] 继续下一格  ·  右键或 [ESC] 跳过', 28, T.WORLD_H - 20);
+  ctx.fillText(
+    `点击画面 / [Space / Enter] ${nextVerb}  ·  [ESC] 或右下角跳过`,
+    28,
+    T.WORLD_H - 18
+  );
   ctx.restore();
 }

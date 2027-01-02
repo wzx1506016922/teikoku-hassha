@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <!-- Pitch-black anime cinema letterbox bars + intense focus lines -->
+  <rect width="480" height="260" fill="#090A0D"/>
+  <polygon points="0,34 480,14 480,192 0,208" fill="#162033"/>
+  <!-- Sharp diagonal light shafts -->
+  <polygon points="60,28 130,24 85,204 20,206" fill="#00D1FF" opacity="0.22"/>
+  <polygon points="320,18 410,14 360,196 280,200" fill="#FFD21E" opacity="0.22"/>
+
+  <!-- Extreme close-up: White Cap Brim + Gold Railway Crest -->
+  <polygon points="10,20 470,4 462,62 18,78" fill="#FAF8F2" stroke="#090A0D" stroke-width="6"/>
+  <polygon points="16,52 464,36 462,56 18,72" fill="#FFD21E" stroke="#090A0D" stroke-width="4"/>
+  <!-- Sharp black visor shadow -->
+  <polygon points="24,72 456,56 436,92 44,104" fill="#090A0D"/>
+
+  <!-- Sleek dark wrap-around sunglasses filling mid-frame! -->
+  <g stroke="#090A0D" stroke-width="6" stroke-linejoin="round">
+    <polygon points="54,102 224,96 212,168 78,172" fill="#0D1829"/>
+    <polygon points="256,94 426,88 402,162 268,166" fill="#0D1829"/>
+    <line x1="220" y1="112" x2="260" y2="110" stroke="#FFD21E" stroke-width="7"/>
+  </g>
+  <!-- Crisp cyan reflection of "23:59" inside left lens & train headlights in right lens! -->
+  <text x="142" y="146" text-anchor="middle" font-family="monospace" font-weight="900" font-size="36" fill="#00D1FF">23:59</text>
+  <polygon points="292,146 392,110 384,132 302,158" fill="#FFD21E" opacity="0.9"/>
+  <circle cx="352" cy="128" r="14" fill="#FFFFFF"/>
+
+  <!-- Razor-sharp 4-point anime lens glint! -->
+  <polygon points="352,72 360,118 418,128 360,138 352,184 344,138 286,128 344,118" fill="#FFFFFF" stroke="#00D1FF" stroke-width="2.5"/>
+  <text x="34" y="196" font-family="sans-serif" font-weight="900" font-size="22" fill="#FFD21E" stroke="#090A0D" stroke-width="5" paint-order="stroke">キラーン!!</text>
+</svg>

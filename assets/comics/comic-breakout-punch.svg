@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 270">
+  <defs>
+    <pattern id="spd" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.5" fill="#090A0D" opacity="0.22"/>
+    </pattern>
+  </defs>
+  <!-- High-voltage sunrise-gold & crimson radial impact spread -->
+  <rect width="880" height="270" fill="#FFD21E"/>
+  <g fill="#FF2E63">
+    <polygon points="450,126 0,0 140,0"/>
+    <polygon points="450,126 260,0 380,0"/>
+    <polygon points="450,126 520,0 640,0"/>
+    <polygon points="450,126 740,0 880,0 880,50"/>
+    <polygon points="450,126 880,145 880,230"/>
+    <polygon points="450,126 0,135 0,210"/>
+  </g>
+  <rect width="880" height="270" fill="url(#spd)"/>
+
+  <!-- Sleek Shonan commuter train streaking horizontally behind hero -->
+  <g transform="translate(0, 62)" stroke="#090A0D" stroke-width="5">
+    <polygon points="40,18 880,4 880,98 20,108" fill="#DCE4EE"/>
+    <polygon points="34,62 880,50 880,68 30,80" fill="#228B54"/>
+    <polygon points="30,80 880,68 880,78 28,90" fill="#F07C19"/>
+    <rect x="94" y="24" width="66" height="32" fill="#182236"/>
+    <rect x="182" y="22" width="66" height="32" fill="#182236"/>
+    <rect x="614" y="16" width="66" height="32" fill="#182236"/>
+    <rect x="704" y="14" width="66" height="32" fill="#182236"/>
+  </g>
+
+  <!-- Shattered black manga panel border shards exploding outward! -->
+  <g fill="#090A0D" stroke="#FAF8F2" stroke-width="3">
+    <polygon points="150,24 220,42 186,86 124,62"/>
+    <polygon points="680,18 758,48 712,92 644,54"/>
+    <polygon points="210,152 276,136 254,196 184,186"/>
+    <polygon points="622,140 698,162 662,208 594,182"/>
+    <polygon points="310,14 364,8 348,46 298,38"/>
+    <polygon points="532,12 590,22 566,52 518,38"/>
+  </g>
+
+  <!-- GIANT FORESHORTENED WHITE-GLOVED FIST PUNCHING STRAIGHT AT VIEWER!! -->
+  <g transform="translate(446, 122)" stroke="#090A0D" stroke-width="7" stroke-linejoin="round">
+    <!-- Hero sleeve rushing forward -->
+    <polygon points="-220,104 -90,-10 74,-18 190,104" fill="#141B2B"/>
+    <polygon points="-130,30 -72,18 -64,52 -124,64" fill="#FFD21E"/>
+    <!-- Massive foreshortened knuckles -->
+    <path d="M-112,-68 L114,-74 L132,18 L92,76 L-88,78 L-128,16 Z" fill="#FAF8F2"/>
+    <!-- Knuckle dividers -->
+    <line x1="-54" y1="-70" x2="-48" y2="8" stroke-width="5.5"/>
+    <line x1="2" y1="-72" x2="4" y2="10" stroke-width="5.5"/>
+    <line x1="58" y1="-72" x2="54" y2="8" stroke-width="5.5"/>
+    <!-- Thumb locked across bottom -->
+    <path d="M-92,16 L46,12 L58,64 L-76,68 Z" fill="#EDEAE0"/>
+    <!-- Cyan shockwave aura ring around fist -->
+    <ellipse cx="0" cy="0" rx="154" ry="96" fill="none" stroke="#00D1FF" stroke-width="6" stroke-dasharray="28 14"/>
+  </g>
+
+  <!-- Giant manga SFX -->
+  <text x="38" y="84" font-family="sans-serif" font-weight="900" font-size="44" fill="#FAF8F2" stroke="#090A0D" stroke-width="9" paint-order="stroke">ドゴォン!!</text>
+  <text x="640" y="96" font-family="sans-serif" font-weight="900" font-size="38" fill="#00D1FF" stroke="#090A0D" stroke-width="8" paint-order="stroke">定刻発車!!</text>
+</svg>

@@ -1,40 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
   <defs>
-    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <circle cx="3" cy="3" r="1.8" fill="#0B0E14" fill-opacity="0.22"/>
+    <pattern id="rad" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#090A0D" opacity="0.18"/>
     </pattern>
   </defs>
-  <rect width="600" height="360" fill="#0B0E14"/>
-  <polygon points="220,0 600,0 600,360 120,360" fill="#FF2E63"/>
-  <polygon points="220,0 600,0 600,360 120,360" fill="url(#ht)"/>
-  <g fill="#FFD21E" fill-opacity="0.26">
-    <polygon points="340,210 0,0 75,0"/>
-    <polygon points="340,210 520,0 600,0"/>
-    <polygon points="340,210 600,150 600,220"/>
-    <polygon points="340,210 0,240 0,310"/>
+  <!-- High-energy manga action burst backdrop -->
+  <rect width="480" height="260" fill="#FF2E63"/>
+  <g fill="#FFD21E" opacity="0.45">
+    <polygon points="270,152 0,0 70,0"/>
+    <polygon points="270,152 160,0 240,0"/>
+    <polygon points="270,152 340,0 430,0"/>
+    <polygon points="270,152 480,30 480,105"/>
+    <polygon points="270,152 480,175 480,245"/>
+    <polygon points="270,152 0,110 0,185"/>
   </g>
-  <!-- Heavy Console Base & Giant Emergency Call Dome Button! -->
-  <g transform="translate(335, 250)">
-    <polygon points="-165,30 165,30 198,110 -198,110" fill="#232B3E" stroke="#0B0E14" stroke-width="8"/>
-    <ellipse cx="0" cy="24" rx="112" ry="44" fill="#FFD21E" stroke="#0B0E14" stroke-width="7"/>
-    <path d="M-92,16 C-92,-56 92,-56 92,16 Z" fill="#FF2E63" stroke="#0B0E14" stroke-width="8"/>
-    <ellipse cx="-26" cy="-14" rx="22" ry="10" fill="#FFFFFF" fill-opacity="0.55" transform="rotate(-18 -26 -14)"/>
-    <text x="0" y="10" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#FFFFFF">紧急呼叫</text>
+  <rect width="480" height="260" fill="url(#rad)"/>
+
+  <!-- Heavy steel console pedestal -->
+  <polygon points="106,162 418,162 456,260 66,260" fill="#2A3242" stroke="#090A0D" stroke-width="6"/>
+  <!-- Hazard stripes -->
+  <rect x="132" y="176" width="258" height="20" fill="#FFD21E" stroke="#090A0D" stroke-width="4"/>
+  <path d="M150,176 L138,196 M182,176 L170,196 M214,176 L202,196 M246,176 L234,196 M278,176 L266,196 M310,176 L298,196 M342,176 L330,196 M374,176 L362,196" stroke="#090A0D" stroke-width="6"/>
+
+  <!-- Flipped-open translucent safety cover -->
+  <polygon points="338,148 398,72 442,92 384,162" fill="#00D1FF" fill-opacity="0.35" stroke="#090A0D" stroke-width="4"/>
+
+  <!-- Giant red dome emergency button -->
+  <ellipse cx="268" cy="158" rx="84" ry="26" fill="#090A0D"/>
+  <path d="M194,154 C194,104 342,104 342,154 Z" fill="#E61E46" stroke="#090A0D" stroke-width="6"/>
+  <path d="M214,132 Q264,114 316,130" fill="none" stroke="#FF8CA0" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Stationmaster navy sleeve + white-gloved fist SLAMMING straight down! -->
+  <g stroke="#090A0D" stroke-width="6" stroke-linejoin="round">
+    <polygon points="0,0 132,0 246,96 200,136 44,58 0,34" fill="#182236"/>
+    <line x1="168" y1="74" x2="218" y2="112" stroke="#FFD21E" stroke-width="5"/>
+    <rect x="208" y="64" width="76" height="64" rx="14" transform="rotate(14 246 96)" fill="#FAF8F2"/>
   </g>
-  <!-- Stationmaster's Shaking Gloved Hand Slamming Down! -->
-  <g transform="translate(274, 118) rotate(14)">
-    <path d="M-190,-95 L-26,-26 L-44,44 L-210,-16 Z" fill="#0B0E14" stroke="#FFFFFF" stroke-width="5"/>
-    <path d="M-40,-34 L54,-22 C74,-18 76,6 56,16 L70,22 C86,32 76,56 54,56 L-36,46 C-54,42 -56,-28 -40,-34 Z"
-          fill="#FFFFFF" stroke="#0B0E14" stroke-width="8" stroke-linejoin="round"/>
-  </g>
-  <!-- Explosive Impact Star -->
-  <g transform="translate(336, 178)">
-    <polygon points="0,-54 14,-16 54,-32 22,-4 62,14 18,16 36,52 6,20 -18,54 -12,16 -52,22 -18,0 -44,-32 -8,-14"
-             fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
-  </g>
-  <g transform="translate(20, 18) rotate(-5)">
-    <rect x="6" y="6" width="150" height="46" fill="#0B0E14"/>
-    <rect x="0" y="0" width="150" height="46" fill="#FFD21E" stroke="#0B0E14" stroke-width="5"/>
-    <text x="75" y="33" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#0B0E14">召唤救兵!!</text>
+
+  <!-- Star impact flash right at button contact -->
+  <polygon points="266,76 280,104 312,96 288,120 314,142 280,136 270,166 254,136 220,144 244,120 222,94 254,104" fill="#FFD21E" stroke="#090A0D" stroke-width="4.5"/>
+  <!-- Bold manga SFX -->
+  <g transform="translate(26, 48) rotate(-7)">
+    <text x="0" y="0" font-family="sans-serif" font-weight="900" font-size="32" fill="#FAF8F2" stroke="#090A0D" stroke-width="7" paint-order="stroke">ドンッ!!</text>
   </g>
 </svg>

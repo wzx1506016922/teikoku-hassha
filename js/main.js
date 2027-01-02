@@ -24,6 +24,7 @@ import {
   COMIC_SHELF_ORDER,
   advanceComic,
   createComicPlayer,
+  getComicChapterBoxes,
   getComicSkipBox,
   renderComicOverlay,
   skipComic,
@@ -133,13 +134,27 @@ function unlockSkin(skinId) {
   return false;
 }
 
+function openComic(episodeId, onDone, options = {}) {
+  input.resetBuffers();
+  uiInputLockTimer = Math.max(uiInputLockTimer, 0.2);
+  startComicEpisode(
+    comicPlayer,
+    episodeId,
+    () => {
+      input.resetBuffers();
+      uiInputLockTimer = Math.max(uiInputLockTimer, 0.24);
+      if (onDone) onDone();
+    },
+    options
+  );
+}
+
 loadV14Meta();
 // Startup 2-Page Motion Comic Prelude before Title Screen on very first visit!
 if (!state.comicSeen.has('opening_prelude')) {
-  startComicEpisode(comicPlayer, 'opening_prelude', () => {
+  openComic('opening_prelude', () => {
     state.comicSeen.add('opening_prelude');
     saveV14Meta();
-    input.resetBuffers();
   });
 }
 input.bindTouchDeck({
@@ -762,7 +777,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     audio.unlock();
     cycleContrastMode();
-  } else if (e.code === 'KeyH' && !e.repeat && state.screen === 'title' && !devlogOpen) {
+  } else if (e.code === 'KeyH' && !e.repeat && state.screen === 'title' && !devlogOpen && !comicPlayer.active) {
     e.preventDefault();
     audio.unlock();
     setDifficultyOpen(!difficultyOpen);
@@ -776,7 +791,7 @@ window.addEventListener('keydown', (e) => {
     } else if (pauseOpen) {
       e.preventDefault();
       setPauseOpen(false);
-    } else if (state.screen === 'playing') {
+    } else if (state.screen === 'playing' && !comicPlayer.active) {
       e.preventDefault();
       setPauseOpen(true);
     }
@@ -849,7 +864,7 @@ function beginMode(mode) {
     setPauseOpen(false);
     state.titleDash = null;
     state.titleShatter = null;
-    startComicEpisode(comicPlayer, 'mainline_launch', () => {
+    openComic('mainline_launch', () => {
       state.comicSeen.add('mainline_launch');
       saveV14Meta();
       launchModeNow('mainline');
@@ -1143,11 +1158,8 @@ function updateTitlePlayableHero(rawDt) {
           return;
         }
         if (boxes[i].id === 'open_comic_replay') {
-          const epId = COMIC_SHELF_ORDER[comicShelfCursor % COMIC_SHELF_ORDER.length];
-          comicShelfCursor += 1;
-          startComicEpisode(comicPlayer, epId, () => {
-            input.resetBuffers();
-          });
+          const epId = COMIC_SHELF_ORDER[0];
+          openComic(epId, null, { fromShelf: true });
           return;
         }
         if (boxes[i].id === 'cycle_skin') {
@@ -1201,11 +1213,8 @@ function handleMenuAndDraftInput() {
           }
           if (boxes[j].id === 'open_comic_replay') {
             audio.playDraftPick();
-            const epId = COMIC_SHELF_ORDER[comicShelfCursor % COMIC_SHELF_ORDER.length];
-            comicShelfCursor += 1;
-            startComicEpisode(comicPlayer, epId, () => {
-              input.resetBuffers();
-            });
+            const epId = COMIC_SHELF_ORDER[0];
+            openComic(epId, null, { fromShelf: true });
             return true;
           }
           if (boxes[j].id === 'cycle_skin') {
@@ -1506,6 +1515,9 @@ function loop(nowMs) {
       audio.isBgmMuted(),
       CONTRAST_MODES[contrastIdx].id
     );
+    if (comicPlayer.active) {
+      renderComicOverlay(ctx, comicPlayer, performance.now() / 1000, input.getPointer());
+    }
     return;
   }
 
@@ -1532,7 +1544,7 @@ function loop(nowMs) {
     const nextAction = state.pendingComicNext;
     state.pendingComicId = null;
     state.pendingComicNext = null;
-    startComicEpisode(comicPlayer, epId, () => {
+    openComic(epId, () => {
       state.comicSeen.add(epId);
       saveV14Meta();
       if (nextAction && nextAction.type === 'load_station') {
@@ -1540,28 +1552,42 @@ function loop(nowMs) {
         resetVfx(vfx);
         lastRenderedStation = state.stationIndex;
       }
-      input.resetBuffers();
     });
   }
 
   // Handle interactive Motion Comic playback cleanly before gameplay loop!
   if (comicPlayer.active) {
+    document.body.dataset.screen = 'comic';
     const { clicks, keyCodes } = input.consumeUiEvents();
     const snapC = input.consumeSimSnapshot();
     input.consumeDebugActions();
     const skipBox = getComicSkipBox();
+    const chapterBoxes = comicPlayer.fromShelf ? getComicChapterBoxes() : [];
     const wantSkip =
       keyCodes.includes('Escape') ||
-      snapC.parryPressed ||
       clicks.some((c) => hitTestBox(c, skipBox));
+
+    let switchedChapter = false;
+    if (!wantSkip && chapterBoxes.length > 0 && clicks.length > 0) {
+      for (let ci = 0; ci < chapterBoxes.length; ci++) {
+        if (clicks.some((c) => hitTestBox(c, chapterBoxes[ci]))) {
+          audio.playDraftPick();
+          openComic(chapterBoxes[ci].episodeId, null, { fromShelf: true });
+          switchedChapter = true;
+          break;
+        }
+      }
+    }
+
     if (wantSkip) {
       skipComic(comicPlayer);
     } else if (
-      clicks.length > 0 ||
-      keyCodes.includes('Space') ||
-      keyCodes.includes('Enter') ||
-      snapC.attackPressedCount > 0 ||
-      snapC.dashPressed
+      !switchedChapter &&
+      comicPlayer.inputCooldown <= 0 &&
+      (clicks.length > 0 ||
+        keyCodes.includes('Space') ||
+        keyCodes.includes('Enter') ||
+        keyCodes.includes('KeyJ'))
     ) {
       advanceComic(comicPlayer, audio);
     }
@@ -1579,11 +1605,29 @@ function loop(nowMs) {
       audio.isBgmMuted(),
       CONTRAST_MODES[contrastIdx].id
     );
-    renderComicOverlay(ctx, comicPlayer, performance.now() / 1000);
+    renderComicOverlay(ctx, comicPlayer, performance.now() / 1000, input.getPointer());
     return;
   }
 
   const blockedByUi = handleMenuAndDraftInput();
+  if (comicPlayer.active) {
+    // Comic was just launched by a Title Screen click -> render immediately without letting title hero double-punch!
+    document.body.dataset.screen = 'comic';
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+    renderFrame(
+      ctx,
+      state,
+      vfx,
+      input.getPointer(),
+      debugEnabled,
+      audio.isMuted(),
+      Math.round(fpsSmooth),
+      audio.isBgmMuted(),
+      CONTRAST_MODES[contrastIdx].id
+    );
+    renderComicOverlay(ctx, comicPlayer, performance.now() / 1000, input.getPointer());
+    return;
+  }
   if (state.screen === 'title') {
     updateTitlePlayableHero(rawDt);
   } else if (!blockedByUi) {

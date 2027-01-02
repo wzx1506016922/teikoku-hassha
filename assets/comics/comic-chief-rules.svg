@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16,0 L0,0 0,16" fill="none" stroke="#62B6FF" stroke-width="1" opacity="0.32"/>
+    </pattern>
+  </defs>
+  <!-- Left half: warm manga cream, Right half: technical blueprint navy -->
+  <rect width="480" height="260" fill="#F4EFE1"/>
+  <polygon points="242,0 480,0 480,260 202,260" fill="#14294A"/>
+  <polygon points="242,0 480,0 480,260 202,260" fill="url(#grid)"/>
+  <line x1="242" y1="0" x2="202" y2="260" stroke="#090A0D" stroke-width="6"/>
+
+  <!-- Left: Stern Stationmaster holding up TWO fingers -->
+  <g transform="translate(106, 128)" stroke="#090A0D" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M-76,120 L-58,34 Q0,18 58,34 L76,120 Z" fill="#1E2B42"/>
+    <path d="M-36,-42 L36,-42 L32,20 Q0,34 -32,20 Z" fill="#F2D1B3"/>
+    <!-- Fierce furrowed brows -->
+    <line x1="-26" y1="-22" x2="-4" y2="-14" stroke-width="5"/>
+    <line x1="26" y1="-22" x2="4" y2="-14" stroke-width="5"/>
+    <circle cx="-14" cy="-8" r="4" fill="#090A0D"/>
+    <circle cx="14" cy="-8" r="4" fill="#090A0D"/>
+    <path d="M-22,10 Q-8,2 0,7 Q8,2 22,10 Q10,17 0,13 Q-10,17 -22,10 Z" fill="#7D8796"/>
+    <!-- Cap -->
+    <path d="M-48,-46 L-40,-82 L40,-82 L48,-46 Z" fill="#1B263B"/>
+    <rect x="-46" y="-54" width="92" height="9" fill="#FFD21E"/>
+    <path d="M-52,-42 Q0,-34 52,-42 L44,-36 Q0,-29 -44,-36 Z" fill="#090A0D"/>
+    <!-- Raised hand showing TWO fingers ("2 strict rules!") -->
+    <g transform="translate(66, -12)">
+      <rect x="-14" y="16" width="38" height="36" rx="8" fill="#FAF8F2"/>
+      <rect x="-12" y="-26" width="13" height="46" rx="6" fill="#FAF8F2"/>
+      <rect x="7" y="-28" width="13" height="48" rx="6" fill="#FAF8F2"/>
+    </g>
+  </g>
+  <!-- Rule #1 stamp -->
+  <rect x="18" y="18" width="102" height="28" fill="#FFD21E" stroke="#090A0D" stroke-width="3.5"/>
+  <text x="69" y="37" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="14" fill="#090A0D">① 絶対准点</text>
+
+  <!-- Right: Expensive Vending Machine Blueprint with Giant Red X! -->
+  <g transform="translate(348, 108)" stroke="#8AD4FF" stroke-width="3" fill="none">
+    <rect x="-52" y="-76" width="104" height="142" rx="4" fill="#1D3D6E"/>
+    <rect x="-40" y="-62" width="80" height="62" fill="#0F2342"/>
+    <!-- Tiny drink cans on rows -->
+    <rect x="-32" y="-52" width="14" height="20" fill="#FF2E63" stroke="none"/>
+    <rect x="-12" y="-52" width="14" height="20" fill="#FFD21E" stroke="none"/>
+    <rect x="8" y="-52" width="14" height="20" fill="#00D1FF" stroke="none"/>
+    <rect x="-32" y="-24" width="14" height="20" fill="#34E89E" stroke="none"/>
+    <rect x="-12" y="-24" width="14" height="20" fill="#FF8C24" stroke="none"/>
+    <rect x="8" y="-24" width="14" height="20" fill="#FAF8F2" stroke="none"/>
+    <rect x="-36" y="16" width="72" height="28" fill="#091529"/>
+  </g>
+  <!-- Price tag + huge red prohibition X -->
+  <rect x="272" y="16" width="184" height="26" fill="#090A0D" stroke="#FFD21E" stroke-width="2.5"/>
+  <text x="364" y="34" text-anchor="middle" font-family="monospace" font-weight="900" font-size="13" fill="#FFD21E">公物弁償額: ¥300,000</text>
+  <g stroke="#FF2E63" stroke-width="11" stroke-linecap="round">
+    <line x1="288" y1="54" x2="408" y2="164"/>
+    <line x1="408" y1="54" x2="288" y2="164"/>
+  </g>
+</svg>

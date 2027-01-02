@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <defs>
+    <pattern id="spark" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#FFD21E" opacity="0.25"/>
+    </pattern>
+  </defs>
+  <!-- Velvet Kabukicho night violet-black -->
+  <rect width="480" height="260" fill="#11091A"/>
+  <rect width="480" height="260" fill="url(#spark)"/>
+  <!-- Glowing Kabukicho neon signboard on left -->
+  <rect x="20" y="18" width="126" height="42" fill="#090A0D" stroke="#FF2E63" stroke-width="4"/>
+  <text x="83" y="45" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="18" fill="#FF2E63">歌舞伎町一番</text>
+
+  <!-- Towering glittering Champagne Glass Pyramid (center-left) -->
+  <g transform="translate(182, 168)" stroke="#090A0D" stroke-width="3">
+    <!-- Row 3 (bottom) -->
+    <polygon points="-72,0 -34,0 -48,26 -58,26" fill="#FFD21E"/>
+    <polygon points="-24,0 14,0 0,26 -10,26" fill="#FFD21E"/>
+    <polygon points="24,0 62,0 48,26 38,26" fill="#FFD21E"/>
+    <!-- Row 2 -->
+    <polygon points="-48,-36 -10,-36 -24,-8 -34,-8" fill="#FFE666"/>
+    <polygon points="0,-36 38,-36 24,-8 14,-8" fill="#FFE666"/>
+    <!-- Row 1 (apex) -->
+    <polygon points="-24,-74 14,-74 0,-44 -10,-44" fill="#FFF4A8"/>
+    <!-- Golden waterfall pouring down! -->
+    <path d="M-8,-108 Q0,-92 -4,-74 M8,-108 Q2,-88 4,-74" stroke="#FFD21E" stroke-width="5" fill="none"/>
+  </g>
+
+  <!-- Champagne Night King suave silhouette in fur-collar coat popping a bottle (right) -->
+  <g transform="translate(358, 128)" stroke="#090A0D" stroke-width="4.5" stroke-linejoin="round">
+    <!-- Fur-collar purple-gold tuxedo -->
+    <path d="M-76,120 L-58,28 Q0,10 58,28 L76,120 Z" fill="#2A1238"/>
+    <!-- Fluffy white-gold fur collar -->
+    <path d="M-54,28 Q-36,4 -16,22 Q0,8 16,22 Q36,4 54,28 L34,54 L0,40 L-34,54 Z" fill="#FAF8F2"/>
+    <!-- Stylish spiky blond anime hair & smug grin -->
+    <path d="M-32,-40 L30,-40 L26,18 L0,30 L-26,18 Z" fill="#F2D7BD"/>
+    <path d="M-40,-34 L-26,-78 L-4,-58 L14,-84 L32,-56 L48,-68 L36,-28 L12,-40 L-16,-36 Z" fill="#FFD21E"/>
+    <!-- Purple-tinted designer shades + smirk -->
+    <polygon points="-26,-16 26,-16 22,0 -22,0" fill="#FF2E63"/>
+    <path d="M-12,12 Q4,20 18,10" fill="none" stroke-width="3.5"/>
+    <!-- Popped champagne bottle aimed toward pyramid! -->
+    <g transform="translate(-76, -34) rotate(-32)">
+      <rect x="-12" y="-12" width="24" height="58" rx="4" fill="#184A32"/>
+      <rect x="-6" y="-34" width="12" height="24" fill="#FFD21E"/>
+    </g>
+  </g>
+  <!-- Cork pop burst & SFX -->
+  <polygon points="248,54 260,72 280,68 264,82 272,100 254,88 238,100 244,82 228,68 248,72" fill="#FFD21E" stroke="#090A0D" stroke-width="3"/>
+  <text x="166" y="54" font-family="sans-serif" font-weight="900" font-size="26" fill="#FFD21E" stroke="#090A0D" stroke-width="6" paint-order="stroke">ポンッ!!</text>
+</svg>

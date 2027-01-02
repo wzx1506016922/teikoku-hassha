@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+  <!-- Warm timber station floor -->
+  <rect width="480" height="260" fill="#DFC9A4"/>
+  <!-- Left-side mountain train & open sliding doors! -->
+  <g stroke="#090A0D" stroke-width="5">
+    <rect x="0" y="0" width="136" height="260" fill="#C8372D"/>
+    <rect x="116" y="0" width="20" height="260" fill="#FFD21E"/>
+    <!-- Open doorway glowing interior -->
+    <rect x="20" y="28" width="96" height="156" fill="#241A16"/>
+    <rect x="34" y="42" width="68" height="128" fill="#FFE6A8" opacity="0.22" stroke="none"/>
+  </g>
+  <!-- Station tactile warning tiles along left edge -->
+  <rect x="148" y="0" width="18" height="260" fill="#FFD21E" stroke="#090A0D" stroke-width="3.5"/>
+
+  <!-- Giant bold vermilion LEFT-DOOR arrows across center! -->
+  <g transform="translate(298, 86)" stroke="#090A0D" stroke-width="5" stroke-linejoin="round">
+    <polygon points="-112,0 -44,-46 -44,-20 68,-20 68,20 -44,20 -44,46" fill="#C8372D"/>
+    <text x="2" y="8" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#FAF8F2" stroke="none">左侧开门</text>
+  </g>
+
+  <!-- Steaming station footbath (足湯) pool on right -->
+  <g transform="translate(362, 166)" stroke="#090A0D" stroke-width="4">
+    <rect x="-86" y="-22" width="172" height="58" rx="8" fill="#8C5A34"/>
+    <rect x="-74" y="-12" width="148" height="38" rx="4" fill="#46C9E0"/>
+    <!-- Steam wisps -->
+    <path d="M-40,-16 Q-48,-36 -34,-50 M0,-16 Q-8,-40 6,-54 M40,-16 Q32,-36 46,-48" fill="none" stroke="#FAF8F2" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+  <!-- Wooden Hakone station sign -->
+  <rect x="192" y="14" width="262" height="28" fill="#1D1410" stroke="#FFD21E" stroke-width="3"/>
+  <text x="323" y="33" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="14" fill="#FFD21E">◀ 西行·箱根登山线 · 全程左门灌入</text>
+</svg>
