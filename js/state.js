@@ -967,10 +967,6 @@ export function loadStation(state, stationIdx) {
       hinted: false,
     };
   }
-  // Badge Charm: ♨ 桧木温泉浴牌 grants 1 free Steam Shield at the start of every station!
-  if (state.equippedBadge === 'onsen_wood_tag') {
-    state.player.shieldCharges = Math.max(state.player.shieldCharges || 0, 1);
-  }
   // Badge Charm: 🥂 歌舞伎町黑卡 drops 1 extra Beer Crate at the start of every station!
   if (state.equippedBadge === 'neon_vip_pass') {
     spawnCrate(state, state.doorSide === -1 ? 520 : 450, 275);

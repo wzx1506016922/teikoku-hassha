@@ -1276,7 +1276,7 @@ export const BADGE_CHARMS = Object.freeze([
     name: '桧木温泉浴牌',
     accent: '#00D1FF',
     unlockHint: '通关任意路线 1 次解锁',
-    effect: '每站开局自带 1 层「蒸汽护盾」，抵挡本站首次受击失误。',
+    effect: '200% 彩页爆发期间移速 +15%，且所有推挤/撞击给敌人附加 2 秒温泉蒸汽减速（不加护盾，保持神罚含金量）。',
   },
   {
     id: 'white_gloves_pro',
@@ -1512,6 +1512,14 @@ export function evaluateAchievements(state) {
       desc: `开启「${dm.badge}」高难协议成功准点完结！`,
       color: dm.pactCount >= HARD_PACTS.length ? '#FFD21E' : '#FF2E63',
     });
+    if (dm.pactCount >= HARD_PACTS.length && (!state.equippedBadge || state.equippedBadge === 'none')) {
+      badges.push({
+        id: 'pure_god_ex',
+        title: '纯素神罚',
+        desc: '未佩戴任何工牌挂件，纯素铁腕打穿终电神罚 EX！',
+        color: '#FFD21E',
+      });
+    }
   }
   if (state.victory && state.route === 'shinjuku' && state.mode === 'mainline') {
     badges.push({

@@ -3648,7 +3648,12 @@ function updatePlayer(state, input, dt, events) {
 
   if (p.action === 'idle') {
     const moveDir = normalize(input.moveX, input.moveY, 0, 0);
-    const rushMult = state.colorRushTimer > 0 ? 1.12 : 1.0;
+    const rushMult =
+      state.colorRushTimer > 0
+        ? state.equippedBadge === 'onsen_wood_tag'
+          ? 1.12 * 1.15
+          : 1.12
+        : 1.0;
     const blindMult = (p.blindTimer || 0) > 0 ? 0.62 : 1.0;
     const speedLimit =
       (p.isChargingVisual ? T.MOVE_SPEED * T.CHARGE_MOVE_MULT : T.MOVE_SPEED) * rushMult * blindMult;
@@ -4156,6 +4161,9 @@ function runPlayerAttackHitbox(state, isHeavy, events) {
       if (isHeavy && hasPerk(state, 'rapid_charge')) {
         e.fullMomentumBowling = true;
       }
+      if (state.colorRushTimer > 0 && state.equippedBadge === 'onsen_wood_tag') {
+        e.steamSlowTimer = Math.max(e.steamSlowTimer || 0, 2.0);
+      }
       e.hitFlashTimer = 0.12;
       e.squashX = 1.3;
       e.squashY = 0.72;
@@ -4233,6 +4241,9 @@ function runPlayerAttackHitbox(state, isHeavy, events) {
         e.stunTimer = Math.max(e.stunTimer, 0.65);
         e.aiState = 'stun';
         e.aiTimer = e.stunTimer;
+        if (state.colorRushTimer > 0 && state.equippedBadge === 'onsen_wood_tag') {
+          e.steamSlowTimer = Math.max(e.steamSlowTimer || 0, 2.0);
+        }
         e.hitFlashTimer = 0.12;
         addCombo(state, 1);
         if (!e.dying && e.hp <= 0) {
