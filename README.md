@@ -1,6 +1,6 @@
 # 定刻発車 · TEIKOKU HASSHA
 
-> **末班车站台动作拆迁轻肉鸽（v1.4.5 完整版）** — 「在日生活观察三部曲」第 3 作  
+> **末班车站台动作拆迁轻肉鸽（v1.4 完整版）** — 「在日生活观察三部曲」第 3 作  
 > 在线试玩：**https://wzx1506016922.github.io/teikoku-hassha/**  
 > 项目展示与设计笔记：**https://wzx1506016922.github.io/teikoku-hassha/portfolio/**  
 > 个人作品集总入口：**https://wzx1506016922.github.io/**
