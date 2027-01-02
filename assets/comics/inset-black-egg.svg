@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 94">
+  <rect width="160" height="94" fill="#2A1618"/>
+  <!-- Bubbling boiling spring pool -->
+  <ellipse cx="80" cy="72" rx="66" ry="20" fill="#46C9E0" stroke="#090A0D" stroke-width="3.5"/>
+  <!-- Iconic jet-black Owakudani egg with specular gleam -->
+  <ellipse cx="80" cy="54" rx="24" ry="30" fill="#14151B" stroke="#FFD21E" stroke-width="3.5"/>
+  <ellipse cx="70" cy="42" rx="5" ry="9" transform="rotate(-18 70 42)" fill="#FAF8F2" opacity="0.75"/>
+  <!-- Rising steam curls -->
+  <path d="M40,42 Q32,22 44,10 M120,42 Q128,22 116,10" fill="none" stroke="#FAF8F2" stroke-width="4" stroke-linecap="round"/>
+  <text x="80" y="24" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="16" fill="#FFD21E" stroke="#090A0D" stroke-width="3.5" paint-order="stroke">ジュワッ!!</text>
+</svg>

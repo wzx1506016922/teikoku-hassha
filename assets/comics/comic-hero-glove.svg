@@ -1,50 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340">
   <defs>
-    <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#00D1FF" opacity="0.22"/>
+    <pattern id="ht3" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#00D1FF" opacity="0.24"/>
     </pattern>
   </defs>
-  <!-- Dramatic backlit station stairwell -->
-  <rect width="480" height="260" fill="#0C111C"/>
-  <!-- Blinding backlit doorway trapezoid -->
-  <polygon points="150,0 385,0 440,260 95,260" fill="#E8F4FA"/>
-  <polygon points="150,0 385,0 440,260 95,260" fill="url(#ht)"/>
-  <!-- Fluorescent light bar + dramatic rim rays -->
-  <rect x="200" y="14" width="132" height="10" fill="#FFFFFF" stroke="#090A0D" stroke-width="3"/>
-  <polygon points="200,24 332,24 410,165 122,165" fill="#00D1FF" opacity="0.16"/>
+  <rect width="360" height="340" fill="#0C111C"/>
+  <!-- Tall backlit stairwell portal -->
+  <polygon points="62,0 298,0 338,340 22,340" fill="#E8F4FA"/>
+  <polygon points="62,0 298,0 338,340 22,340" fill="url(#ht3)"/>
+  <rect x="108" y="16" width="144" height="12" fill="#FFFFFF" stroke="#090A0D" stroke-width="3.5"/>
+  <polygon points="108,28 252,28 320,220 40,220" fill="#00D1FF" opacity="0.18"/>
 
-  <!-- Hero cool 3/4 silhouette stepping forward -->
-  <g stroke="#090A0D" stroke-width="5" stroke-linejoin="round">
-    <!-- Broad uniform shoulders -->
-    <path d="M120,260 L156,144 L238,128 L334,154 L362,260 Z" fill="#141B2B"/>
-    <!-- Cyan tie flash -->
-    <polygon points="222,140 242,140 246,204 232,216 218,204" fill="#00D1FF"/>
-    <!-- Head angled down in shadow under sharp cap brim -->
-    <path d="M194,68 L272,68 L266,124 L228,136 L196,120 Z" fill="#F2D7BD"/>
-    <!-- Cap brim shadow covering upper face -->
-    <polygon points="194,68 272,68 268,98 196,102" fill="#0D121D"/>
-    <!-- Sharp anime cyan eye glint piercing the shadow! -->
-    <polygon points="214,90 258,84 252,95 218,96" fill="#00D1FF" stroke="none"/>
-    <polygon points="242,74 246,88 264,90 246,94 242,108 238,94 220,90 238,88" fill="#FFFFFF" stroke="#00D1FF" stroke-width="1.5"/>
-    <!-- Confident smirk -->
-    <path d="M220,115 Q236,120 250,112" fill="none" stroke="#090A0D" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- Crisp JR station cap tilted low -->
-    <path d="M174,64 L188,26 L284,32 L290,72 Z" fill="#FAF8F2"/>
-    <polygon points="178,56 288,62 288,72 176,66" fill="#FFD21E"/>
-    <polygon points="164,66 300,72 284,84 176,78" fill="#090A0D"/>
-    <rect x="226" y="36" width="18" height="14" fill="#FFD21E"/>
-
-    <!-- Foreground close-up: Right white glove snapping cuff of left white glove! -->
-    <g transform="translate(298, 152) rotate(-10)">
-      <rect x="-56" y="-22" width="66" height="46" rx="10" fill="#FAF8F2"/>
-      <line x1="-38" y1="-20" x2="-38" y2="12" stroke="#9AA6B8" stroke-width="3"/>
-      <line x1="-22" y1="-20" x2="-22" y2="12" stroke="#9AA6B8" stroke-width="3"/>
-      <!-- Pinching fingers pulling cuff tight -->
-      <path d="M8,-10 L54,-18 L60,12 L10,20 Z" fill="#FAF8F2"/>
-    </g>
+  <!-- Hero stepping up from stairwell in dramatic low-angle vertical shot! -->
+  <g stroke="#090A0D" stroke-width="5.5" stroke-linejoin="round">
+    <path d="M52,340 L94,174 L182,154 L276,184 L312,340 Z" fill="#141B2B"/>
+    <polygon points="168,168 190,168 195,252 179,268 163,252" fill="#00D1FF"/>
+    <!-- Gold uniform buttons -->
+    <circle cx="144" cy="216" r="5" fill="#FFD21E"/>
+    <circle cx="216" cy="216" r="5" fill="#FFD21E"/>
+    <!-- Head angled down in shadow -->
+    <path d="M134,82 L226,82 L218,148 L178,162 L138,144 Z" fill="#F2D7BD"/>
+    <polygon points="134,82 226,82 220,118 138,122" fill="#0D121D"/>
+    <!-- Glowing cyan eye glint piercing cap shadow! -->
+    <polygon points="154,108 208,100 202,114 158,115" fill="#00D1FF" stroke="none"/>
+    <polygon points="188,88 192,106 216,108 192,112 188,130 184,112 162,108 184,106" fill="#FFFFFF" stroke="#00D1FF" stroke-width="1.8"/>
+    <path d="M164,138 Q182,144 198,134" fill="none" stroke-width="3.8" stroke-linecap="round"/>
+    <!-- Crisp white JR station cap -->
+    <path d="M114,76 L130,32 L238,38 L244,84 Z" fill="#FAF8F2"/>
+    <polygon points="118,66 242,74 242,84 116,78" fill="#FFD21E"/>
+    <polygon points="102,78 256,86 238,100 116,92" fill="#090A0D"/>
+    <rect x="172" y="44" width="22" height="16" fill="#FFD21E"/>
+    <!-- Raised foreground white glove adjusting sleeve -->
+    <rect x="196" y="196" width="76" height="52" rx="12" transform="rotate(-10 234 222)" fill="#FAF8F2"/>
   </g>
-
-  <!-- Crisp glove-snap spark & manga SFX -->
-  <polygon points="310,130 322,146 342,144 326,158 334,176 314,164 298,176 304,158 290,144 308,146" fill="#FFD21E" stroke="#090A0D" stroke-width="3.5"/>
-  <text x="26" y="64" font-family="sans-serif" font-weight="900" font-size="28" fill="#00D1FF" stroke="#090A0D" stroke-width="6" paint-order="stroke">パチンッ!</text>
 </svg>

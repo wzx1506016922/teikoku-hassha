@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64">
+  <rect width="180" height="64" fill="#090A0D"/>
+  <rect x="6" y="6" width="168" height="52" fill="#E61E46" stroke="#FFD21E" stroke-width="4"/>
+  <rect x="12" y="12" width="156" height="40" fill="#14091D" stroke="#FAF8F2" stroke-width="2"/>
+  <text x="90" y="38" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#FFD21E">歌舞伎町 一番街</text>
+</svg>

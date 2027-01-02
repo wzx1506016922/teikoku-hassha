@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 88">
+  <rect width="160" height="88" fill="#14091D"/>
+  <polygon points="44,58 160,0 160,88" fill="#FFD21E" opacity="0.22"/>
+  <!-- Champagne bottle neck bottom-left -->
+  <polygon points="-10,74 44,44 58,64 10,96" fill="#133D29" stroke="#FAF8F2" stroke-width="3"/>
+  <!-- Blasting cork + golden impact star! -->
+  <polygon points="56,34 72,44 92,32 82,52 98,66 74,62 62,78 58,56 36,50 56,44" fill="#FFD21E" stroke="#090A0D" stroke-width="3"/>
+  <g transform="translate(116, 26) rotate(-28)">
+    <rect x="-14" y="-10" width="28" height="20" rx="4" fill="#D9A76A" stroke="#090A0D" stroke-width="3.5"/>
+    <circle cx="14" cy="0" r="9" fill="#E8C288" stroke="#090A0D" stroke-width="3.5"/>
+  </g>
+  <text x="108" y="76" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#FF2E63" stroke="#FAF8F2" stroke-width="3.5" paint-order="stroke">ポンッ!!</text>
+</svg>

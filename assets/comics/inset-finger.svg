@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96">
+  <rect width="160" height="96" fill="#182030"/>
+  <!-- Glowing red aura -->
+  <circle cx="84" cy="76" r="44" fill="#FF2E63" opacity="0.35"/>
+  <path d="M40,96 C40,58 128,58 128,96 Z" fill="#E61E46" stroke="#090A0D" stroke-width="5"/>
+  <!-- Trembling gloved index finger descending from top-left -->
+  <path d="M0,12 L68,26 L84,54 L64,62 L44,44 L0,42 Z" fill="#FAF8F2" stroke="#090A0D" stroke-width="4.5"/>
+  <!-- Motion tremble lines -->
+  <path d="M88,36 Q96,46 88,56 M100,32 Q108,44 100,56" fill="none" stroke="#FFD21E" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="116" y="28" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="16" fill="#FFD21E" stroke="#090A0D" stroke-width="3" paint-order="stroke">プルッ</text>
+</svg>

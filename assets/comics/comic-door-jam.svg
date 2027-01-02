@@ -1,69 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 340">
   <defs>
-    <pattern id="st" width="7" height="7" patternUnits="userSpaceOnUse">
+    <pattern id="st2" width="7" height="7" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1.2" fill="#090A0D" opacity="0.2"/>
     </pattern>
   </defs>
-  <!-- Silver stainless-steel JR commuter car exterior -->
-  <rect width="480" height="260" fill="#DDE3EC"/>
-  <rect width="480" height="260" fill="url(#st)"/>
-  <!-- Shonan green-orange waist stripe -->
-  <rect x="0" y="152" width="480" height="16" fill="#228B54"/>
-  <rect x="0" y="168" width="480" height="10" fill="#F07C19"/>
-  <rect x="0" y="150" width="480" height="3" fill="#090A0D"/>
-  <rect x="0" y="178" width="480" height="3" fill="#090A0D"/>
+  <rect width="380" height="340" fill="#DDE3EC"/>
+  <rect width="380" height="340" fill="url(#st2)"/>
+  <rect x="0" y="212" width="380" height="18" fill="#228B54"/>
+  <rect x="0" y="230" width="380" height="12" fill="#F07C19"/>
+  <rect x="0" y="210" width="380" height="3" fill="#090A0D"/>
+  <rect x="0" y="242" width="380" height="3" fill="#090A0D"/>
 
-  <!-- Jammed doorway recess -->
-  <rect x="112" y="14" width="256" height="246" fill="#182030" stroke="#090A0D" stroke-width="6"/>
-  <!-- Left & right sliding doors straining inward -->
-  <rect x="114" y="18" width="66" height="240" fill="#C4CEDC" stroke="#090A0D" stroke-width="5"/>
-  <rect x="128" y="34" width="40" height="86" rx="4" fill="#243248" stroke="#090A0D" stroke-width="4"/>
-  <rect x="300" y="18" width="66" height="240" fill="#C4CEDC" stroke="#090A0D" stroke-width="5"/>
-  <rect x="312" y="34" width="40" height="86" rx="4" fill="#243248" stroke="#090A0D" stroke-width="4"/>
-  <!-- Rubber door gaskets -->
-  <rect x="174" y="18" width="10" height="240" fill="#090A0D"/>
-  <rect x="296" y="18" width="10" height="240" fill="#090A0D"/>
+  <!-- Towering jammed train doorway -->
+  <rect x="52" y="18" width="276" height="322" fill="#182030" stroke="#090A0D" stroke-width="6"/>
+  <rect x="56" y="22" width="74" height="314" fill="#C4CEDC" stroke="#090A0D" stroke-width="5"/>
+  <rect x="70" y="42" width="46" height="114" rx="5" fill="#243248" stroke="#090A0D" stroke-width="4"/>
+  <rect x="250" y="22" width="74" height="314" fill="#C4CEDC" stroke="#090A0D" stroke-width="5"/>
+  <rect x="264" y="42" width="46" height="114" rx="5" fill="#243248" stroke="#090A0D" stroke-width="4"/>
+  <rect x="124" y="22" width="11" height="314" fill="#090A0D"/>
+  <rect x="245" y="22" width="11" height="314" fill="#090A0D"/>
 
-  <!-- Squished passengers inside glass + stuck between doors -->
+  <!-- Squished passengers pressed on BOTH tall door windows + center salaryman! -->
   <g stroke="#090A0D" stroke-width="4" stroke-linejoin="round">
-    <!-- Left squished passenger face pressed on window -->
-    <circle cx="152" cy="74" r="18" fill="#F7DEC4"/>
-    <path d="M142,68 L150,74 L142,80 M162,68 L154,74 L162,80" fill="none" stroke-width="3"/>
-    <ellipse cx="152" cy="84" rx="6" ry="4" fill="#FF2E63"/>
-    <!-- Right panicking drunk passenger -->
-    <circle cx="332" cy="72" r="18" fill="#F7DEC4"/>
-    <circle cx="326" cy="70" r="3" fill="#090A0D"/>
-    <circle cx="338" cy="70" r="3" fill="#090A0D"/>
-    <rect x="323" y="80" width="18" height="8" rx="3" fill="#090A0D"/>
-    <!-- Center wedged salaryman with briefcase -->
-    <path d="M196,120 Q240,104 284,120 L292,208 L188,208 Z" fill="#2B3548"/>
-    <circle cx="240" cy="76" r="24" fill="#F7DEC4"/>
-    <!-- Messy hair -->
-    <path d="M214,72 Q220,44 244,46 Q266,46 266,72 L254,64 L240,66 L226,62 Z" fill="#181C24"/>
-    <!-- Panic spiral/x eyes & yelling mouth -->
-    <path d="M226,70 L235,76 L226,82 M254,70 L245,76 L254,82" fill="none" stroke-width="3.2"/>
-    <ellipse cx="240" cy="91" rx="9" ry="7" fill="#FF2E63"/>
-    <!-- GIANT 28-inch cyan hardcase suitcase wedged horizontally right between door jaws!! -->
-    <g transform="translate(240, 150) rotate(-7)">
-      <rect x="-78" y="-34" width="156" height="68" rx="9" fill="#00B8EA" stroke="#090A0D" stroke-width="5.5"/>
-      <line x1="-52" y1="-34" x2="-52" y2="34" stroke="#090A0D" stroke-width="3.5"/>
-      <line x1="0" y1="-34" x2="0" y2="34" stroke="#090A0D" stroke-width="3.5"/>
-      <line x1="52" y1="-34" x2="52" y2="34" stroke="#090A0D" stroke-width="3.5"/>
-      <rect x="-24" y="-44" width="48" height="12" rx="4" fill="#181C24"/>
-      <rect x="-42" y="-12" width="32" height="18" fill="#FFD21E" stroke="#090A0D" stroke-width="2.5"/>
-      <text x="-26" y="1" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="10" fill="#090A0D">28寸</text>
+    <circle cx="94" cy="96" r="20" fill="#F7DEC4"/>
+    <path d="M84,90 L92,96 L84,102 M104,90 L96,96 L104,102" fill="none" stroke-width="3"/>
+    <ellipse cx="94" cy="108" rx="6" ry="4" fill="#FF2E63"/>
+    <circle cx="286" cy="94" r="20" fill="#F7DEC4"/>
+    <circle cx="280" cy="92" r="3" fill="#090A0D"/><circle cx="292" cy="92" r="3" fill="#090A0D"/>
+    <rect x="276" y="104" width="20" height="8" rx="3" fill="#090A0D"/>
+
+    <!-- Center wedged commuter -->
+    <path d="M142,146 Q190,126 238,146 L246,270 L134,270 Z" fill="#2B3548"/>
+    <circle cx="190" cy="96" r="28" fill="#F7DEC4"/>
+    <path d="M160,92 Q168,58 194,60 Q220,60 220,92 L206,82 L190,85 L174,80 Z" fill="#181C24"/>
+    <path d="M174,88 L184,96 L174,104 M206,88 L196,96 L206,104" fill="none" stroke-width="3.5"/>
+    <ellipse cx="190" cy="112" rx="10" ry="8" fill="#FF2E63"/>
+
+    <!-- Giant 28-inch cyan hardcase wedged right across door jaws -->
+    <g transform="translate(190, 198) rotate(-8)">
+      <rect x="-86" y="-40" width="172" height="80" rx="10" fill="#00B8EA" stroke="#090A0D" stroke-width="5.5"/>
+      <line x1="-54" y1="-40" x2="-54" y2="40" stroke="#090A0D" stroke-width="3.5"/>
+      <line x1="0" y1="-40" x2="0" y2="40" stroke="#090A0D" stroke-width="3.5"/>
+      <line x1="54" y1="-40" x2="54" y2="40" stroke="#090A0D" stroke-width="3.5"/>
+      <rect x="-26" y="-52" width="52" height="14" rx="4" fill="#181C24"/>
+      <rect x="-46" y="-14" width="38" height="22" fill="#FFD21E" stroke="#090A0D" stroke-width="2.5"/>
+      <text x="-27" y="2" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="12" fill="#090A0D" stroke="none">28寸</text>
     </g>
   </g>
-
-  <!-- Door strain spark wedges -->
-  <polygon points="178,136 154,122 164,142 146,154 176,152" fill="#FFD21E" stroke="#090A0D" stroke-width="3"/>
-  <polygon points="302,146 328,132 316,152 334,164 304,162" fill="#FFD21E" stroke="#090A0D" stroke-width="3"/>
-
-  <!-- Manga SFX katakana -->
-  <g transform="translate(390, 56) rotate(8)">
-    <text x="0" y="0" font-family="sans-serif" font-weight="900" font-size="26" fill="#FF2E63" stroke="#090A0D" stroke-width="5" paint-order="stroke">ギューッ!</text>
-  </g>
-  <!-- Flying anime sweat drops -->
-  <path d="M96,74 Q88,92 96,98 Q104,92 96,74 Z" fill="#00D1FF" stroke="#090A0D" stroke-width="3"/>
-  <path d="M394,102 Q388,118 394,124 Q400,118 394,102 Z" fill="#00D1FF" stroke="#090A0D" stroke-width="3"/>
+  <polygon points="128,176 98,158 112,184 92,200 126,196" fill="#FFD21E" stroke="#090A0D" stroke-width="3.5"/>
+  <polygon points="252,190 284,174 268,198 288,214 254,210" fill="#FFD21E" stroke="#090A0D" stroke-width="3.5"/>
+  <text x="190" y="54" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#FF2E63" stroke="#090A0D" stroke-width="6" paint-order="stroke">ギューッ!!</text>
 </svg>

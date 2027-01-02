@@ -1,7 +1,7 @@
 import { T } from './tuning.js';
 import { clamp } from './defs.js';
 
-// Dedicated 480x260 / 880x270 widescreen cinematic manga panel SVGs
+// Dedicated irregular-aspect cinematic manga SVGs + 10 gutter-overlapping mini-insets
 // (100% distinct from the square 420x420 settlement newspaper posters!)
 const COMIC_ART_URLS = Object.freeze({
   clock_panic: './assets/comics/comic-clock-jam.svg',
@@ -23,6 +23,18 @@ const COMIC_ART_URLS = Object.freeze({
   hero_towel: './assets/comics/comic-hakone-towel.svg',
   hakone_left_train: './assets/comics/comic-hakone-leftdoor.svg',
   okami_glint: './assets/comics/comic-okami-boss.svg',
+
+  // 10 gutter-overlapping micro-inset panels (wordless / SFX manga punch!)
+  inset_tick: './assets/comics/inset-tick.svg',
+  inset_finger: './assets/comics/inset-finger.svg',
+  inset_snap: './assets/comics/inset-snap.svg',
+  inset_pricetag: './assets/comics/inset-pricetag.svg',
+  inset_eye_slash: './assets/comics/inset-eye-slash.svg',
+  inset_chief_cover: './assets/comics/inset-chief-cover.svg',
+  inset_cork_pop: './assets/comics/inset-cork-pop.svg',
+  inset_kabuki_sign: './assets/comics/inset-kabuki-sign.svg',
+  inset_onsen_seal: './assets/comics/inset-onsen-seal.svg',
+  inset_black_egg: './assets/comics/inset-black-egg.svg',
 });
 
 const COMIC_IMAGES = {};
@@ -43,6 +55,7 @@ export const COMIC_EPISODES = Object.freeze({
     palette: { bg: '#0D1018', paper: '#F4EFE1', ink: '#090A0D', accent: '#FFD21E', pop: '#FF2E63', cool: '#00D1FF' },
     pages: [
       {
+        // Asymmetric Layout 1: Wide top-left + TALL right door column + compact bottom-left + low punchy bottom-right!
         header: 'NO.01 // 湘南线 · 23:58 末班车危机',
         panels: [
           {
@@ -51,10 +64,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'clock_panic',
             text: '完了完了！23:58 了，这帮醉鬼把车门全堵死了！！',
             poly: [
-              [34, 70],
-              [480, 62],
-              [458, 294],
-              [26, 304],
+              [26, 62],
+              [548, 56],
+              [520, 276],
+              [22, 290],
             ],
             shake: 1,
           },
@@ -64,12 +77,15 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'crowd_jam',
             text: '「挤不动了!!」「我 28 寸行李箱卡门里了!!」',
             poly: [
-              [500, 62],
-              [930, 72],
-              [924, 304],
-              [478, 292],
+              [564, 58],
+              [934, 68],
+              [924, 376],
+              [536, 356],
             ],
-            shake: 0.6,
+            shake: 0.7,
+            insets: [
+              { art: 'inset_tick', x: 466, y: 94, w: 138, h: 66, rot: -0.08, delay: 0.12, border: '#FF2E63' },
+            ],
           },
           {
             speaker: '站长',
@@ -77,10 +93,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_sweat',
             text: '全线晚点咱俩全得写检讨啊！！没办法了……',
             poly: [
-              [28, 322],
-              [474, 312],
-              [492, 548],
-              [36, 540],
+              [24, 306],
+              [516, 292],
+              [496, 546],
+              [30, 540],
             ],
             shake: 0.8,
           },
@@ -90,16 +106,20 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'red_button',
             text: '只能把传说中「从未晚点过 1 秒」的那个男人叫出来了!!',
             poly: [
-              [492, 312],
-              [926, 320],
-              [932, 544],
-              [510, 550],
+              [532, 370],
+              [926, 390],
+              [934, 548],
+              [512, 548],
             ],
             shake: 1.4,
+            insets: [
+              { art: 'inset_finger', x: 448, y: 348, w: 126, h: 76, rot: 0.08, delay: 0.12, border: '#FFD21E' },
+            ],
           },
         ],
       },
       {
+        // Asymmetric Layout 2: TALL heroic left vertical + wide upper-right + stair-stepped center inset + tall bottom-right gag shock!
         header: 'NO.02 // 传说站务员 · 白手套出山',
         panels: [
           {
@@ -108,12 +128,15 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_glove',
             text: '夜班实习站务员，报到。（啪! 扯紧白手套）',
             poly: [
-              [32, 68],
-              [488, 76],
-              [468, 296],
-              [28, 288],
+              [24, 60],
+              [356, 68],
+              [334, 366],
+              [22, 354],
             ],
             shake: 0.9,
+            insets: [
+              { art: 'inset_snap', x: 274, y: 90, w: 124, h: 70, rot: -0.07, delay: 0.14, border: '#00D1FF' },
+            ],
           },
           {
             speaker: '站长',
@@ -121,10 +144,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_warn',
             text: '记住两条死命令：第一必须准点，第二……绝对不准破坏站台公物!!',
             poly: [
-              [506, 74],
-              [932, 64],
-              [926, 294],
-              [486, 300],
+              [374, 66],
+              [934, 58],
+              [926, 266],
+              [356, 278],
             ],
             shake: 1.0,
           },
@@ -134,12 +157,15 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_crate',
             text: '明白。站长你把发车铃按住就行。',
             poly: [
-              [30, 310],
-              [464, 320],
-              [484, 548],
-              [36, 542],
+              [24, 370],
+              [492, 384],
+              [472, 548],
+              [28, 544],
             ],
             shake: 0.7,
+            insets: [
+              { art: 'inset_pricetag', x: 346, y: 284, w: 148, h: 80, rot: 0.05, delay: 0.12, border: '#FFD21E' },
+            ],
           },
           {
             speaker: '站长',
@@ -147,10 +173,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_pale',
             text: '等等!! 你眼神怎么锁死在自动贩卖机上了?! 修那个很贵的啊——!!',
             poly: [
-              [482, 318],
-              [928, 310],
-              [934, 546],
-              [502, 550],
+              [508, 286],
+              [928, 280],
+              [934, 548],
+              [490, 548],
             ],
             shake: 1.5,
           },
@@ -166,6 +192,7 @@ export const COMIC_EPISODES = Object.freeze({
     palette: { bg: '#0D1018', paper: '#F4EFE1', ink: '#090A0D', accent: '#FFD21E', pop: '#FF2E63', cool: '#00D1FF' },
     pages: [
       {
+        // Asymmetric Layout 3: Razor diagonal split top + center eye-slit inset + giant panoramic breakout spread w/ reaction inset!
         header: '23:58:55 // 最终发车倒计时!!',
         panels: [
           {
@@ -174,10 +201,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_shout',
             text: '管不了了!! 赔偿账单明天再算，给我准点发车——!!',
             poly: [
-              [34, 70],
-              [548, 62],
-              [512, 270],
-              [28, 284],
+              [26, 66],
+              [596, 56],
+              [534, 266],
+              [22, 284],
             ],
             shake: 1.4,
           },
@@ -187,12 +214,15 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_shades',
             text: '23:59 · 全员上车。',
             poly: [
-              [566, 62],
-              [930, 72],
-              [922, 284],
-              [530, 272],
+              [614, 58],
+              [934, 68],
+              [924, 276],
+              [552, 266],
             ],
             shake: 0.9,
+            insets: [
+              { art: 'inset_eye_slash', x: 462, y: 92, w: 184, h: 54, rot: -0.05, delay: 0.1, border: '#00D1FF' },
+            ],
           },
           {
             speaker: '定刻発車!!',
@@ -200,13 +230,16 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_breakout',
             text: '一拳砸碎漫画边框 — 准点发车 START!!',
             poly: [
-              [36, 300],
-              [928, 294],
-              [918, 546],
-              [44, 552],
+              [32, 294],
+              [930, 286],
+              [920, 548],
+              [40, 552],
             ],
             shake: 1.8,
             breakout: true,
+            insets: [
+              { art: 'inset_chief_cover', x: 48, y: 312, w: 148, h: 80, rot: -0.06, delay: 0.16, border: '#FF2E63' },
+            ],
           },
         ],
       },
@@ -220,6 +253,7 @@ export const COMIC_EPISODES = Object.freeze({
     palette: { bg: '#090A0D', paper: '#151822', ink: '#FAF8F2', accent: '#FFD21E', pop: '#FF2E63', cool: '#00D1FF' },
     pages: [
       {
+        // Asymmetric Layout 4: 3 stacked noir strips on left + TOWERING FULL-HEIGHT RIGHT VERTICAL CHAMPAGNE TOWER SHOWPIECE!
         header: '🔀 湘南新宿线强制改道 // 底片反色夜战!!',
         panels: [
           {
@@ -228,10 +262,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'chief_panic_noir',
             text: '喂!! 你把横滨道岔砸歪了，末班车拐去新宿歌舞伎町了!!',
             poly: [
-              [34, 68],
-              [484, 62],
-              [460, 292],
-              [28, 302],
+              [24, 60],
+              [562, 56],
+              [544, 224],
+              [22, 234],
             ],
             shake: 1.2,
           },
@@ -241,10 +275,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'shibuya_x',
             text: '「下一站：涩谷全向十字路口 — 左侧双倍急行门同步开启!!」',
             poly: [
-              [502, 62],
-              [930, 72],
-              [922, 302],
-              [478, 290],
+              [22, 248],
+              [542, 238],
+              [556, 396],
+              [26, 404],
             ],
             shake: 0.8,
           },
@@ -254,12 +288,15 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'champagne_glint',
             text: '呵，穿着白手套闯进我的不夜城？先砸碎我的黄金香槟塔吧！',
             poly: [
-              [30, 318],
-              [512, 310],
-              [530, 548],
-              [36, 542],
+              [578, 58],
+              [934, 66],
+              [924, 548],
+              [570, 544],
             ],
-            shake: 1.1,
+            shake: 1.2,
+            insets: [
+              { art: 'inset_cork_pop', x: 490, y: 244, w: 124, h: 68, rot: -0.09, delay: 0.14, border: '#FFD21E' },
+            ],
           },
           {
             speaker: '主角',
@@ -267,13 +304,16 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_noir',
             text: '不夜城也得遵守 23:59 时刻表。',
             poly: [
-              [530, 312],
-              [926, 320],
-              [932, 546],
-              [548, 550],
+              [26, 416],
+              [556, 408],
+              [554, 548],
+              [30, 548],
             ],
             shake: 1.5,
             breakout: true,
+            insets: [
+              { art: 'inset_kabuki_sign', x: 488, y: 414, w: 144, h: 52, rot: 0.05, delay: 0.12, border: '#FF2E63' },
+            ],
           },
         ],
       },
@@ -287,6 +327,7 @@ export const COMIC_EPISODES = Object.freeze({
     palette: { bg: '#1D1410', paper: '#F3E9D6', ink: '#090A0D', accent: '#FFD21E', pop: '#C8372D', cool: '#00B8EA' },
     pages: [
       {
+        // Asymmetric Layout 5: FULL-WIDTH PANORAMIC TOP SCROLL + tall calm left bathhouse portrait + stacked wide right strips!
         header: '♨ 西行下行改道 // 箱根秘汤篇 · 开汤!!',
         panels: [
           {
@@ -295,12 +336,15 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hakone_switch',
             text: '喂喂喂!! 那是往西去箱根的登山车！你把一车社畜拉去温泉乡干嘛?!',
             poly: [
-              [34, 68],
-              [490, 62],
-              [466, 292],
-              [28, 302],
+              [24, 60],
+              [934, 56],
+              [926, 224],
+              [28, 236],
             ],
             shake: 1.3,
+            insets: [
+              { art: 'inset_onsen_seal', x: 786, y: 68, w: 130, h: 72, rot: 0.06, delay: 0.14, border: '#FFD21E' },
+            ],
           },
           {
             speaker: '主角',
@@ -308,10 +352,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hero_towel',
             text: '加班太累了，全员公费泡汤。（帽顶已稳稳叠好白毛巾）',
             poly: [
-              [508, 62],
-              [930, 72],
-              [922, 302],
-              [484, 290],
+              [26, 250],
+              [312, 242],
+              [298, 546],
+              [30, 542],
             ],
             shake: 0.7,
           },
@@ -321,10 +365,10 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'hakone_left_train',
             text: '「注意！箱根西行线车门全在左侧 ◀，顺坡逆坡请小心脚下湿滑！」',
             poly: [
-              [30, 318],
-              [512, 310],
-              [530, 548],
-              [36, 542],
+              [328, 242],
+              [928, 238],
+              [932, 376],
+              [316, 384],
             ],
             shake: 0.9,
           },
@@ -334,13 +378,16 @@ export const COMIC_EPISODES = Object.freeze({
             art: 'okami_glint',
             text: '想在我大涌谷秘汤撒野？连人带木桶一起煮熟了吧！',
             poly: [
-              [530, 312],
-              [926, 320],
-              [932, 546],
-              [548, 550],
+              [314, 396],
+              [932, 388],
+              [926, 548],
+              [310, 548],
             ],
             shake: 1.5,
             breakout: true,
+            insets: [
+              { art: 'inset_black_egg', x: 246, y: 378, w: 124, h: 74, rot: -0.07, delay: 0.14, border: '#FFD21E' },
+            ],
           },
         ],
       },
@@ -566,7 +613,6 @@ function drawWrappedText(ctx, text, x, y, maxW, lineH) {
 function drawPanelArt(ctx, art, minX, minY, boxW, boxH, t, pal, enterAge) {
   const img = COMIC_IMAGES[art];
   if (img && img.complete && img.naturalWidth > 0) {
-    // Widescreen manga SVG cover-fit with subtle anime camera settle & gentle breathing drift
     const settle = Math.max(0, 0.05 - enterAge * 0.22);
     const zoom = 1.03 + Math.sin(t * 1.2) * 0.012 + settle;
     const driftX = Math.sin(t * 0.9) * 3;
@@ -577,12 +623,64 @@ function drawPanelArt(ctx, art, minX, minY, boxW, boxH, t, pal, enterAge) {
     const dw = iw * scale;
     const dh = ih * scale;
     const dx = minX + (boxW - dw) * 0.5 + driftX;
-    const dy = minY + (boxH - dh) * 0.44 + driftY;
+    // Tall panels frame cleanly top-biased; wide panels center slightly upward above dialogue box
+    const yBias = boxH > boxW * 1.05 ? 0.28 : 0.42;
+    const dy = minY + (boxH - dh) * yBias + driftY;
     ctx.drawImage(img, dx, dy, dw, dh);
     return;
   }
   ctx.fillStyle = pal.paper;
   ctx.fillRect(minX, minY, boxW, boxH);
+}
+
+function drawComicInset(ctx, ins, isCurrent, panelTimer, pal) {
+  const age = isCurrent ? panelTimer - (ins.delay || 0.12) : 1;
+  if (age <= 0) return;
+
+  const prog = clamp(age / 0.15, 0, 1);
+  // Punchy manga "SNAP!" elastic pop-in scale: 0.25 -> 1.12 -> 1.0!
+  const popScale = prog < 1 ? 0.25 + prog * 0.75 + Math.sin(prog * Math.PI) * 0.14 : 1;
+  const cx = ins.x + ins.w * 0.5;
+  const cy = ins.y + ins.h * 0.5;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(ins.rot || 0);
+  ctx.scale(popScale, popScale);
+  ctx.translate(-ins.w * 0.5, -ins.h * 0.5);
+
+  // Hard manga offset drop shadow so the mini-inset floats dramatically above panel gutters!
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(6, 6, ins.w, ins.h);
+
+  // Clipped inset artwork
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, ins.w, ins.h);
+  ctx.clip();
+  ctx.fillStyle = '#090A0D';
+  ctx.fillRect(0, 0, ins.w, ins.h);
+  const img = COMIC_IMAGES[ins.art];
+  if (img && img.complete && img.naturalWidth > 0) {
+    const scale = Math.max(ins.w / img.naturalWidth, ins.h / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    ctx.drawImage(img, (ins.w - dw) * 0.5, (ins.h - dh) * 0.5, dw, dh);
+  }
+  if (!isCurrent) {
+    ctx.fillStyle = 'rgba(9, 10, 13, 0.22)';
+    ctx.fillRect(0, 0, ins.w, ins.h);
+  }
+  ctx.restore();
+
+  // Double-frame Trigger border: thick black outer + vibrant accent inner rim!
+  ctx.strokeStyle = '#090A0D';
+  ctx.lineWidth = 6.5;
+  ctx.strokeRect(0, 0, ins.w, ins.h);
+  ctx.strokeStyle = isCurrent ? ins.border || pal.accent : '#FAF8F2';
+  ctx.lineWidth = 2.6;
+  ctx.strokeRect(0, 0, ins.w, ins.h);
+  ctx.restore();
 }
 
 export function renderComicOverlay(ctx, cp, time, pointer = null) {
@@ -618,7 +716,7 @@ export function renderComicOverlay(ctx, cp, time, pointer = null) {
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, T.WORLD_W, T.WORLD_H);
 
-  // Subtle horizontal slide on page flip (only applied to panels, not fixed UI chrome!)
+  // Subtle horizontal slide on page flip (only applied to panels + insets, not fixed UI chrome!)
   const flipShiftX = cp.pageFlipTimer > 0 ? (cp.pageFlipTimer / 0.24) * 90 : 0;
 
   // Top chapter banner
@@ -652,7 +750,7 @@ export function renderComicOverlay(ctx, cp, time, pointer = null) {
     }
   }
 
-  // Draw all revealed panels up to panelIndex!
+  // Pass 1: Draw all revealed main asymmetric panels up to panelIndex!
   ctx.save();
   if (flipShiftX > 0) {
     ctx.translate(flipShiftX, 0);
@@ -708,9 +806,9 @@ export function renderComicOverlay(ctx, cp, time, pointer = null) {
     const pMaxX = Math.max(...pan.poly.map((p) => p[0]));
     const pMinY = Math.min(...pan.poly.map((p) => p[1]));
     const pMaxY = Math.max(...pan.poly.map((p) => p[1]));
-    drawPanelArt(ctx, pan.art, pMinX, pMinY, pMaxX - pMinX, pMaxY - pMinY, time, pal, isCurrent ? cp.panelTimer : 1);
+    const panelH = pMaxY - pMinY;
+    drawPanelArt(ctx, pan.art, pMinX, pMinY, pMaxX - pMinX, panelH, time, pal, isCurrent ? cp.panelTimer : 1);
 
-    // Dim previous panels slightly so focus stays crisp on the current speaker
     if (!isCurrent) {
       ctx.fillStyle = 'rgba(9, 10, 13, 0.30)';
       ctx.fillRect(0, 0, T.WORLD_W, T.WORLD_H);
@@ -729,13 +827,14 @@ export function renderComicOverlay(ctx, cp, time, pointer = null) {
     ctx.closePath();
     ctx.stroke();
 
-    // Comic dialogue box anchored along bottom of panel (2-line wrapped, zero text squishing!)
+    // Adaptive dialogue box anchored along bottom of panel (sleek on short strips, full on tall panels!)
     const textShown = isCurrent ? pan.text.slice(0, cp.charsShown) : pan.text;
-    const minX = pMinX + 14;
-    const maxX = pMaxX - 14;
+    const minX = pMinX + 12;
+    const maxX = pMaxX - 12;
     const boxW = maxX - minX;
-    const boxH = 56;
-    const boxY = pMaxY - 10 - boxH;
+    const compact = panelH < 178;
+    const boxH = compact ? 46 : 54;
+    const boxY = pMaxY - 8 - boxH;
 
     ctx.fillStyle = 'rgba(9, 10, 13, 0.94)';
     ctx.fillRect(minX, boxY, boxW, boxH);
@@ -745,17 +844,17 @@ export function renderComicOverlay(ctx, cp, time, pointer = null) {
 
     // Speaker pill
     ctx.fillStyle = pan.speaker === '主角' ? pal.cool : pan.speaker === '站长' ? pal.accent : pal.pop;
-    ctx.fillRect(minX + 6, boxY - 12, 78, 18);
+    ctx.fillRect(minX + 6, boxY - 11, 76, 17);
     ctx.fillStyle = '#090A0D';
-    ctx.font = '900 11px sans-serif';
+    ctx.font = '900 10.5px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(pan.speaker, minX + 45, boxY + 1);
+    ctx.fillText(pan.speaker, minX + 44, boxY + 1);
 
     // Crisp 2-line wrapped dialogue text
     ctx.fillStyle = '#FAF8F2';
-    ctx.font = '900 13.5px sans-serif';
+    ctx.font = compact ? '900 12.5px sans-serif' : '900 13.5px sans-serif';
     ctx.textAlign = 'left';
-    drawWrappedText(ctx, textShown, minX + 12, boxY + 23, boxW - 36, 19);
+    drawWrappedText(ctx, textShown, minX + 11, boxY + (compact ? 19 : 22), boxW - 34, compact ? 16.5 : 18.5);
 
     // Bouncing ▼ continue indicator once current panel finishes typing!
     if (isCurrent && cp.charsShown >= pan.text.length) {
@@ -763,9 +862,19 @@ export function renderComicOverlay(ctx, cp, time, pointer = null) {
       ctx.fillStyle = pal.accent;
       ctx.font = '900 13px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText('▼', minX + boxW - 10, boxY + boxH - 9 + bob);
+      ctx.fillText('▼', minX + boxW - 9, boxY + boxH - 8 + bob);
     }
     ctx.restore();
+  }
+
+  // Pass 2: Draw all gutter-overlapping Mini-Inset Cut-ins ON TOP of main panels!!
+  for (let i = 0; i <= cp.panelIndex; i++) {
+    const pan = page.panels[i];
+    if (!pan.insets || pan.insets.length === 0) continue;
+    const isCurrent = i === cp.panelIndex;
+    for (let j = 0; j < pan.insets.length; j++) {
+      drawComicInset(ctx, pan.insets[j], isCurrent, cp.panelTimer, pal);
+    }
   }
   ctx.restore();
 

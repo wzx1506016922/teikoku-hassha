@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 96">
+  <rect width="176" height="96" fill="#2A3A54"/>
+  <g transform="translate(88, 62)" stroke="#090A0D" stroke-width="4" stroke-linejoin="round">
+    <path d="M-42,-28 L42,-28 L38,26 L-38,26 Z" fill="#F2D1B3"/>
+    <path d="M-48,-28 L-40,-54 L40,-54 L48,-28 Z" fill="#1B263B"/>
+    <rect x="-46" y="-34" width="92" height="7" fill="#FFD21E"/>
+    <!-- Both hands slapping over eyes! -->
+    <rect x="-44" y="-18" width="38" height="32" rx="8" fill="#FAF8F2"/>
+    <rect x="6" y="-18" width="38" height="32" rx="8" fill="#FAF8F2"/>
+  </g>
+  <rect x="8" y="68" width="160" height="22" fill="#FF2E63" stroke="#090A0D" stroke-width="2.5"/>
+  <text x="88" y="83" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="12" fill="#FAF8F2">ああっ账单别看了!!</text>
+</svg>
