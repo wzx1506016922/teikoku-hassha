@@ -1,0 +1,846 @@
+import { T } from './tuning.js';
+import { COLORS, clamp } from './defs.js';
+
+export function isHakoneStage(state) {
+  if (!state || state.stageType === 'train_car') return false;
+  return state.doorSide === -1;
+}
+
+export function drawHakoneFloorAndTerrain(ctx, state) {
+  const t = state.time || 0;
+  const ht = state.hakoneTerrain || {};
+
+  // Warm Ukiyo-e Washi Paper Ground (84% bright warm paper so combat silhouettes stay razor-sharp!)
+  ctx.fillStyle = '#F3E9D6';
+  ctx.fillRect(0, T.TOP_HUD_H, T.WORLD_W, T.WORLD_H - T.TOP_HUD_H);
+
+  // Subtle woodblock stone/timber platform grid
+  ctx.strokeStyle = 'rgba(92, 68, 44, 0.14)';
+  ctx.lineWidth = 1.5;
+  for (let gx = 120; gx < T.WORLD_W - 24; gx += 64) {
+    ctx.beginPath();
+    ctx.moveTo(gx, T.TOP_HUD_H);
+    ctx.lineTo(gx, T.WORLD_H - T.WALL_PAD);
+    ctx.stroke();
+  }
+  for (let gy = T.TOP_HUD_H + 56; gy < T.WORLD_H - T.WALL_PAD; gy += 64) {
+    ctx.beginPath();
+    ctx.moveTo(112, gy);
+    ctx.lineTo(T.WORLD_W - T.WALL_PAD, gy);
+    ctx.stroke();
+  }
+
+  // Top Hakone station architectural frieze (Vermilion Torii / Timber Roof Eaves!)
+  ctx.fillStyle = '#2B1F1A';
+  ctx.fillRect(112, T.TOP_HUD_H, T.WORLD_W - 112 - T.WALL_PAD, 36);
+  ctx.fillStyle = '#C8372D';
+  ctx.fillRect(112, T.TOP_HUD_H + 28, T.WORLD_W - 112 - T.WALL_PAD, 8);
+  // Decorative hanging paper lanterns along top eaves
+  for (let lx = 180; lx < T.WORLD_W - 80; lx += 130) {
+    ctx.fillStyle = '#FAF0DC';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(lx, T.TOP_HUD_H + 20, 11, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#C8372D';
+    ctx.fillRect(lx - 9, T.TOP_HUD_H + 17, 18, 5);
+  }
+
+  // 1. ST-02W: Footbath Slip Strip (投币足汤湿滑带 — 敌我冲刺与击飞 ×1.45!)
+  if (ht.hasFootbath) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 195, 224, 0.16)';
+    ctx.fillRect(295, 225, 370, 245);
+    ctx.strokeStyle = '#00A8C6';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 6]);
+    ctx.strokeRect(295, 225, 370, 245);
+    ctx.setLineDash([]);
+    // Animated warm hot-spring ripples
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 2;
+    for (let r = 0; r < 3; r++) {
+      const rx = 355 + r * 125;
+      const ry = 310 + (r % 2) * 75;
+      const rr = 14 + ((t * 22 + r * 11) % 24);
+      ctx.globalAlpha = clamp(1 - rr / 40, 0.1, 0.75);
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, rr, rr * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#0E5B6E';
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('♨ 足汤湿滑石板带 · 敌我滑步与击飞 ×1.45!!', 480, 246);
+    ctx.restore();
+  }
+
+  // 2. ST-03W: Switchback Gravity Slope Arrows (蓝顺坡向左 ↔ 红逆坡向右!)
+  if (ht.hasSwitchback) {
+    const isLeftBlue = ht.switchbackDir === -1;
+    const col = isLeftBlue ? 'rgba(0, 185, 235, 0.18)' : 'rgba(255, 46, 99, 0.18)';
+    const strokeCol = isLeftBlue ? '#00B8EA' : '#FF2E63';
+    ctx.save();
+    const shift = ((t * 70) % 72) * ht.switchbackDir;
+    ctx.fillStyle = col;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 2.5;
+    for (let row = 0; row < 2; row++) {
+      const cy = 235 + row * 220;
+      for (let k = -1; k < 10; k++) {
+        const cx = 180 + k * 76 + shift;
+        if (cx < 140 || cx > T.WORLD_W - 60) continue;
+        ctx.beginPath();
+        if (isLeftBlue) {
+          ctx.moveTo(cx + 18, cy - 22);
+          ctx.lineTo(cx - 14, cy);
+          ctx.lineTo(cx + 18, cy + 22);
+          ctx.lineTo(cx + 4, cy + 22);
+          ctx.lineTo(cx - 28, cy);
+          ctx.lineTo(cx + 4, cy - 22);
+        } else {
+          ctx.moveTo(cx - 18, cy - 22);
+          ctx.lineTo(cx + 14, cy);
+          ctx.lineTo(cx - 18, cy + 22);
+          ctx.lineTo(cx - 4, cy + 22);
+          ctx.lineTo(cx + 28, cy);
+          ctx.lineTo(cx - 4, cy - 22);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    // Live Switchback slope plaque
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(T.WORLD_W * 0.5 - 150, T.TOP_HUD_H + 42, 300, 26);
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(T.WORLD_W * 0.5 - 150, T.TOP_HUD_H + 42, 300, 26);
+    ctx.fillStyle = isLeftBlue ? COLORS.cyan : COLORS.magenta;
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      isLeftBlue
+        ? `◀ 蓝顺坡向左 · 爆灌左门 (${Math.ceil(ht.switchbackTimer)}s)`
+        : `▶ 红逆坡向右 · 弹反触发反坡超击飞 (${Math.ceil(ht.switchbackTimer)}s)`,
+      T.WORLD_W * 0.5,
+      T.TOP_HUD_H + 59
+    );
+    ctx.restore();
+  }
+
+  // 3. ST-04W & Sulfur Geysers (White -> Yellow -> Red Friendly-Fire Eruption!)
+  if (ht.geysers && ht.geysers.length > 0) {
+    for (let i = 0; i < ht.geysers.length; i++) {
+      const g = ht.geysers[i];
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      // Volcanic stone vent ring
+      ctx.fillStyle = '#5C544B';
+      ctx.strokeStyle = '#090A0D';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (g.phase === 'yellow') {
+        ctx.fillStyle = 'rgba(255, 210, 30, 0.22)';
+        ctx.strokeStyle = COLORS.yellow;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (g.phase === 'red') {
+        ctx.fillStyle = 'rgba(255, 46, 99, 0.34)';
+        ctx.strokeStyle = COLORS.magenta;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = COLORS.yellow;
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('♨ 即将喷发!!', 0, -g.r - 6);
+      } else if (g.phase === 'erupt') {
+        // Towering white-gold volcanic steam pillar!
+        ctx.fillStyle = 'rgba(255, 250, 238, 0.85)';
+        ctx.strokeStyle = '#FF7A00';
+        ctx.lineWidth = 3.5;
+        ctx.fillRect(-g.r * 0.72, -210, g.r * 1.44, 215);
+        ctx.strokeRect(-g.r * 0.72, -210, g.r * 1.44, 215);
+        ctx.fillStyle = 'rgba(255, 210, 30, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // 4. ST-05W Right-Edge Boiling Onsen Cliff Rim!
+  if (ht.hasBoilingRim) {
+    const rx = T.WORLD_W - T.WALL_PAD - 72;
+    const active = (ht.boilingSteamActive || 0) > 0;
+    const warn = !active && (ht.boilingRimTimer || 9) < 1.1;
+    ctx.save();
+    ctx.fillStyle = active
+      ? 'rgba(255, 72, 32, 0.32)'
+      : warn
+      ? 'rgba(255, 210, 30, 0.24)'
+      : 'rgba(255, 122, 0, 0.12)';
+    ctx.fillRect(rx, T.TOP_HUD_H + 36, 72, T.WORLD_H - T.WALL_PAD - T.TOP_HUD_H - 36);
+    ctx.strokeStyle = active ? COLORS.magenta : '#D95D39';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(rx, T.TOP_HUD_H + 36);
+    ctx.lineTo(rx, T.WORLD_H - T.WALL_PAD);
+    ctx.stroke();
+    ctx.fillStyle = active ? COLORS.magenta : '#9E2A2B';
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(active ? '♨ 沸腾!!' : '♨ 汤池边', rx + 36, T.TOP_HUD_H + 56);
+    ctx.restore();
+  }
+}
+
+export function drawHakoneLeftTrain(ctx, state) {
+  const doorX = T.WORLD_W - T.DOOR_ZONE_X; // 112px
+  const y0 = T.TOP_HUD_H;
+  const h = T.WORLD_H - T.WALL_PAD - y0;
+  const t = state.time || 0;
+  const swapping = state.trainSwapTimer > 0;
+
+  ctx.save();
+  // Yellow tactile boarding safety strip right beside the LEFT train doors!
+  ctx.fillStyle = COLORS.yellow;
+  ctx.fillRect(doorX, y0, 14, h);
+  ctx.strokeStyle = '#090A0D';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(doorX, y0, 14, h);
+  ctx.fillStyle = '#090A0D';
+  for (let by = y0 + 12; by < y0 + h - 8; by += 18) {
+    ctx.fillRect(doorX + 4, by, 6, 4);
+  }
+
+  // Vintage Vermilion & Cream Hakone Tozan Mountain Train fuselage on LEFT edge (x: 0..112)!
+  const slideY = swapping ? -(1 - clamp(state.trainSwapTimer / 0.85, 0, 1)) * 580 : 0;
+  ctx.translate(0, slideY);
+
+  ctx.fillStyle = '#C8372D'; // Signature Hakone Tozan Vermilion!
+  ctx.strokeStyle = '#090A0D';
+  ctx.lineWidth = 3.5;
+  ctx.fillRect(0, y0, doorX, h);
+  ctx.strokeRect(0, y0, doorX, h);
+
+  // Cream heritage stripe + dark timber roof overhang
+  ctx.fillStyle = '#F7EFE0';
+  ctx.fillRect(10, y0 + 8, 22, h - 16);
+  ctx.fillStyle = '#2B1F1A';
+  ctx.fillRect(0, y0, 12, h);
+
+  // 3 Glowing Open Boarding Bays on the RIGHT face of the left train!
+  const bayH = (h - 40) / 3;
+  for (let b = 0; b < 3; b++) {
+    const by = y0 + 16 + b * bayH;
+    const openH = bayH - 22;
+    ctx.fillStyle = swapping ? '#2B1F1A' : '#FFF4D2';
+    ctx.fillRect(doorX - 36, by, 36, openH);
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(doorX - 36, by, 36, openH);
+
+    if (!swapping) {
+      // Animated left-pointing dunk arrows!
+      const shift = (t * 48) % 20;
+      ctx.fillStyle = COLORS.magenta;
+      ctx.strokeStyle = '#090A0D';
+      ctx.lineWidth = 3;
+      ctx.font = '900 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeText('◀ ◀', doorX + 44 - shift * 0.5, by + openH * 0.5 + 6);
+      ctx.fillText('◀ ◀', doorX + 44 - shift * 0.5, by + openH * 0.5 + 6);
+    }
+  }
+
+  // Vintage Hakone destination plaque ("箱根湯本行")
+  ctx.fillStyle = '#090A0D';
+  ctx.fillRect(12, y0 + 18, 60, 44);
+  ctx.strokeStyle = COLORS.yellow;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(12, y0 + 18, 60, 44);
+  ctx.fillStyle = COLORS.yellow;
+  ctx.font = '900 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('箱根登山', 42, y0 + 36);
+  ctx.fillStyle = '#FAF8F2';
+  ctx.font = '900 10px sans-serif';
+  ctx.fillText('◀ 左门塞人', 42, y0 + 53);
+  ctx.restore();
+}
+
+export function drawSt01HakoneGate(ctx, state) {
+  const hg = state.hakoneGate;
+  if (!hg) return;
+  const t = state.time || 0;
+  ctx.save();
+
+  // Vintage vermilion Hakone Express peeking at left edge of ST-01!
+  ctx.fillStyle = hg.boarded ? '#FF7A00' : '#C8372D';
+  ctx.strokeStyle = '#090A0D';
+  ctx.lineWidth = 3;
+  ctx.fillRect(0, hg.y - hg.hh, T.WALL_PAD + 8, hg.hh * 2);
+  ctx.strokeRect(0, hg.y - hg.hh, T.WALL_PAD + 8, hg.hh * 2);
+
+  if (!hg.broken) {
+    // Yellow-black hazard wooden barrier blocking the Hakone Express!
+    const flash = hg.hitFlashTimer > 0;
+    ctx.fillStyle = flash ? '#FFFFFF' : COLORS.yellow;
+    ctx.fillRect(hg.x - hg.hw, hg.y - hg.hh, hg.hw * 2, hg.hh * 2);
+    ctx.strokeRect(hg.x - hg.hw, hg.y - hg.hh, hg.hw * 2, hg.hh * 2);
+    ctx.fillStyle = '#090A0D';
+    for (let sy = hg.y - hg.hh + 10; sy < hg.y + hg.hh - 10; sy += 26) {
+      ctx.fillRect(hg.x - hg.hw + 3, sy, hg.hw * 2 - 6, 10);
+    }
+    // Crisp unlock plaque
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(hg.x + 22, hg.y - 34, 152, 64);
+    ctx.strokeStyle = COLORS.yellow;
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(hg.x + 22, hg.y - 34, 152, 64);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.font = '900 11.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`⛩ 箱根行 · 下行封锁 (${hg.hp}/${hg.maxHp})`, hg.x + 30, hg.y - 14);
+    ctx.fillStyle = '#FAF8F2';
+    ctx.font = '800 10px sans-serif';
+    ctx.fillText('砸碎木板 + 塞1怪进左门', hg.x + 30, hg.y + 4);
+    ctx.fillStyle = '#FF9F1C';
+    ctx.fillText('→ 开启西行「箱根秘汤篇」!', hg.x + 30, hg.y + 20);
+  } else if (!hg.boarded) {
+    // Open blazing vermilion doorway beckoning 1 passenger!
+    const pulse = 0.25 + Math.sin(t * 10) * 0.08;
+    ctx.fillStyle = `rgba(255, 122, 0, ${pulse})`;
+    ctx.fillRect(T.WALL_PAD, hg.y - hg.hh, 88, hg.hh * 2);
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(hg.x + 20, hg.y - 22, 148, 44);
+    ctx.strokeStyle = '#FF7A00';
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(hg.x + 20, hg.y - 22, 148, 44);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('◀ 塞1名乘客进左门!!', hg.x + 28, hg.y - 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 10px sans-serif';
+    ctx.fillText('即可强制改道「箱根篇」!', hg.x + 28, hg.y + 14);
+  } else {
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(hg.x + 18, hg.y - 16, 134, 30);
+    ctx.strokeStyle = '#2EE58D';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(hg.x + 18, hg.y - 16, 134, 30);
+    ctx.fillStyle = '#2EE58D';
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('♨ 已改道：箱根秘汤线!', hg.x + 26, hg.y + 3);
+  }
+  ctx.restore();
+}
+
+export function drawBlackEggs(ctx, state) {
+  if (!state.blackEggs || state.blackEggs.length === 0) return;
+  const t = state.time || 0;
+  for (let i = 0; i < state.blackEggs.length; i++) {
+    const egg = state.blackEggs[i];
+    ctx.save();
+    ctx.translate(egg.x, egg.y);
+    // Floor danger ring (RED = hurts you! CYAN = friendly grenade!)
+    if (egg.landed && !egg.blue) {
+      const frac = 1 - clamp(egg.fuseTimer / egg.maxFuse, 0, 1);
+      ctx.fillStyle = `rgba(255, 46, 99, ${0.14 + frac * 0.25})`;
+      ctx.strokeStyle = COLORS.magenta;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 76, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = COLORS.yellow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 76 * (1 - frac), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Egg body (Owakudani obsidian black egg with red or cyan aura!)
+    ctx.translate(0, -(egg.z || 0));
+    ctx.fillStyle = egg.blue ? COLORS.cyan : '#14161D';
+    ctx.strokeStyle = egg.blue ? '#FFFFFF' : COLORS.magenta;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.ellipse(0, -8, 10, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (!egg.blue && egg.landed) {
+      ctx.fillStyle = COLORS.yellow;
+      ctx.font = '900 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.floor(t * 14) % 2 === 0 ? '拍飞!!' : '黑蛋!', 0, -25);
+    }
+    ctx.restore();
+  }
+}
+
+export function drawHakoneOverlays(ctx, state) {
+  const t = state.time || 0;
+  const ht = state.hakoneTerrain || {};
+
+  // 1. Hakone Fog (translucent ink mist over right half when not cleared by Parry!)
+  if (state.anomalyId === 'hakone_fog' && (ht.fogClearedTimer || 0) <= 0) {
+    ctx.save();
+    const grad = ctx.createLinearGradient(390, 0, T.WORLD_W, 0);
+    grad.addColorStop(0, 'rgba(235, 240, 245, 0)');
+    grad.addColorStop(0.35, 'rgba(225, 234, 242, 0.52)');
+    grad.addColorStop(1, 'rgba(208, 220, 232, 0.72)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(390, T.TOP_HUD_H, T.WORLD_W - 390, T.WORLD_H - T.TOP_HUD_H);
+    ctx.restore();
+  }
+
+  // 2. Hydrangea Monsoon petals & rain
+  if (state.anomalyId === 'hydrangea_rain') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(130, 100, 210, 0.32)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 24; i++) {
+      const rx = ((i * 89 + t * 240) % (T.WORLD_W + 80)) - 40;
+      const ry = ((i * 67 + t * 380) % (T.WORLD_H - T.TOP_HUD_H)) + T.TOP_HUD_H;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 10, ry + 22);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 3. Maple Festival drifting crimson maple leaves
+  if (state.anomalyId === 'maple_festival') {
+    ctx.save();
+    ctx.fillStyle = '#D62828';
+    for (let i = 0; i < 14; i++) {
+      const mx = T.WORLD_W - ((i * 97 + t * 95) % (T.WORLD_W + 40));
+      const my = T.TOP_HUD_H + ((i * 73 + t * 65 + Math.sin(t * 3 + i) * 18) % (T.WORLD_H - T.TOP_HUD_H - 30));
+      ctx.beginPath();
+      ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 4. Okami Phase 2 Signature Move: UKIYO-E ONSEN TSUNAMI WAVE (with floating wooden tubs & yellow rubber ducks!!)
+  if (ht.onsenWave) {
+    const w = ht.onsenWave;
+    const y0 = T.TOP_HUD_H + 34;
+    const h = T.WORLD_H - T.WALL_PAD - y0;
+    ctx.save();
+    // Deep indigo-cyan Ukiyo-e Great Wave body
+    ctx.fillStyle = 'rgba(0, 140, 198, 0.78)';
+    ctx.fillRect(w.x - w.halfW, y0, w.halfW * 2, h);
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3.5;
+    ctx.strokeRect(w.x - w.halfW, y0, w.halfW * 2, h);
+    // White cresting foam claws on leading left edge!
+    ctx.fillStyle = '#FAF8F2';
+    for (let fy = y0 + 18; fy < y0 + h - 10; fy += 38) {
+      ctx.beginPath();
+      ctx.arc(w.x - w.halfW + Math.sin(t * 14 + fy) * 4, fy, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Floating yellow rubber ducks & mini tubs riding the wave!
+    for (let d = 0; d < 3; d++) {
+      const dy = y0 + 85 + d * 155 + Math.sin(t * 10 + d) * 8;
+      ctx.fillStyle = COLORS.yellow;
+      ctx.beginPath();
+      ctx.arc(w.x + 4, dy, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FF7A00';
+      ctx.fillRect(w.x - 9, dy - 2, 5, 4);
+    }
+    // Clear Parry Prompt right on crest!
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(w.x - 58, y0 + h * 0.5 - 16, 116, 30);
+    ctx.strokeStyle = COLORS.cyan;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(w.x - 58, y0 + h * 0.5 - 16, 116, 30);
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🌊 右键破浪弹反!!', w.x, y0 + h * 0.5 + 3);
+    ctx.restore();
+  }
+}
+
+export function drawHakoneEnemyBody(ctx, e, drawY, time) {
+  const dir = e.facingX >= 0 ? 1 : -1;
+  const flash = e.hitFlashTimer > 0;
+
+  ctx.save();
+  ctx.translate(e.x, drawY);
+  ctx.scale(e.squashX || 1, e.squashY || 1);
+
+  if (e.kind === 'yukata_curler') {
+    // STRICT 50ms RED-DANGER vs CYAN-WEAPON VISUAL DISTINCTION!
+    const isBlue = Boolean(e.curlerBlue);
+    if (isBlue) {
+      ctx.strokeStyle = COLORS.cyan;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, -18, 28, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (e.aiState === 'windup' || e.aiState === 'attack') {
+      // Blazing red curling track arrow
+      ctx.strokeStyle = COLORS.magenta;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo((e.attackDirX || dir) * 95, -8 + (e.attackDirY || 0) * 95);
+      ctx.stroke();
+    }
+    // Yukata kimono robe + wooden geta clogs
+    ctx.fillStyle = flash ? '#FFFFFF' : isBlue ? COLORS.cyan : '#E05A33';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.8;
+    ctx.fillRect(-15, -36, 30, 32);
+    ctx.strokeRect(-15, -36, 30, 32);
+    // Obi sash
+    ctx.fillStyle = isBlue ? '#FFFFFF' : COLORS.yellow;
+    ctx.fillRect(-15, -20, 30, 7);
+    // Head + headband
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -44, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Wooden geta clogs
+    ctx.fillStyle = '#8D5B34';
+    ctx.fillRect(-12, -4, 9, 6);
+    ctx.fillRect(3, -4, 9, 6);
+    if (isBlue) {
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = '900 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('滑!!', 0, -60);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (e.kind === 'tripod_railfan') {
+    // Tripod Railfan: dark photographer vest + giant 3-leg tripod shield in front!
+    if (e.aiState === 'windup') {
+      // Red viewfinder cone!
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 46, 99, 0.22)';
+      ctx.strokeStyle = COLORS.magenta;
+      ctx.lineWidth = 2.4;
+      const ang = Math.atan2(e.attackDirY || 0, e.attackDirX || dir);
+      ctx.beginPath();
+      ctx.moveTo(0, -24);
+      ctx.arc(0, -24, 165, ang - 0.52, ang + 0.52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = flash ? '#FFFFFF' : '#2C3A2F';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.8;
+    ctx.fillRect(-16, -38, 32, 36);
+    ctx.strokeRect(-16, -38, 32, 36);
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -46, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (!e.shieldBroken) {
+      // Metallic Tripod + Telephoto Camera Lens Shield!
+      ctx.strokeStyle = COLORS.yellow;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(dir * 18, -32);
+      ctx.lineTo(dir * 10, 0);
+      ctx.moveTo(dir * 18, -32);
+      ctx.lineTo(dir * 26, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#141822';
+      ctx.fillRect(dir * 12, -40, 16, 12);
+      ctx.strokeStyle = '#090A0D';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(dir * 12, -40, 16, 12);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (e.kind === 'selfie_tourist') {
+    ctx.fillStyle = flash ? '#FFFFFF' : '#7B3E7E';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(-13, -35, 26, 33);
+    ctx.strokeRect(-13, -35, 26, 33);
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -43, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (!e.stickBroken) {
+      ctx.strokeStyle = '#DCE3F0';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(dir * 10, -26);
+      ctx.lineTo(dir * 66, -38);
+      ctx.stroke();
+      ctx.fillStyle = COLORS.cyan;
+      ctx.fillRect(dir * 62, -44, 8, 12);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (e.kind === 'onsen_monkey') {
+    const hop = Math.abs(Math.sin(time * 10 + e.id)) * 6;
+    ctx.translate(0, -hop);
+    ctx.fillStyle = flash ? '#FFFFFF' : '#804B28';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, -16, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#E85D4A'; // Red macaque face!
+    ctx.beginPath();
+    ctx.arc(dir * 4, -28, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Cute tiny white onsen towel on head!
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(-7, -40, 14, 5);
+    ctx.strokeRect(-7, -40, 14, 5);
+    ctx.restore();
+    return true;
+  }
+
+  if (e.kind === 'tour_guide') {
+    ctx.fillStyle = flash ? '#FFFFFF' : '#C8293B';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(-13, -36, 26, 34);
+    ctx.strokeRect(-13, -36, 26, 34);
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -44, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Tall tour pennant flag!
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dir * 12, -16);
+    ctx.lineTo(dir * 12, -74);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.yellow;
+    ctx.beginPath();
+    ctx.moveTo(dir * 12, -74);
+    ctx.lineTo(dir * 40, -64);
+    ctx.lineTo(dir * 12, -54);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (e.kind === 'ekiden_pacer') {
+    ctx.fillStyle = flash ? '#FFFFFF' : '#FAF8F2';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(-12, -34, 24, 32);
+    ctx.strokeRect(-12, -34, 24, 32);
+    // Bright crimson relay sash (襷)!
+    ctx.strokeStyle = '#E63946';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-10, -32);
+    ctx.lineTo(10, -6);
+    ctx.stroke();
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -42, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = COLORS.yellow;
+    ctx.font = '900 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎽接棒员!', 0, -56);
+    ctx.restore();
+    return true;
+  }
+
+  if (e.isEkidenBoss) {
+    // MID BOSS: HAKONE EKIDEN CAPTAIN (箱根驿传 · 铁脚团长!)
+    if (e.aiState === 'windup' && e.bossAttackKind === 'sprint_lane') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 46, 99, 0.22)';
+      ctx.fillRect((e.attackDirX || dir) > 0 ? 0 : -520, -28, 520, 44);
+      ctx.strokeStyle = COLORS.magenta;
+      ctx.lineWidth = 3;
+      ctx.strokeRect((e.attackDirX || dir) > 0 ? 0 : -520, -28, 520, 44);
+      ctx.restore();
+    }
+    ctx.fillStyle = flash ? '#FFFFFF' : '#1E2A47';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3.2;
+    ctx.fillRect(-20, -56, 40, 52);
+    ctx.strokeRect(-20, -56, 40, 52);
+    // Fluttering Vermilion Relay Sash (襷)
+    ctx.strokeStyle = '#E63946';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-18, -54);
+    ctx.lineTo(18, -14);
+    ctx.stroke();
+    // Trailing sash ribbon
+    ctx.beginPath();
+    ctx.moveTo(-dir * 18, -42);
+    ctx.quadraticCurveTo(-dir * 42, -52 + Math.sin(time * 16) * 8, -dir * 58, -36);
+    ctx.stroke();
+    // Head + crisp white marathon headband
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -68, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(-15, -75, 30, 6);
+    ctx.fillStyle = '#E63946';
+    ctx.fillRect(-4, -75, 8, 6);
+    ctx.restore();
+    return true;
+  }
+
+  if (e.isOkamiBoss) {
+    // FINALE BOSS: HAKONE ONSEN OKAMI (秘汤旅馆 · 极道大女将!)
+    const p2 = e.bossPhase === 2;
+    // Kimono body (Phase 1 regal crimson; Phase 2 ukiyo-e Great Wave blue-indigo!)
+    ctx.fillStyle = flash ? '#FFFFFF' : p2 ? '#123A5C' : '#8B1E2D';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-26, -2);
+    ctx.lineTo(-20, -64);
+    ctx.lineTo(20, -64);
+    ctx.lineTo(26, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Gold obi sash + wave pattern in Phase 2
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(-21, -38, 42, 11);
+    ctx.strokeRect(-21, -38, 42, 11);
+    if (p2) {
+      ctx.strokeStyle = '#FAF8F2';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(-6, -18, 10, Math.PI, 0);
+      ctx.arc(10, -16, 8, Math.PI, 0);
+      ctx.stroke();
+    }
+    // Head + traditional bun + gold kanzashi hairpin + boss shades!
+    ctx.fillStyle = '#FFE8D6';
+    ctx.beginPath();
+    ctx.arc(0, -76, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#090A0D';
+    ctx.beginPath();
+    ctx.arc(0, -90, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = COLORS.yellow;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-16, -92);
+    ctx.lineTo(16, -86);
+    ctx.stroke();
+    // Stern sunglasses
+    ctx.fillStyle = '#090A0D';
+    ctx.fillRect(-11, -80, 22, 6);
+    // Massive Lacquered Cedar Bath Tub Weapon held in front!
+    ctx.fillStyle = '#C67D3B';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 3;
+    ctx.fillRect(dir * 14, -48, 28, 22);
+    ctx.strokeRect(dir * 14, -48, 28, 22);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(dir * 14, -42, 28, 4);
+    ctx.restore();
+    return true;
+  }
+
+  ctx.restore();
+  return false;
+}
+
+export function drawSkinAccentsOnPlayer(ctx, skin, x, drawY, facingX, time) {
+  if (!skin || skin.id === 'default') return;
+  const dir = facingX >= 0 ? 1 : -1;
+  ctx.save();
+  ctx.translate(x, drawY);
+
+  // 1. Onsen Haori: iconic neatly folded white hot-spring towel balanced on top of cap! (Zero glare!)
+  if (skin.hasHeadTowel) {
+    ctx.fillStyle = '#FAF8F2';
+    ctx.strokeStyle = '#090A0D';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-9, -62, 18, 6);
+    ctx.strokeRect(-9, -62, 18, 6);
+    ctx.fillStyle = '#C8372D';
+    ctx.fillRect(-9, -59, 18, 2);
+  }
+  // 2. Umbrella Coat: crisp translucent cyan rain-cape collar!
+  if (skin.hasRainCollar) {
+    ctx.fillStyle = 'rgba(0, 209, 255, 0.45)';
+    ctx.strokeStyle = '#00D1FF';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -36);
+    ctx.lineTo(14, -36);
+    ctx.lineTo(18, -22);
+    ctx.lineTo(-18, -22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  // 3. Night King: sleek gold lapel trim!
+  if (skin.goldTrim) {
+    ctx.strokeStyle = COLORS.yellow;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-10, -35);
+    ctx.lineTo(0, -18);
+    ctx.lineTo(10, -35);
+    ctx.stroke();
+  }
+  // 4. God EX Gloves: crisp crimson visor glint (restrained, zero screen glare!)
+  if (skin.crimsonVisor) {
+    ctx.fillStyle = COLORS.magenta;
+    ctx.fillRect(dir * 2 - 6, -47, 12, 3.5);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillRect(dir * 12, -23, 5, 5);
+  }
+  ctx.restore();
+}

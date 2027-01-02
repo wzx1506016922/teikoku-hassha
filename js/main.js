@@ -1,9 +1,10 @@
 import { T } from './tuning.js';
-import { CROSS_SYNERGIES, HARD_PACTS, HARD_PACT_BY_ID, PERK_BY_ID, getDifficultyMeta } from './defs.js';
+import { CROSS_SYNERGIES, HARD_PACTS, HARD_PACT_BY_ID, PERK_BY_ID, PLAYER_SKINS, getDifficultyMeta } from './defs.js';
 import {
   applyPerkChoice,
   createInitialState,
   cycleSandboxAnomaly,
+  loadStation,
   rerollDraft,
   resetState,
   spawnCrate,
@@ -19,6 +20,16 @@ import { createInput } from './input.js';
 import { stepSim } from './sim.js';
 import { createVfx, resetVfx, consumeSimEvents, updateVfx, triggerStageTransition } from './vfx.js';
 import { getUiHitboxes, renderFrame } from './render.js';
+import {
+  COMIC_SHELF_ORDER,
+  advanceComic,
+  createComicPlayer,
+  getComicSkipBox,
+  renderComicOverlay,
+  skipComic,
+  startComicEpisode,
+  updateComic,
+} from './comic.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -71,7 +82,66 @@ syncCanvasDpr();
 const audio = createAudio();
 const state = createInitialState();
 const vfx = createVfx();
+const comicPlayer = createComicPlayer();
 const input = createInput(canvas, () => audio.unlock());
+
+const META_STORAGE_KEY = 'teikoku_v14_meta_v1';
+let comicShelfCursor = 0;
+
+function loadV14Meta() {
+  try {
+    const raw = localStorage.getItem(META_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.comicSeen)) {
+        state.comicSeen = new Set(parsed.comicSeen);
+      }
+      if (Array.isArray(parsed.unlockedSkins)) {
+        state.unlockedSkins = new Set(['default', ...parsed.unlockedSkins]);
+      }
+      if (typeof parsed.equippedSkin === 'string' && state.unlockedSkins.has(parsed.equippedSkin)) {
+        state.equippedSkin = parsed.equippedSkin;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function saveV14Meta() {
+  try {
+    localStorage.setItem(
+      META_STORAGE_KEY,
+      JSON.stringify({
+        comicSeen: Array.from(state.comicSeen || []),
+        unlockedSkins: Array.from(state.unlockedSkins || ['default']),
+        equippedSkin: state.equippedSkin || 'default',
+      })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function unlockSkin(skinId) {
+  if (!state.unlockedSkins) state.unlockedSkins = new Set(['default']);
+  if (!state.unlockedSkins.has(skinId)) {
+    state.unlockedSkins.add(skinId);
+    saveV14Meta();
+    return true;
+  }
+  return false;
+}
+
+loadV14Meta();
+// Startup 2-Page Motion Comic Prelude before Title Screen on very first visit!
+if (!state.comicSeen.has('opening_prelude')) {
+  startComicEpisode(comicPlayer, 'opening_prelude', () => {
+    state.comicSeen.add('opening_prelude');
+    saveV14Meta();
+    input.resetBuffers();
+  });
+}
 input.bindTouchDeck({
   stickZone: document.getElementById('touch-stick-zone'),
   stickBase: document.getElementById('touch-stick-base'),
@@ -286,6 +356,9 @@ function commitArcadeRecords(st) {
       if (dm.level > (rec.bestHardLevel || 0)) {
         rec.bestHardLevel = dm.level;
         broken.push(dm.shortBadge);
+      }
+      if (dm.pactCount >= HARD_PACTS.length && unlockSkin('god_ex_gloves')) {
+        broken.push('解锁神罚EX皮肤');
       }
     }
     if (rec.bestMainlineSec === null || st.runTimeSec < rec.bestMainlineSec) {
@@ -749,7 +822,7 @@ function goToTitle() {
   uiInputLockTimer = 0;
 }
 
-function beginMode(mode) {
+function launchModeNow(mode) {
   setPauseOpen(false);
   if (mode !== 'sandbox') {
     debugEnabled = false;
@@ -767,6 +840,21 @@ function beginMode(mode) {
   prevScreen = state.screen;
   uiInputLockTimer = state.screen === 'draft' ? 0.35 : 0;
   audio.playDraftPick();
+}
+
+function beginMode(mode) {
+  if (mode === 'mainline' && !state.comicSeen.has('mainline_launch')) {
+    setPauseOpen(false);
+    state.titleDash = null;
+    state.titleShatter = null;
+    startComicEpisode(comicPlayer, 'mainline_launch', () => {
+      state.comicSeen.add('mainline_launch');
+      saveV14Meta();
+      launchModeNow('mainline');
+    });
+    return;
+  }
+  launchModeNow(mode);
 }
 
 function getSpawnPoint() {
@@ -1052,11 +1140,29 @@ function updateTitlePlayableHero(rawDt) {
           setDifficultyOpen(true);
           return;
         }
+        if (boxes[i].id === 'open_comic_replay') {
+          const epId = COMIC_SHELF_ORDER[comicShelfCursor % COMIC_SHELF_ORDER.length];
+          comicShelfCursor += 1;
+          startComicEpisode(comicPlayer, epId, () => {
+            input.resetBuffers();
+          });
+          return;
+        }
+        if (boxes[i].id === 'cycle_skin') {
+          const owned = PLAYER_SKINS.map((s) => s.id).filter((id) => state.unlockedSkins.has(id));
+          const curIdx = owned.indexOf(state.equippedSkin);
+          state.equippedSkin = owned[(curIdx + 1) % owned.length] || 'default';
+          saveV14Meta();
+          audio.playDraftPick();
+          return;
+        }
         const mode =
           boxes[i].id === 'start_mainline'
             ? 'mainline'
             : boxes[i].id === 'start_blitz'
             ? 'blitz'
+            : boxes[i].id === 'start_boss_rush'
+            ? 'boss_rush'
             : boxes[i].id === 'start_tutorial'
             ? 'tutorial'
             : 'sandbox';
@@ -1091,11 +1197,30 @@ function handleMenuAndDraftInput() {
             setDifficultyOpen(true);
             return true;
           }
+          if (boxes[j].id === 'open_comic_replay') {
+            audio.playDraftPick();
+            const epId = COMIC_SHELF_ORDER[comicShelfCursor % COMIC_SHELF_ORDER.length];
+            comicShelfCursor += 1;
+            startComicEpisode(comicPlayer, epId, () => {
+              input.resetBuffers();
+            });
+            return true;
+          }
+          if (boxes[j].id === 'cycle_skin') {
+            audio.playDraftPick();
+            const owned = PLAYER_SKINS.map((s) => s.id).filter((id) => state.unlockedSkins.has(id));
+            const curIdx = owned.indexOf(state.equippedSkin);
+            state.equippedSkin = owned[(curIdx + 1) % owned.length] || 'default';
+            saveV14Meta();
+            return true;
+          }
           const mode =
             boxes[j].id === 'start_mainline'
               ? 'mainline'
               : boxes[j].id === 'start_blitz'
               ? 'blitz'
+              : boxes[j].id === 'start_boss_rush'
+              ? 'boss_rush'
               : boxes[j].id === 'start_tutorial'
               ? 'tutorial'
               : 'sandbox';
@@ -1120,6 +1245,10 @@ function handleMenuAndDraftInput() {
       }
       if (code === 'Digit4' && boxes[3]) {
         triggerTitlePortalSmash('tutorial', boxes[3]);
+        return true;
+      }
+      if (code === 'Digit5' && boxes[5]) {
+        triggerTitlePortalSmash('boss_rush', boxes[5]);
         return true;
       }
     }
@@ -1395,6 +1524,63 @@ function loop(nowMs) {
     uiInputLockTimer = Math.max(0, uiInputLockTimer - rawDt);
   }
 
+  // v1.4 Branch transition comic launcher (Shinjuku / Hakone interlude right before entering new route!)
+  if (state.screen === 'comic' && state.pendingComicId && !comicPlayer.active) {
+    const epId = state.pendingComicId;
+    const nextAction = state.pendingComicNext;
+    state.pendingComicId = null;
+    state.pendingComicNext = null;
+    startComicEpisode(comicPlayer, epId, () => {
+      state.comicSeen.add(epId);
+      saveV14Meta();
+      if (nextAction && nextAction.type === 'load_station') {
+        loadStation(state, nextAction.index);
+        resetVfx(vfx);
+        lastRenderedStation = state.stationIndex;
+      }
+      input.resetBuffers();
+    });
+  }
+
+  // Handle interactive Motion Comic playback cleanly before gameplay loop!
+  if (comicPlayer.active) {
+    const { clicks, keyCodes } = input.consumeUiEvents();
+    const snapC = input.consumeSimSnapshot();
+    input.consumeDebugActions();
+    const skipBox = getComicSkipBox();
+    const wantSkip =
+      keyCodes.includes('Escape') ||
+      snapC.parryPressed ||
+      clicks.some((c) => hitTestBox(c, skipBox));
+    if (wantSkip) {
+      skipComic(comicPlayer);
+    } else if (
+      clicks.length > 0 ||
+      keyCodes.includes('Space') ||
+      keyCodes.includes('Enter') ||
+      snapC.attackPressedCount > 0 ||
+      snapC.dashPressed
+    ) {
+      advanceComic(comicPlayer, audio);
+    }
+    updateComic(comicPlayer, rawDt, audio);
+    audio.tickBgm('title');
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+    renderFrame(
+      ctx,
+      state,
+      vfx,
+      input.getPointer(),
+      debugEnabled,
+      audio.isMuted(),
+      Math.round(fpsSmooth),
+      audio.isBgmMuted(),
+      CONTRAST_MODES[contrastIdx].id
+    );
+    renderComicOverlay(ctx, comicPlayer, performance.now() / 1000);
+    return;
+  }
+
   const blockedByUi = handleMenuAndDraftInput();
   if (state.screen === 'title') {
     updateTitlePlayableHero(rawDt);
@@ -1445,6 +1631,27 @@ function loop(nowMs) {
       }
       const events = stepSim(state, snap, T.FIXED_DT);
       if (events.length > 0) {
+        if (state.hardMode && state.mode !== 'sandbox' && state.mode !== 'tutorial') {
+          for (let ei = 0; ei < events.length; ei++) {
+            const ev = events[ei];
+            if (ev.type === 'boss_ko' || ev.type === 'boss_finisher') {
+              const bk = ev.bossKind || ev.kind || '';
+              let unlockedName = null;
+              if (bk === 'boss_umbrella_ronin' && unlockSkin('umbrella_coat')) unlockedName = '晴天·巨伞青衣';
+              else if (bk === 'boss_champagne_king' && unlockSkin('night_king')) unlockedName = '歌舞伎·夜王黑金装';
+              else if (bk === 'boss_onsen_okami' && unlockSkin('onsen_haori')) unlockedName = '秘汤·温泉羽织';
+              if (unlockedName) {
+                events.push({
+                  type: 'weather_callout',
+                  x: T.WORLD_W * 0.5,
+                  y: 190,
+                  text: `👔 解锁高难皮肤：【${unlockedName}】!!`,
+                  color: '#FFD21E',
+                });
+              }
+            }
+          }
+        }
         consumeSimEvents(vfx, events, audio, state);
       }
       accumulator -= T.FIXED_DT;

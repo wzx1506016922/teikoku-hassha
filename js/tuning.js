@@ -113,7 +113,7 @@ export const T = Object.freeze({
   SHUNPO_CHAIN_END: 0.62,
   SHUNPO_KNOCKBACK: 1120,
   SHUNPO_DAMAGE: 2,
-  SHUNPO_IFRAME_SEC: 0.36,
+  SHUNPO_IFRAME_SEC: 0.45,
 
   // Beer crate & slip/hazard zones
   CRATE_RADIUS: 22,
@@ -339,7 +339,7 @@ export const T = Object.freeze({
   SWITCH_BOX_X: 112,
   SWITCH_BOX_Y: 162,
   SWITCH_BOX_RADIUS: 24,
-  SWITCH_BOX_HP: 2,
+  SWITCH_BOX_HP: 3,
 
   // v1.3 4 New Japanese Commuter Enemies
   LINKED_DRUNKS_HP: 6,

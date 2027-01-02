@@ -368,6 +368,10 @@ function spawnSparks(vfx, x, y, count, color, dirX = 0, dirY = 0, spread = Math.
 }
 
 function spawnComicText(vfx, text, x, y, color, scale = 1) {
+  // Soft cap at 3 concurrent comic callouts to prevent mid/late-game text clutter!
+  while (vfx.comicTexts.length >= 3) {
+    vfx.comicTexts.shift();
+  }
   vfx.comicTexts.push({
     text,
     x,
@@ -376,8 +380,8 @@ function spawnComicText(vfx, text, x, y, color, scale = 1) {
     color,
     scale,
     rot: (Math.random() - 0.5) * 0.24,
-    life: 0.55,
-    maxLife: 0.55,
+    life: 0.52,
+    maxLife: 0.52,
   });
 }
 
@@ -777,7 +781,98 @@ export function consumeSimEvents(vfx, events, audio, state) {
       }
 
       case 'shunpo_miss': {
-        spawnComicText(vfx, '过早!', ev.x, ev.y - 34, '#D6D9E2', 0.88);
+        spawnComicText(
+          vfx,
+          ev.late ? '过晚!' : '过早!',
+          ev.x,
+          ev.y - 34,
+          ev.late ? '#FF8B5E' : '#D6D9E2',
+          0.88
+        );
+        break;
+      }
+
+      case 'human_shield_block': {
+        audio.playHeavyHit();
+        triggerHitstop(vfx, 58);
+        triggerShake(vfx, 7, ev.dirX || 1, ev.dirY || 0);
+        spawnSparks(vfx, ev.x, ev.y, 12, '#090A0D', ev.dirX || 1, ev.dirY || 0, 1.8, 160, 420);
+        spawnSparks(vfx, ev.x, ev.y, 8, COLORS.yellow, ev.dirX || 1, ev.dirY || 0, 1.5, 180, 460);
+        spawnComicText(vfx, '肉盾代吃!!', ev.x, ev.y - 34, COLORS.yellow, 1.15);
+        spawnSpeechBubble(vfx, '救命!!焦了!!', ev.x, ev.y - 54, COLORS.magenta);
+        break;
+      }
+
+      case 'caffeine_shield_block': {
+        audio.playParrySuccess();
+        triggerHitstop(vfx, 52);
+        triggerShake(vfx, 6, 0, -1);
+        vfx.rings.push({
+          x: ev.x,
+          y: ev.y,
+          r: 18,
+          maxR: 84,
+          color: COLORS.cyan,
+          lineWidth: 6,
+          life: 0.22,
+          maxLife: 0.22,
+        });
+        spawnComicText(vfx, '☕ 咖啡因护盾!!', ev.x, ev.y - 36, COLORS.cyan, 1.08);
+        break;
+      }
+
+      case 'human_armor_break': {
+        audio.playHeavyHit();
+        triggerHitstop(vfx, 56);
+        triggerShake(vfx, 8, ev.dirX || 1, ev.dirY || 0);
+        spawnSparks(vfx, ev.x, ev.y, 14, COLORS.cyan, ev.dirX || 1, ev.dirY || 0, 1.7, 200, 520);
+        spawnComicText(vfx, '人肉破甲!! +¥30万', ev.x, ev.y - 38, COLORS.cyan, 1.15);
+        break;
+      }
+
+      case 'slam_dunk_door': {
+        audio.playDoorKO();
+        triggerHitstop(vfx, 115);
+        triggerShake(vfx, 12, ev.dirX || 1, 0);
+        vfx.flashColor = COLORS.yellow;
+        vfx.flashAlpha = 0.22;
+        spawnComicText(vfx, '暴扣!! 200% SLAM DUNK!!', ev.x - (ev.dirX > 0 ? 110 : -110), ev.y - 30, COLORS.yellow, 1.32);
+        break;
+      }
+
+      case 'coffee_heal': {
+        audio.playDraftPick();
+        spawnSparks(vfx, ev.x, ev.y, 8, '#2EE58D', 0, -1, 1.4, 90, 220);
+        spawnComicText(vfx, '☕ 热饮续命 +1HP', ev.x, ev.y - 34, '#2EE58D', 1.02);
+        break;
+      }
+
+      case 'coffee_shield': {
+        audio.playDraftPick();
+        spawnSparks(vfx, ev.x, ev.y, 8, COLORS.cyan, 0, -1, 1.4, 90, 220);
+        spawnComicText(vfx, '🛡 咖啡因护盾 +1', ev.x, ev.y - 34, COLORS.cyan, 1.04);
+        break;
+      }
+
+      case 'weather_callout': {
+        spawnComicText(vfx, ev.text || '天气触发!!', ev.x, ev.y - 32, ev.color || COLORS.yellow, 1.04);
+        break;
+      }
+
+      case 'hakone_route_unlocked': {
+        audio.playUltCutin();
+        triggerHitstop(vfx, 90);
+        triggerShake(vfx, 11, -1, 0);
+        vfx.flashColor = '#FF7A00';
+        vfx.flashAlpha = 0.28;
+        spawnComicText(vfx, '♨ 强行西行!! 改道箱根秘汤篇!!', 460, 250, '#FFD21E', 1.32);
+        triggerRadioPanel(
+          vfx,
+          'panic',
+          '喂!! 那是去箱根的下行车!!',
+          '你居然把一车社畜往温泉乡塞啊?!',
+          audio
+        );
         break;
       }
 
