@@ -1015,6 +1015,8 @@ export function consumeSimEvents(vfx, events, audio, state) {
             kind: ev.kind || 'boss_luggage_tower',
             isUmbrellaBoss: ev.kind === 'boss_umbrella_ronin',
             isChampagneBoss: ev.kind === 'boss_champagne_king',
+            isEkidenBoss: ev.kind === 'boss_ekiden_captain',
+            isOkamiBoss: ev.kind === 'boss_onsen_okami',
             isMidBoss: Boolean(ev.isMidBoss),
             life: 1.05,
             maxLife: 1.05,
@@ -1028,6 +1030,10 @@ export function consumeSimEvents(vfx, events, audio, state) {
                 ? '末班醉酒课长 · 强制关门塞入!!'
                 : ev.kind === 'boss_champagne_king'
                 ? '歌舞伎町香槟塔夜王 · 强行塞进终电!!'
+                : ev.kind === 'boss_ekiden_captain'
+                ? '箱根驿传铁脚团长 · 强行塞进左门!!'
+                : ev.kind === 'boss_onsen_okami'
+                ? '大涌谷秘汤极道大女将 · 连人带桶塞入终电!!'
                 : '黄金周返乡巨汉 · 终电完封!!',
             timer: 1.25,
             duration: 1.25,
@@ -2183,6 +2189,8 @@ export function consumeSimEvents(vfx, events, audio, state) {
           kind: ev.kind || 'boss_luggage_tower',
           isUmbrellaBoss: ev.kind === 'boss_umbrella_ronin',
           isChampagneBoss: ev.kind === 'boss_champagne_king',
+          isEkidenBoss: ev.kind === 'boss_ekiden_captain',
+          isOkamiBoss: ev.kind === 'boss_onsen_okami',
           isMidBoss: Boolean(ev.isMidBoss),
           life: 1.05,
           maxLife: 1.05,
@@ -2196,6 +2204,10 @@ export function consumeSimEvents(vfx, events, audio, state) {
               ? '暴走 · 末班醉酒课长 击退!!'
               : ev.kind === 'boss_champagne_king'
               ? '歌舞伎町 · 香槟塔夜王 破产击破!!'
+              : ev.kind === 'boss_ekiden_captain'
+              ? '箱根驿传 · 铁脚团长 冲线击破!!'
+              : ev.kind === 'boss_onsen_okami'
+              ? '大涌谷秘汤 · 极道大女将 破浪击破!!'
               : '暴走 · 黄金周返乡巨汉 击破!!',
           timer: 1.25,
           duration: 1.25,
@@ -2740,7 +2752,7 @@ export function updateVfx(vfx, rawDt, state = null) {
       } else {
         vfx.tumbleAngles.set(e.id, 0);
       }
-      if (e.isMidBoss) activeMidBoss = e;
+      if (e.kind === 'boss_drunk_chief') activeMidBoss = e;
     }
 
     if (activeMidBoss) {

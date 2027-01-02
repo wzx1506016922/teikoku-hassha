@@ -1690,7 +1690,7 @@ function loop(nowMs) {
         if (state.hardMode && state.mode !== 'sandbox' && state.mode !== 'tutorial') {
           for (let ei = 0; ei < events.length; ei++) {
             const ev = events[ei];
-            if (ev.type === 'boss_ko' || ev.type === 'boss_finisher') {
+            if (ev.type === 'boss_defeat' || (ev.type === 'door_ko' && ev.isBoss)) {
               const bk = ev.bossKind || ev.kind || '';
               let unlockedName = null;
               if (bk === 'boss_umbrella_ronin' && unlockSkin('umbrella_coat')) unlockedName = '晴天·巨伞青衣';

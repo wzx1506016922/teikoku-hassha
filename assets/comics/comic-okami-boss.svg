@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+<svg width="480" height="260" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
   <!-- Volcanic Owakudani obsidian & crimson-gold sky -->
   <rect width="480" height="260" fill="#1A0E12"/>
   <polygon points="0,0 480,0 480,150 0,210" fill="#47131F"/>

@@ -351,7 +351,8 @@ function spawnRadialShards(state, x, y, count = 6) {
 
 function checkBossPhase2(state, boss, events) {
   if (!boss.isBoss || !boss.alive || boss.bossPhase >= 2) return;
-  const p2Threshold = isHardMode(state) ? 0.65 : 0.5;
+  if (boss.isEkidenBoss || boss.isOkamiBoss) return;
+  const p2Threshold = isHardMode(state) || state.mode === 'boss_rush' ? 0.65 : 0.5;
   if (boss.hp > boss.maxHp * p2Threshold) return;
 
   boss.bossPhase = 2;
@@ -424,9 +425,10 @@ function killBoss(state, boss, viaDoor, dirX, dirY, events, leftSide = false) {
     state.bossHazardTargetX = T.WALL_PAD;
   }
 
+  const arenaKill = getArenaRect(state);
   events.push({
     type: viaDoor ? 'door_ko' : 'boss_defeat',
-    x: viaDoor ? (leftSide ? T.WALL_PAD : T.DOOR_ZONE_X) : boss.x,
+    x: viaDoor ? (leftSide ? (state.doorSide === -1 ? arenaKill.doorX : T.WALL_PAD) : T.DOOR_ZONE_X) : boss.x,
     y: boss.y,
     dirX,
     dirY,
@@ -514,7 +516,7 @@ function applyBossDamage(state, boss, hpDamage, armorDamage, dirX, dirY, kbSpeed
         boss.vz = 150;
         boss.launched = true;
         // BOSS 3 SIGNATURE EASTER EGG: Breaking the Golden Week Giant's harness shakes loose a LIVE Beer Crate weapon!
-        if (!boss.isMidBoss && !boss.isChampagneBoss && state.crates.length < 4) {
+        if (!boss.isMidBoss && !boss.isChampagneBoss && !boss.isOkamiBoss && state.crates.length < 4) {
           const dropX = clamp(boss.x - dirX * 72, T.WALL_PAD + 56, T.DOOR_ZONE_X - 72);
           const dropY = clamp(boss.y - dirY * 54, T.TOP_HUD_H + 86, T.WORLD_H - T.WALL_PAD - 56);
           const dropped = spawnCrate(state, dropX, dropY);
@@ -597,7 +599,8 @@ function triggerBossDoorClamp(state, boss, events, leftSide = false) {
   }
 
   // Bounce boss back into platform with brief Hyper-Armor roar (prevents infinite door-pin cheese!)
-  boss.x = leftSide ? T.WALL_PAD + boss.r + 78 : T.DOOR_ZONE_X - boss.r - 78;
+  const clampArena = getArenaRect(state);
+  boss.x = leftSide ? clampArena.minX + boss.r + 78 : clampArena.maxX - boss.r - 78;
   boss.vx = leftSide ? 420 : -420;
   boss.vy = 0;
   boss.vz = 155;
@@ -2122,7 +2125,7 @@ function recordTrainBoarding(state, y, events) {
 
     events.push({
       type: 'train_dispatch',
-      x: T.DOOR_ZONE_X,
+      x: state.doorSide === -1 ? T.WORLD_W - T.DOOR_ZONE_X : T.DOOR_ZONE_X,
       y: y || T.WORLD_H * 0.5,
       count: state.dispatchedTrains,
       clutch,
@@ -2174,20 +2177,23 @@ function triggerDoorKO(state, enemy, events) {
     noteEnemyDefeatedForPerks(state);
   }
 
+  const doorEdgeX = state.doorSide === -1 ? T.WORLD_W - T.DOOR_ZONE_X : T.DOOR_ZONE_X;
+  const inwardDir = state.doorSide === -1 ? 1 : -1;
   if (hasPerk(state, 'can_barrage')) {
-    spawnCanBarrage(state, T.DOOR_ZONE_X - 18, enemy.y, -1, 0);
+    spawnCanBarrage(state, doorEdgeX + inwardDir * 18, enemy.y, inwardDir, 0);
   }
   if (ballKinds.includes('megaphone_caller')) {
+    const popX = doorEdgeX + inwardDir * 24;
     for (let i = 0; i < state.enemies.length; i++) {
       const en = state.enemies[i];
-      if (en.alive && distSq(T.DOOR_ZONE_X - 24, enemy.y, en.x, en.y) <= 280 * 280) {
+      if (en.alive && distSq(popX, enemy.y, en.x, en.y) <= 280 * 280) {
         en.rallyBuffTimer = 0;
       }
     }
-    emitShockwave(state, T.DOOR_ZONE_X - 24, enemy.y, T.MEGAPHONE_DEATH_BLAST_RADIUS, 1, 420, 1.25, enemy.id, events, 1);
-    events.push({ type: 'megaphone_pop', x: T.DOOR_ZONE_X - 24, y: enemy.y });
+    emitShockwave(state, popX, enemy.y, T.MEGAPHONE_DEATH_BLAST_RADIUS, 1, 420, 1.25, enemy.id, events, 1);
+    events.push({ type: 'megaphone_pop', x: popX, y: enemy.y });
   }
-  triggerNearbyDebrisChain(state, T.DOOR_ZONE_X - 24, enemy.y, events);
+  triggerNearbyDebrisChain(state, doorEdgeX + inwardDir * 24, enemy.y, events);
 
   if (state.stageType === 'train_car') {
     state.trainCarKills += count;
@@ -2211,8 +2217,9 @@ function triggerDoorKO(state, enemy, events) {
 
   events.push({
     type: 'door_ko',
-    x: T.DOOR_ZONE_X,
+    x: doorEdgeX,
     y: enemy.y,
+    leftSide: state.doorSide === -1,
     kind: enemy.kind,
     ballCount: count,
     ballKinds,
@@ -2614,6 +2621,10 @@ function hasImminentEnemyThreat(state) {
       return true;
     }
   }
+  if (state.hakoneTerrain && state.hakoneTerrain.onsenWave) {
+    const w = state.hakoneTerrain.onsenWave;
+    if (Math.abs(p.x - w.x) <= w.halfW + p.r + 120) return true;
+  }
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
     if (!e.alive || e.dying) continue;
@@ -2627,24 +2638,31 @@ function hasImminentEnemyThreat(state) {
       if (
         (e.kind === 'door_rusher' ||
           e.kind === 'shoulder_checker' ||
+          e.kind === 'yukata_curler' ||
+          e.isEkidenBoss ||
+          (e.isOkamiBoss && e.bossAttackKind === 'towel_whip') ||
           (e.isMidBoss && (e.bossAttackKind === 'zigzag' || e.bossAttackKind === 'iaido_lunge')) ||
           (e.isChampagneBoss && e.bossAttackKind === 'trolley_drift') ||
-          (e.isBoss && !e.isMidBoss && !e.isChampagneBoss && e.bossAttackKind === 'charge')) &&
+          (e.isBoss && !e.isMidBoss && !e.isChampagneBoss && !e.isOkamiBoss && e.bossAttackKind === 'charge')) &&
         isPointNearRay(p.x, p.y, e.x, e.y, e.attackDirX, e.attackDirY, 360, p.r + e.r + 36)
       ) {
         return true;
       }
     } else if (e.aiState === 'windup' && e.aiTimer <= T.PARRY_THREAT_TIME_SEC) {
-      if ((e.kind === 'phone_walker' || e.kind === 'linked_drunks' || e.kind === 'grumpy_ojisan') && d <= 175) return true;
+      if ((e.kind === 'phone_walker' || e.kind === 'linked_drunks' || e.kind === 'grumpy_ojisan' || e.kind === 'selfie_tourist') && d <= 175) return true;
       if (e.kind === 'luggage_blocker' && d <= 155) return true;
-      if (e.kind === 'flash_streamer' && d <= T.FLASH_CONE_RANGE + 26) return true;
+      if ((e.kind === 'flash_streamer' || e.kind === 'tripod_railfan') && d <= T.FLASH_CONE_RANGE + 26) return true;
       if (e.kind === 'backpack_spinner' && d <= T.BACKPACK_SPINNER_SPIN_RADIUS + p.r + 34) return true;
+      if (e.isOkamiBoss && e.bossAttackKind === 'tub_slam' && d <= 176) return true;
       if (
         (e.kind === 'door_rusher' ||
           e.kind === 'shoulder_checker' ||
+          e.kind === 'yukata_curler' ||
+          e.isEkidenBoss ||
+          (e.isOkamiBoss && e.bossAttackKind === 'towel_whip') ||
           (e.isMidBoss && (e.bossAttackKind === 'zigzag' || e.bossAttackKind === 'iaido_lunge')) ||
           (e.isChampagneBoss && e.bossAttackKind === 'trolley_drift') ||
-          (e.isBoss && !e.isMidBoss && !e.isChampagneBoss && e.bossAttackKind === 'charge')) &&
+          (e.isBoss && !e.isMidBoss && !e.isChampagneBoss && !e.isOkamiBoss && e.bossAttackKind === 'charge')) &&
         isPointNearRay(p.x, p.y, e.x, e.y, e.attackDirX, e.attackDirY, 440, p.r + e.r + 36)
       ) {
         return true;
@@ -5406,12 +5424,13 @@ function stepPhysicsSubsteps(state, dt, events) {
         c.y += c.vy * subDt;
         c.flyTimer -= subDt;
 
+        const crateArena = getArenaRect(state);
         let impact =
           c.flyTimer <= 0 ||
-          c.x - c.r <= T.WALL_PAD ||
-          c.x + c.r >= T.DOOR_ZONE_X ||
-          c.y - c.r <= T.TOP_HUD_H ||
-          c.y + c.r >= T.WORLD_H - T.WALL_PAD;
+          c.x - c.r <= crateArena.minX ||
+          c.x + c.r >= crateArena.maxX ||
+          c.y - c.r <= crateArena.minY ||
+          c.y + c.r >= crateArena.maxY;
 
         if (!impact) {
           for (let j = 0; j < state.enemies.length; j++) {
@@ -5447,8 +5466,8 @@ function stepPhysicsSubsteps(state, dt, events) {
 
         if (impact) {
           c.flying = false;
-          c.x = clamp(c.x, T.WALL_PAD + c.r, T.DOOR_ZONE_X - c.r);
-          c.y = clamp(c.y, T.TOP_HUD_H + c.r, T.WORLD_H - T.WALL_PAD - c.r);
+          c.x = clamp(c.x, crateArena.minX + c.r, crateArena.maxX - c.r);
+          c.y = clamp(c.y, crateArena.minY + c.r, crateArena.maxY - c.r);
           const vDir = normalize(c.vx, c.vy, 1, 0);
           detonateCrateNow(state, c, vDir.x, vDir.y, true, events);
         }
@@ -5957,12 +5976,13 @@ function updateProjectiles(state, dt, events) {
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
 
+    const projArena = getArenaRect(state);
     if (
       pr.life <= 0 ||
-      pr.x < T.WALL_PAD ||
-      pr.x > T.DOOR_ZONE_X ||
-      pr.y < T.TOP_HUD_H ||
-      pr.y > T.WORLD_H - T.WALL_PAD
+      pr.x < projArena.minX ||
+      pr.x > projArena.maxX ||
+      pr.y < projArena.minY ||
+      pr.y > projArena.maxY
     ) {
       state.projectiles.splice(i, 1);
       continue;

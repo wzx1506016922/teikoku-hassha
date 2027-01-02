@@ -92,7 +92,7 @@ const CUTIN_ART_URLS = Object.freeze({
   giant: './assets/cutins/cutin-giant.svg',
   champagne: './assets/cutins/cutin-champagne.svg',
   ekiden: './assets/cutins/cutin-ekiden.svg',
-  okami: './assets/comics/comic-okami-boss.svg',
+  okami: './assets/cutins/cutin-okami.svg',
 });
 const CUTIN_IMAGES = {};
 
@@ -723,7 +723,7 @@ export function renderFrame(
         z: g.z,
         vx: g.vx,
         vy: g.vy,
-        r: g.isChampagneBoss ? 34 : g.isMidBoss ? 28 : 42,
+        r: g.isOkamiBoss ? 34 : g.isEkidenBoss ? 30 : g.isChampagneBoss ? 34 : g.isMidBoss ? 28 : 42,
         facingX: g.vx >= 0 ? -1 : 1,
         facingY: 0,
         squashX: 1.15,
@@ -745,6 +745,8 @@ export function renderFrame(
         isMidBoss: g.isMidBoss,
         isUmbrellaBoss: g.isUmbrellaBoss,
         isChampagneBoss: Boolean(g.isChampagneBoss),
+        isEkidenBoss: Boolean(g.isEkidenBoss),
+        isOkamiBoss: Boolean(g.isOkamiBoss),
         umbrellaGuardActive: false,
         isAmbient: true,
       },
@@ -4880,7 +4882,7 @@ function drawEnemy(ctx, e, time, isGrabPreview, vfx, nightMode = false) {
     drawHakoneEnemyBody(ctx, e, drawY - bob, time);
   } else {
     // Layer 5: World-space soft-physics yellow hachimaki headband tails for Drunk Chief Mid-Boss only
-    if (e.isMidBoss && !e.isUmbrellaBoss && vfx) {
+    if (e.kind === 'boss_drunk_chief' && vfx) {
       drawSoftRibbon(ctx, vfx.midBossHeadband, COLORS.yellow, COLORS.white, 5.5);
     }
   }
@@ -6594,7 +6596,7 @@ function drawEnemy(ctx, e, time, isGrabPreview, vfx, nightMode = false) {
   ctx.restore();
 
   // Layer 5 foreground soft-physics red tie for Drunk Chief Mid-Boss only
-  if (e.isMidBoss && !e.isUmbrellaBoss && vfx) {
+  if (e.kind === 'boss_drunk_chief' && vfx) {
     drawSoftRibbon(ctx, vfx.midBossTie, COLORS.magenta, COLORS.yellow, 5);
   }
 
@@ -9199,7 +9201,11 @@ function drawBossCutin(ctx, cutin) {
   ctx.fillRect(0, 30, 6, 28);
   ctx.font = '900 13.5px sans-serif';
   ctx.fillText(
-    cutin.isUmbrellaBoss
+    cutin.isEkidenBoss
+      ? '破局提示：右键弹反高速冲刺或拉木箱绊倒 / 二阶段拦下接棒员 → 爆灌左侧车门!!'
+      : cutin.isOkamiBoss
+      ? '破局提示：反踹温泉木桶破甲 / 右键「破浪弹反」秘汤海啸触发绝闪 → 塞进左侧车门!!'
+      : cutin.isUmbrellaBoss
       ? '破局提示：绕背或蓄力重推破伞盾 / 弹反暴雨居合与扇形水刃 → 塞门重创!!'
       : cutin.isChampagneBoss
       ? '破局提示：击碎黄金香槟塔层层索赔 / 弹反 5 连瓶塞与飘移推车 → 塞进左右双轨!!'
@@ -9659,6 +9665,19 @@ function drawBossHud(ctx, state) {
       bx,
       by - 6
     );
+  } else if (boss.isEkidenBoss) {
+    if (boss.stunTimer > 0) {
+      const stunRatio = clamp(boss.stunTimer / 1.9, 0, 1);
+      ctx.fillStyle = COLORS.cyan;
+      ctx.fillRect(bx, by + 20, bw * stunRatio, 9);
+    } else {
+      ctx.fillStyle = '#E63946';
+      ctx.fillRect(bx, by + 20, bw * 0.25, 9);
+      ctx.fillStyle = '#9BA8BF';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('无霸体护甲 · 右键弹反高速冲刺或拉木箱绊倒 · 二阶段拦截接棒员!', bx + bw * 0.27, by + 28);
+    }
   } else if (boss.isMidBoss) {
     ctx.fillText(
       `中 Boss 2  暴走 · 末班醉酒课长  ${boss.bossPhase === 2 ? '[ 二阶段：酒疯暴走! ]' : '[ 弹反折返 / 塞门重创 ]'}`,
@@ -9735,6 +9754,19 @@ function drawBossHud(ctx, state) {
       ctx.font = '700 10px sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('正面撑伞时绕背攻击或蓄力重推破防 · 右键可弹反暴雨居合与 5 发水刃', bx + bw * 0.24, by + 28);
+    }
+  } else if (boss.isEkidenBoss) {
+    if (boss.stunTimer > 0) {
+      const stunRatio = clamp(boss.stunTimer / 1.9, 0, 1);
+      ctx.fillStyle = COLORS.cyan;
+      ctx.fillRect(bx, by + 20, bw * stunRatio, 9);
+    } else {
+      ctx.fillStyle = '#E63946';
+      ctx.fillRect(bx, by + 20, bw * 0.25, 9);
+      ctx.fillStyle = '#9BA8BF';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('无霸体护甲 · 右键弹反高速冲刺或拉木箱绊倒 · 二阶段拦截接棒员!', bx + bw * 0.27, by + 28);
     }
   } else if (boss.isMidBoss) {
     if (boss.stunTimer > 0) {
@@ -10872,7 +10904,7 @@ function drawTitleScreen(ctx, state, pointer, vfx) {
     ctx.fillText('🏆 6大Boss连战 · BOSS RUSH [5]', 0, -2);
     ctx.fillStyle = hov ? '#181E2E' : '#F3C8FF';
     ctx.font = '800 10.5px sans-serif';
-    ctx.fillText('开局4连抽神装 · 东京×新宿×箱根全Boss竞速!', 0, 15);
+    ctx.fillText('开局3连抽神装 · 东京×新宿×箱根全Boss高强竞速!', 0, 15);
     ctx.restore();
   }
   if (boxes[6] && !sh) {
@@ -12860,7 +12892,11 @@ function drawResultOverlay(ctx, state, pointer) {
   ctx.font = '900 11px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    state.route === 'shinjuku' && state.mode === 'mainline'
+    state.mode === 'boss_rush'
+      ? '▲ 现场直击：全国终电格斗锦标赛 6大Boss 总决赛实拍'
+      : state.route === 'hakone' && state.mode === 'mainline'
+      ? '▲ 现场直击：箱根大涌谷秘汤站西行月台实拍'
+      : state.route === 'shinjuku' && state.mode === 'mainline'
       ? '▲ 现场直击：新宿歌舞伎町站台深夜实拍'
       : '▲ 现场直击：平冢站 04 号月台深夜实拍',
     imgX + imgW * 0.5,
@@ -12904,7 +12940,16 @@ function drawResultOverlay(ctx, state, pointer) {
   const rx = imgX + imgW + 18;
   const rw = px + pw - rx - 18;
   const stats = [
-    ['运行耗时 / 进度', `${state.runTimeSec.toFixed(1)}s · ${state.mode === 'blitz' ? '60秒试炼' : `第${state.stationIndex + 1}/${STATIONS.length}站`}`],
+    [
+      '运行耗时 / 进度',
+      `${state.runTimeSec.toFixed(1)}s · ${
+        state.mode === 'blitz'
+          ? '60秒试炼'
+          : state.mode === 'boss_rush'
+          ? `第${state.stationIndex + 1}/${getRouteStationCount(state)}战`
+          : `第${state.stationIndex + 1}/${getRouteStationCount(state)}站`
+      }`,
+    ],
     ['塞门处决 / 发车列数', `${state.doorKoCount} 人 / ${state.dispatchedTrains} 列 (压哨 ${state.clutchDispatchCount || 0})`],
     ['当身弹反 / 瞬步押込', `${state.parryCount} 次 / ${state.shunpoCount || 0} 次`],
     ['最高连击 / 最大乱斗球', `${state.maxCombo} 连击 / ×${state.maxBrawlBall || 1} 人球`],

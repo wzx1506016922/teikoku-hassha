@@ -1110,7 +1110,7 @@ export const HAKONE_STATIONS = Object.freeze([
   },
 ]);
 
-// v1.4 BOSS RUSH (6-Boss Nationwide Last-Train Tournament!)
+// v1.4 BOSS RUSH (6-Boss Nationwide Last-Train Tournament — High-Intensity Gauntlet!)
 export const BOSS_RUSH_ROUNDS = Object.freeze([
   {
     index: 1,
@@ -1119,7 +1119,7 @@ export const BOSS_RUSH_ROUNDS = Object.freeze([
     subtitle: 'Boss Rush 第一关：绕背破伞或弹反暴雨居合！',
     isBossStation: true,
     props: [{ kind: 'crate', x: 420, y: 245 }, { kind: 'crate', x: 590, y: 455 }],
-    waves: [['boss_umbrella_ronin', 'phone_walker']],
+    waves: [['boss_umbrella_ronin', 'phone_walker', 'can_tosser']],
     restockProps: [{ kind: 'crate' }],
   },
   {
@@ -1129,17 +1129,17 @@ export const BOSS_RUSH_ROUNDS = Object.freeze([
     subtitle: 'Boss Rush 第二关：弹反三连醉步与回旋公文包！',
     isBossStation: true,
     props: [{ kind: 'crate', x: 420, y: 345 }, { kind: 'extinguisher', x: 580, y: 245 }],
-    waves: [['boss_drunk_chief', 'linked_drunks']],
+    waves: [['boss_drunk_chief', 'linked_drunks', 'backpack_spinner']],
     restockProps: [{ kind: 'crate' }],
   },
   {
     index: 3,
     code: 'BR-03',
     name: '连战 3/6 · 东京丸之内 · 返乡巨汉',
-    subtitle: 'Boss Rush 第三关：破除 6 格巨箱护甲推进终电！',
+    subtitle: 'Boss Rush 第三关：破除强化巨箱护甲推进终电！',
     isBossStation: true,
     props: [{ kind: 'vending', x: 380, y: 235 }, { kind: 'crate', x: 540, y: 455 }, { kind: 'extinguisher', x: 480, y: 345 }],
-    waves: [['boss_luggage_tower', 'can_tosser']],
+    waves: [['boss_luggage_tower', 'can_tosser', 'luggage_blocker']],
     restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }],
   },
   {
@@ -1152,7 +1152,7 @@ export const BOSS_RUSH_ROUNDS = Object.freeze([
     subtitle: 'Boss Rush 第四关（往左塞门!）：弹反冲刺或拦截接棒队员！',
     isBossStation: true,
     props: [{ kind: 'crate', x: 465, y: 255 }, { kind: 'crate', x: 465, y: 455 }, { kind: 'hot_drink', x: 650, y: 345 }],
-    waves: [['boss_ekiden_captain', 'yukata_curler']],
+    waves: [['boss_ekiden_captain', 'yukata_curler', 'tripod_railfan']],
     restockProps: [{ kind: 'crate' }],
   },
   {
@@ -1164,7 +1164,7 @@ export const BOSS_RUSH_ROUNDS = Object.freeze([
     subtitle: 'Boss Rush 第五关（底片反色夜战!）：逐层砸碎天价黄金香槟塔！',
     isBossStation: true,
     props: [{ kind: 'vending', x: 375, y: 225 }, { kind: 'crate', x: 540, y: 345 }, { kind: 'extinguisher', x: 470, y: 455 }],
-    waves: [['boss_champagne_king', 'flash_streamer']],
+    waves: [['boss_champagne_king', 'flash_streamer', 'shoulder_checker']],
     restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }],
   },
   {
@@ -1177,7 +1177,7 @@ export const BOSS_RUSH_ROUNDS = Object.freeze([
     subtitle: 'Boss Rush 最终决战（往左塞门!）：反踹温泉木桶，破浪弹反秘汤海啸!!',
     isBossStation: true,
     props: [{ kind: 'crate', x: 460, y: 245 }, { kind: 'crate', x: 460, y: 460 }, { kind: 'hot_drink', x: 645, y: 350 }],
-    waves: [['boss_onsen_okami', 'onsen_monkey']],
+    waves: [['boss_onsen_okami', 'onsen_monkey', 'yukata_curler']],
     restockProps: [{ kind: 'crate' }, { kind: 'extinguisher' }],
   },
 ]);

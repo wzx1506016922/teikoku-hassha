@@ -488,8 +488,8 @@ export function startRun(state, mode = 'mainline') {
     populateBlitzStart(state);
     openDraft(state, 'blitz_start');
   } else if (mode === 'boss_rush') {
-    // v1.4 BOSS RUSH: 4 consecutive opening perk drafts -> 6-Boss Tournament!
-    state.bossRushDraftsLeft = 4;
+    // v1.4 BOSS RUSH: 3 consecutive opening perk drafts -> escalating 6-Boss Tournament!
+    state.bossRushDraftsLeft = 3;
     state.draftRerollsLeft = T.DRAFT_REROLLS_PER_RUN + 1;
     openDraft(state, 'boss_rush_open');
   } else {
@@ -734,14 +734,15 @@ export function loadStation(state, stationIdx) {
   state.player.hp = Math.min(state.player.maxHp, prevHp);
   state.player.ultCharge = prevUlt;
 
-  // Pre-finale breather heal entering Final Station (or between Boss Rush rounds!)
+  // Pre-finale breather heal entering Final Station (+2 HP) or between Boss Rush rounds (+1 HP)
   const totalStations = getRouteStationCount(state);
   if (
     ((state.mode === 'mainline' && stationIdx === totalStations - 1) ||
       (state.mode === 'boss_rush' && stationIdx > 0)) &&
     !hasHardPact(state, 'no_heal')
   ) {
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
+    const healAmt = state.mode === 'boss_rush' ? 1 : 2;
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + healAmt);
   }
 
   for (let i = 0; i < st.props.length; i++) {
@@ -1215,12 +1216,15 @@ export function spawnEnemy(state, kind, rawX, rawY) {
   const { x, y } = findNonOverlappingPos(state, rawX, rawY, def.r, 16);
 
   const enragedStart = Boolean(def.isBoss && hasHardPact(state, 'boss_enraged'));
+  const isBossRushBoss = Boolean(def.isBoss && state.mode === 'boss_rush');
+  const bossRushHpMult = isBossRushBoss ? 1.32 + (state.stationIndex || 0) * 0.14 : 1.0;
+  const scaledHp = Math.round(def.hp * bossRushHpMult);
   const bossArmorBonus =
-    def.isBoss && hasHardPact(state, 'heavy_armor')
+    (def.isBoss && hasHardPact(state, 'heavy_armor')
       ? def.kind === 'boss_champagne_king'
         ? 3
         : 2
-      : 0;
+      : 0) + (isBossRushBoss && (def.armor || 0) > 0 ? 2 : 0);
   const baseArmor =
     (enragedStart && def.kind === 'boss_luggage_tower'
       ? T.BOSS_P2_ARMOR
@@ -1256,8 +1260,8 @@ export function spawnEnemy(state, kind, rawX, rawY) {
     z: 0,
     vz: 0,
     r: def.r,
-    hp: def.hp,
-    maxHp: def.hp,
+    hp: scaledHp,
+    maxHp: scaledHp,
     armor: baseArmor,
     maxArmor: baseArmor,
     bossPhase: enragedStart ? 2 : 1,

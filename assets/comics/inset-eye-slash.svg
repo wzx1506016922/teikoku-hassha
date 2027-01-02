@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64">
+<svg width="220" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64">
   <rect width="220" height="64" fill="#090A0D"/>
   <polygon points="0,12 220,4 220,52 0,58" fill="#132238"/>
   <polygon points="18,16 106,12 98,50 28,52" fill="#08111E" stroke="#00D1FF" stroke-width="3"/>

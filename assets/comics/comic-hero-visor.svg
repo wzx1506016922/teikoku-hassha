@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
+<svg width="480" height="260" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260">
   <!-- Pitch-black anime cinema letterbox bars + intense focus lines -->
   <rect width="480" height="260" fill="#090A0D"/>
   <polygon points="0,34 480,14 480,192 0,208" fill="#162033"/>
